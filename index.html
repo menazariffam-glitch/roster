@@ -221,6 +221,45 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .asel.ok{box-shadow:0 0 0 3px rgba(11,107,143,.16);border-color:var(--accent)}
 .asel.err{border-color:var(--k-21);background:var(--k-21b);color:var(--k-21)}
 .asel.dup{border-color:var(--k-21);background:var(--k-21b);color:var(--k-21);box-shadow:0 0 0 2px var(--k-21b)}
+.atbl{flex:0 0 72px;width:72px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--chipbg);
+  color:var(--muted);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  padding:0 2px;text-align:center;line-height:1.2;overflow:hidden;white-space:nowrap}
+.atbl.on{color:var(--accent);font-weight:800}
+.atbl.dup{border-color:var(--k-21);background:var(--k-21b);color:var(--k-21);box-shadow:0 0 0 2px var(--k-21b)}
+#loginBox summary{font-size:14.5px;font-weight:800;cursor:pointer;color:var(--accent);line-height:1.5;padding:2px 0}
+#loginBox[open] summary{margin-bottom:6px}
+#loginBox .awho+.awho{margin-top:8px}
+/* ---- the month grid ---- */
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:10px 0 12px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);
+  font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#gridView{padding:10px}
+#gridView .gvhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#gridView .gvhead h2{margin:0;flex:1;font-size:18px}
+#gridView select{width:auto;max-width:58%;min-height:42px;border-radius:10px;border:1px solid var(--line);
+  background-color:var(--chipbg);background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:12px calc(50% + 2px),17px calc(50% + 2px);background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  color:var(--text);font-family:inherit;font-size:14px;font-weight:800;padding:0 10px;padding-inline-end:32px}
+#gridView .gvhint{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 2px 10px}
+.mgblock+.mgblock{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.mgbh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--muted);margin:0 2px 6px}
+.mgbh .count{font-size:12px;min-width:24px;padding:1px 8px}
+.mgscroll{overflow:auto;max-height:min(60vh,520px);-webkit-overflow-scrolling:touch}
+.mggrid{display:grid;gap:3px;width:max-content}
+.mgc{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;background:var(--chipbg);line-height:1.1;overflow:hidden}
+.mgc.hd{height:36px;flex-direction:column;gap:1px;background:var(--card);color:var(--text);
+  position:sticky;top:0;z-index:2}
+.mgc.hd small{font-size:9px;font-weight:700;color:var(--muted);line-height:1}
+.mgc.hd.today{background:var(--k-22b);color:var(--k-22);border-radius:8px}
+.mgc.hd.today small{color:var(--k-22);opacity:.9}
+.mgc.nm{position:sticky;right:0;left:auto;z-index:3;background:var(--card);display:block;
+  line-height:34px;padding:0 8px;font-size:13.5px;font-weight:700;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;border-inline-end:1px solid var(--line);border-radius:0}
+.mgc.nm.hd{line-height:34px;font-size:11px;font-weight:800;color:var(--muted);z-index:5}
+.mgc.off{color:var(--muted);font-size:11px;font-weight:700;background:transparent}
+.mgc.none{color:var(--muted);opacity:.35;background:transparent}
 .adup{font-size:13px;font-weight:800;line-height:1.6;color:var(--k-21);background:var(--k-21b);
   border:1px solid var(--k-21);border-radius:10px;padding:7px 10px;margin:10px 0 0}
 .adup-line{text-align:right}
@@ -269,6 +308,11 @@ body.locked .app-bar,body.locked .wrap{display:none}
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
 <div class="wrap">
+  <div class="seg" id="viewSeg" dir="rtl" role="tablist" aria-label="View">
+    <button id="segDay" type="button" role="tab" aria-pressed="true">اليوم</button>
+    <button id="segGrid" type="button" role="tab" aria-pressed="false">الجدول</button>
+  </div>
+  <div id="dayView">
   <div class="pickers">
     <label class="field"><span>Month</span><select id="monthSel" aria-label="Month"></select></label>
     <label class="field"><span>Day</span><select id="daySel" aria-label="Day"></select></label>
@@ -283,19 +327,22 @@ body.locked .app-bar,body.locked .wrap{display:none}
       <button class="mini" id="assignRefresh" type="button" aria-label="Reload the saved choices">&#8635;</button>
     </div>
     <div class="anote" id="assignNote" style="display:none"></div>
-    <div id="assignLogin" style="display:none">
-      <div class="awho"><label for="loginName">Name</label><input id="loginName" list="assignerList" type="text" autocomplete="username" spellcheck="false" placeholder="your name"></div>
-      <div class="awho"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="your password"></div>
-      <button class="mini" id="loginBtn" type="button">Open assignment</button>
-      <div class="hint" id="loginMsg"></div>
-      <datalist id="assignerList"></datalist>
-    </div>
     <div id="assignBody" style="display:none">
-      <div class="ame"><span class="hint" id="assignMe"></span><button class="mini" id="signOut" type="button">Sign out</button></div>
+      <div class="ame" id="assignMeRow"><span class="hint" id="assignMe"></span><button class="mini" id="signOut" type="button">Sign out</button></div>
       <div class="ashifts" id="assignShifts"></div>
       <div id="assignGroups"></div>
       <div class="adup" id="assignDup" style="display:none"></div>
       <div class="afoot"><span class="hint" id="assignFoot"></span></div>
+    </div>
+    <div id="assignLogin" style="display:none">
+      <details id="loginBox">
+        <summary>تسجيل الدخول عشان تعدّل</summary>
+        <div class="awho"><label for="loginName">Name</label><input id="loginName" list="assignerList" type="text" autocomplete="username" spellcheck="false" placeholder="your name"></div>
+        <div class="awho"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="your password"></div>
+        <button class="mini" id="loginBtn" type="button">Open assignment</button>
+        <div class="hint" id="loginMsg"></div>
+        <datalist id="assignerList"></datalist>
+      </details>
     </div>
   </section>
 
@@ -304,6 +351,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
     <div class="chips" id="codeChips"></div>
   </div>
   <div class="card" id="monthNote" style="display:none;background:var(--k-12Pb);color:var(--k-12P);font-weight:700;font-size:15px"></div>
+  <div class="card" id="listsHint" dir="rtl" style="display:none;text-align:center;font-weight:800;color:var(--muted);font-size:15px">اختار كود الشيفت عشان تشوف الأسماء</div>
   <div id="listsArea">
     <section class="card"><h2>Supervisors <span class="count" id="supCount">0</span></h2><ul class="list" id="supList"></ul></section>
     <section class="card"><h2>Dealers <span class="count" id="dealCount">0</span></h2><ul class="list" id="dealList"></ul></section>
@@ -322,6 +370,16 @@ body.locked .app-bar,body.locked .wrap{display:none}
     </div>
     <div id="importMsg" class="hint" style="display:none;margin-top:8px"></div>
   </div>
+  </div><!-- /dayView -->
+
+  <section class="card" id="gridView" dir="rtl" style="display:none">
+    <div class="gvhead">
+      <h2>الجدول</h2>
+      <select id="gridMonth" aria-label="الشهر"></select>
+    </div>
+    <p class="gvhint">اسحب لليسار تشوف باقي أيام الشهر.</p>
+    <div id="gridBody"></div>
+  </section>
 
   <div class="card" id="setupCard" dir="rtl" style="display:none">
     <details id="setupBox">
@@ -578,15 +636,32 @@ function render(){
   }
   fill("supList","supCount","sup");
   fill("dealList","dealCount","deal");
+  applyListsVis();
   renderSearch();
+}
+
+/* the names stay hidden until a shift chip is tapped */
+function applyListsVis(){
+  var lists=$("listsArea"), filtArea=$("filterArea"), hint=$("listsHint");
+  if(!lists||!filtArea) return;
+  var q=(state.q||"").trim();
+  if(q){
+    lists.style.display="none"; filtArea.style.display="none";
+    if(hint) hint.style.display="none";
+    return;
+  }
+  filtArea.style.display="";
+  var on=activeCodes().length>0;
+  lists.style.display=on?"":"none";
+  if(hint) hint.style.display=on?"none":"";
 }
 
 function renderSearch(){
   var q=(state.q||"").trim();
-  var box=$("searchResults"), lists=$("listsArea"), filtArea=$("filterArea");
+  var box=$("searchResults");
   box.innerHTML="";
-  if(!q){ lists.style.display=""; filtArea.style.display=""; return; }
-  lists.style.display="none"; filtArea.style.display="none";
+  applyListsVis();
+  if(!q) return;
   var nq=q.toLowerCase(), flat=nq.replace(/[.\s\u00a0]/g,"");
   var m=monthByIdx(state.mi), hits=[];
   [["sup","Supervisor"],["deal","Dealer"]].forEach(function(pair){
@@ -1030,11 +1105,19 @@ function doGet(e) {
 }
 
 function route_(p) {
-  ensure_();
   var action = String(p.action || 'ping');
+  /* read-only: the day's tables for anyone who has the app password.
+     Handled before ensure_() so this path never writes anything. */
+  if (action === 'day') {
+    var dDate = clean_(p.date), dShift = clean_(p.shift);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dDate)) return { ok: false, error: 'bad date' };
+    if (!dShift) return { ok: false, error: 'bad shift' };
+    return { ok: true, rows: list_(dDate, dShift, tabRead_()), open: true };
+  }
+  ensure_();
   if (action === 'ping') {
     var sh0 = tab_();
-    return { ok: true, v: 3, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
+    return { ok: true, v: 4, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
   }
   if (action === 'names') {
     var all = accounts_(), out = [];
@@ -1247,15 +1330,22 @@ function tab_() {
   return sh;
 }
 
+/* the Assignments tab, or null when it does not exist yet - never creates it */
+function tabRead_() {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TAB_NAME) || null;
+}
+
 function rows_(sh) {
   var last = sh.getLastRow();
   if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, HEADER.length).getValues();
 }
 
-function list_(date, shift) {
+function list_(date, shift, sh) {
   var out = [];
-  var rows = rows_(tab_());
+  sh = sh || tab_();
+  if (!sh) return out;
+  var rows = rows_(sh);
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     if (dateKey_(r[0]) !== date) continue;
@@ -1321,6 +1411,9 @@ function set_(date, shift, role, name, t1, t2, by) {
   var ROLES = [["sup", "Supervisor"], ["deal", "Dealer"]];
 
   var A = { date: "", shift: "", rows: {}, pending: 0, status: "idle", err: "", loadedKey: "", names: [] };
+  /* the read-only copy everyone sees before signing in */
+  var V = { date: "", shift: "", rows: {}, status: "idle", err: "", loadedKey: "" };
+  var roFoot = false;
   var S = { token: "", name: "" };
 
   function $(id) { return document.getElementById(id); }
@@ -1339,7 +1432,11 @@ function set_(date, shift, role, name, t1, t2, by) {
   }
   /* a link saved on the phone wins, so the Setup box can always override the built-in one */
   function endpoint() { return trim(lsGet(LS_EP, "") || DEFAULT_ENDPOINT); }
-  function keyOf(role, name) { return A.date + "|" + A.shift + "|" + role + "|" + name; }
+  function keyOf(role, name, st) {
+    st = st || (S.token ? A : V);
+    return st.date + "|" + st.shift + "|" + role + "|" + name;
+  }
+  function store() { return S.token ? A : V; }
 
   /* ---------- session ---------- */
   function loadSession() {
@@ -1352,7 +1449,7 @@ function set_(date, shift, role, name, t1, t2, by) {
     S.token = t || ""; S.name = n || "";
     lsSet(LS_SESSION, S.token ? JSON.stringify({ token: S.token, name: S.name }) : "");
   }
-  function clearSession() { saveSession("", ""); A.rows = {}; A.loadedKey = ""; }
+  function clearSession() { saveSession("", ""); A.rows = {}; A.loadedKey = ""; V.loadedKey = ""; }
 
   /* ---------- talking to the web app (JSONP: works from any static host) ---------- */
   var cbN = 0;
@@ -1431,25 +1528,25 @@ function set_(date, shift, role, name, t1, t2, by) {
     if (!card) return;
     var ep = endpoint();
     var on = !!(ep && S.token);
-    show($("assignLogin"), !!ep && !S.token);
-    show($("assignBody"), on);
-    show($("assignRefresh"), on);
-    if (!on) { setPill(); return; }
+    var open = !!(ep && !S.token);
+    show($("assignLogin"), open);
+    show($("assignBody"), !!(ep && (on || open)));
+    show($("assignMeRow"), on);
+    show($("assignRefresh"), !!ep);
+    if (!ep) { setPill(); return; }
     var cur = current();
     if (!cur) return;
     var date = cur.m.y + "-" + pad(cur.m.m) + "-" + pad(cur.d);
     var list = dayList(cur.m, cur.d);
     var shifts = shiftsOf(list);
-    if (date !== A.date) { A.date = date; A.rows = {}; A.loadedKey = ""; }
+    var st = store();
+    if (date !== st.date) { st.date = date; st.rows = {}; st.loadedKey = ""; st.shift = ""; }
+    /* nothing is listed until a shift chip is tapped */
     var known = false;
-    shifts.forEach(function (s) { if (s.code === A.shift) known = true; });
-    if (!known) {
-      var best = null;
-      shifts.forEach(function (s) { if (!best || s.n > best.n) best = s; });
-      A.shift = best ? best.code : "";
-    }
+    shifts.forEach(function (s) { if (s.code === st.shift) known = true; });
+    if (!known) st.shift = "";
     var me = $("assignMe");
-    if (me) me.textContent = "Signed in as " + S.name;
+    if (me) me.textContent = on ? ("Signed in as " + S.name) : "";
     /* shift chips: which group of the day to show */
     var chips = $("assignShifts");
     chips.innerHTML = "";
@@ -1459,23 +1556,29 @@ function set_(date, shift, role, name, t1, t2, by) {
       shifts.forEach(function (s) {
         var b = el("button", "ashift");
         b.type = "button";
-        b.setAttribute("aria-pressed", s.code === A.shift ? "true" : "false");
+        b.setAttribute("aria-pressed", s.code === st.shift ? "true" : "false");
         b.appendChild(el("span", "", s.code));
         b.appendChild(el("span", "c", String(s.n)));
         b.addEventListener("click", function () {
-          if (A.shift === s.code) return;
-          A.shift = s.code;
+          if (st.shift === s.code) return;
+          st.shift = s.code;
           render();
         });
         chips.appendChild(b);
       });
     }
-    /* people */
+    /* people: pickers when signed in, plain table numbers when not */
     var groups = $("assignGroups");
     groups.innerHTML = "";
     var total = 0;
+    if (!st.shift) {
+      var wait = el("div", "empty", "اختار كود الشيفت عشان تشوف الأسماء");
+      wait.setAttribute("dir", "rtl");
+      wait.style.textAlign = "center";
+      groups.appendChild(wait);
+    }
     ROLES.forEach(function (r) {
-      var people = list.filter(function (p) { return p.role === r[1] && p.code === A.shift; });
+      var people = list.filter(function (p) { return p.role === r[1] && p.code === st.shift; });
       if (!people.length) return;
       total += people.length;
       var g = el("div", "agrp");
@@ -1490,7 +1593,7 @@ function set_(date, shift, role, name, t1, t2, by) {
       hd.appendChild(el("span", "asl", "Table 2"));
       g.appendChild(hd);
       people.forEach(function (p) {
-        var k = keyOf(p.role, p.name);
+        var k = keyOf(p.role, p.name, st);
         var row = el("div", "arow");
         row.dataset.key = k;
         var nm = el("span", "anm", p.name);
@@ -1499,47 +1602,66 @@ function set_(date, shift, role, name, t1, t2, by) {
         row.appendChild(nm);
         row.appendChild(el("span", "acode", p.code));
         [1, 2].forEach(function (slot) {
-          var sel = document.createElement("select");
-          sel.className = "asel";
-          sel.dataset.key = k;
-          sel.dataset.slot = String(slot);
-          sel.dataset.role = p.role;
-          sel.dataset.name = p.name;
-          sel.setAttribute("aria-label", p.name + " table " + slot);
-          var o0 = document.createElement("option");
-          o0.value = ""; o0.textContent = "—";
-          sel.appendChild(o0);
-          TABLE_CODES.forEach(function (t) {
-            var o = document.createElement("option");
-            o.value = t; o.textContent = t;
-            sel.appendChild(o);
-          });
-          sel.addEventListener("change", function () { onPick(sel); });
-          row.appendChild(sel);
+          var cell;
+          if (on) {
+            cell = document.createElement("select");
+            cell.className = "asel";
+            var o0 = document.createElement("option");
+            o0.value = ""; o0.textContent = "—";
+            cell.appendChild(o0);
+            TABLE_CODES.forEach(function (t) {
+              var o = document.createElement("option");
+              o.value = t; o.textContent = t;
+              cell.appendChild(o);
+            });
+            cell.addEventListener("change", function () { onPick(cell); });
+          } else {
+            cell = el("span", "atbl", "—");
+          }
+          cell.dataset.key = k;
+          cell.dataset.slot = String(slot);
+          cell.dataset.role = p.role;
+          cell.dataset.name = p.name;
+          cell.setAttribute("aria-label", p.name + " table " + slot);
+          row.appendChild(cell);
         });
         g.appendChild(row);
       });
       groups.appendChild(g);
     });
-    if (!total) groups.appendChild(el("div", "empty", "No one is on this shift."));
-    $("assignCount").textContent = String(total);
-    fillSelects();
+    if (st.shift && !total) groups.appendChild(el("div", "empty", "No one is on this shift."));
+    var cnt = $("assignCount");
+    if (cnt) { cnt.textContent = String(total); cnt.style.display = st.shift ? "" : "none"; }
+    fillCells();
+    var ft = $("assignFoot");
+    if (ft) {
+      if (!on) { ft.setAttribute("dir", "rtl"); ft.style.textAlign = "right"; }
+      else { ft.removeAttribute("dir"); ft.style.textAlign = ""; }
+    }
+    if (!on && st.shift) { foot("الأرقام دي للعرض بس. عشان تعدّل، سجّل دخولك.", ""); roFoot = true; }
+    else if (roFoot) { foot(""); roFoot = false; }
     setPill();
-    if (A.shift && A.loadedKey !== A.date + "|" + A.shift) load();
+    if (st.shift && st.loadedKey !== date + "|" + st.shift) { if (on) load(); else loadPublic(); }
   }
 
-  function fillSelects() {
+  function fillCells() {
+    var on = !!S.token;
+    var map = on ? A.rows : V.rows;
     var rows = $("assignGroups").querySelectorAll(".arow[data-key]");
     for (var i = 0; i < rows.length; i++) {
-      var k = rows[i].dataset.key, r = A.rows[k] || {};
-      var sels = rows[i].querySelectorAll("select");
-      for (var j = 0; j < sels.length; j++) {
-        var slot = sels[j].dataset.slot;
+      var k = rows[i].dataset.key, r = map[k] || {};
+      var cells = rows[i].querySelectorAll(".asel, .atbl");
+      for (var j = 0; j < cells.length; j++) {
+        var slot = cells[j].dataset.slot;
         var v = slot === "1" ? (r.t1 || "") : (r.t2 || "");
-        if (sels[j] === document.activeElement) continue;
-        if (sels[j].value !== v) sels[j].value = v;
-        sels[j].classList.toggle("on", !!v);
-        if (r.by && r.at) sels[j].title = r.by + " · " + r.at;
+        if (cells[j].tagName === "SELECT") {
+          if (cells[j] === document.activeElement) continue;
+          if (cells[j].value !== v) cells[j].value = v;
+        } else {
+          cells[j].textContent = v || "—";
+        }
+        cells[j].classList.toggle("on", !!v);
+        if (on && r.by && r.at) cells[j].title = r.by + " · " + r.at;
       }
     }
     markDupes();
@@ -1552,15 +1674,16 @@ function set_(date, shift, role, name, t1, t2, by) {
   var DUP_SKIP = ["Break"];
   function dupScan() {
     var cur = current();
-    if (!cur || !A.shift) return [];
+    var st = store();
+    if (!cur || !st.shift) return [];
     var list = dayList(cur.m, cur.d);
     var out = [];
     ROLES.forEach(function (r) {
       var seen = {}, order = [];
       list.forEach(function (p) {
-        if (p.role !== r[1] || p.code !== A.shift) return;
-        var k = keyOf(p.role, p.name);
-        var row = A.rows[k] || {};
+        if (p.role !== r[1] || p.code !== st.shift) return;
+        var k = keyOf(p.role, p.name, st);
+        var row = st.rows[k] || {};
         [1, 2].forEach(function (slot) {
           var v = trim(row["t" + slot] || "");
           if (!v || DUP_SKIP.indexOf(v) >= 0) return;
@@ -1577,7 +1700,7 @@ function set_(date, shift, role, name, t1, t2, by) {
   function markDupes() {
     var groups = $("assignGroups");
     if (!groups) return;
-    var sels = groups.querySelectorAll("select.asel");
+    var sels = groups.querySelectorAll(".asel, .atbl");
     var i;
     for (i = 0; i < sels.length; i++) sels[i].classList.remove("dup");
     var dups = dupScan();
@@ -1609,11 +1732,15 @@ function set_(date, shift, role, name, t1, t2, by) {
     var p = $("assignState");
     if (!p) return;
     p.className = "pill";
+    var on = !!S.token;
+    var st = on ? A : V;
+    /* nothing asked for yet: no connection state to report */
+    if (endpoint() && !st.shift) { p.style.display = "none"; notes(); return; }
+    p.style.display = "";
     if (!endpoint()) { p.textContent = "Not connected"; p.className = "pill warn"; }
-    else if (!S.token) { p.textContent = "Sign in"; p.className = "pill warn"; }
-    else if (A.pending > 0) { p.textContent = "Saving"; }
-    else if (A.status === "loading") { p.textContent = "Loading"; }
-    else if (A.err) { p.textContent = "Offline"; p.className = "pill err"; }
+    else if (on && A.pending > 0) { p.textContent = "Saving"; }
+    else if (st.status === "loading") { p.textContent = "Loading"; }
+    else if (st.err) { p.textContent = "Offline"; p.className = "pill err"; }
     else { p.textContent = "Live"; p.className = "pill ok"; }
     notes();
   }
@@ -1623,10 +1750,16 @@ function set_(date, shift, role, name, t1, t2, by) {
     if (!box) return;
     box.innerHTML = "";
     var msgs = [];
+    var on = !!S.token;
+    var st = on ? A : V;
     if (!endpoint()) {
       msgs.push("Finish Setup at the bottom of this page first: the assignment screen reads and saves in the sheet.");
-    } else if (A.err) {
-      msgs.push("Could not reach the sheet: " + A.err);
+    } else if (st.err) {
+      if (!on && String(st.err) === "signed out") {
+        msgs.push("The sheet app still has the old code: paste the new code in Apps Script and redeploy.");
+      } else {
+        msgs.push("Could not reach the sheet: " + st.err);
+      }
     }
     if (!msgs.length) { box.style.display = "none"; return; }
     box.style.display = "";
@@ -1657,12 +1790,41 @@ function set_(date, shift, role, name, t1, t2, by) {
       A.status = "ready";
       A.loadedKey = wantKey;
       if (wantKey !== A.date + "|" + A.shift) return;
-      fillSelects();
+      fillCells();
       setPill();
     }).catch(function (e) {
       A.status = "ready";
       if (signedOut(e)) return;
       A.err = String((e && e.message) || e);
+      setPill();
+    });
+  }
+
+  /* the same rows, read without a session: name, Table 1, Table 2 */
+  function loadPublic() {
+    if (!endpoint() || S.token || !V.date || !V.shift) return;
+    var wantKey = V.date + "|" + V.shift;
+    V.status = "loading";
+    V.err = "";
+    setPill();
+    api({ action: "day", date: V.date, shift: V.shift }, true).then(function (o) {
+      if (S.token) return;
+      var rows = (o && o.rows) || [];
+      var map = {};
+      rows.forEach(function (r) {
+        var role = /^sup/i.test(r.role) ? "Supervisor" : "Dealer";
+        map[V.date + "|" + V.shift + "|" + role + "|" + trim(r.name)] = { t1: r.t1 || "", t2: r.t2 || "" };
+      });
+      V.rows = map;
+      V.status = "ready";
+      V.loadedKey = wantKey;
+      if (wantKey !== V.date + "|" + V.shift) return;
+      fillCells();
+      setPill();
+    }).catch(function (e) {
+      if (S.token) return;
+      V.status = "ready";
+      V.err = String((e && e.message) || e);
       setPill();
     });
   }
@@ -1842,12 +2004,155 @@ function set_(date, shift, role, name, t1, t2, by) {
       if (n) n.addEventListener("change", schedule);
     });
     var rf = $("assignRefresh");
-    if (rf) rf.addEventListener("click", function () { A.loadedKey = ""; load(); });
+    if (rf) rf.addEventListener("click", function () {
+      if (S.token) { A.loadedKey = ""; load(); }
+      else { V.loadedKey = ""; render(); }
+    });
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && S.token && !A.pending) { A.loadedKey = ""; load(); }
+      if (document.hidden) return;
+      if (S.token) { if (!A.pending) { A.loadedKey = ""; load(); } }
+      else { V.loadedKey = ""; render(); }
     });
     render();
     loadNames();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script>
+/* the month grid: one row per person, one column per day, read-only */
+(function () {
+  "use strict";
+  var MONTH_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var WD_AR = ["\u0623\u062d\u062f","\u0627\u062b\u0646","\u062b\u0644\u0627","\u0623\u0631\u0628","\u062e\u0645\u064a","\u062c\u0645\u0639","\u0633\u0628\u062a"];
+  var KNOWN = {"22":1,"N":1,"1A":1,"A":1,"M":1,"17":1,"21":1,"12P":1};
+  var OFF = {"X":"Off","V":"Vacation","S":"Sick"};
+  var BLOCKS = [["sup","Supervisors"],["deal","Dealers"]];
+  var cur = -1, touched = false;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined && txt !== null) e.textContent = txt;
+    return e;
+  }
+  function months() { return (window.__app && window.__app.months) ? window.__app.months() : []; }
+  function monthLabel(m) { return m.label || (MONTH_EN[m.m - 1] + " " + m.y); }
+  function wdOf(m, d) { return new Date(m.y, m.m - 1, d).getDay(); }
+
+  function fillMonths() {
+    var sel = $("gridMonth"), ms = months();
+    if (!sel) return;
+    sel.innerHTML = "";
+    ms.forEach(function (m, i) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = monthLabel(m);
+      sel.appendChild(o);
+    });
+    var now = new Date(), found = -1;
+    ms.forEach(function (m, i) { if (m.y === now.getFullYear() && m.m === now.getMonth() + 1) found = i; });
+    if (cur < 0) cur = found >= 0 ? found : 0;
+    if (cur >= ms.length) cur = ms.length - 1;
+    sel.value = String(cur);
+  }
+
+  function render() {
+    var host = $("gridBody");
+    if (!host) return;
+    host.innerHTML = "";
+    var m = months()[cur];
+    if (!m) { host.appendChild(el("div", "empty", "No month data yet.")); return; }
+    var now = new Date();
+    var today = (m.y === now.getFullYear() && m.m === now.getMonth() + 1) ? now.getDate() : 0;
+    BLOCKS.forEach(function (b) {
+      var people = m[b[0]] || [];
+      var block = el("div", "mgblock");
+      var head = el("div", "mgbh");
+      head.appendChild(el("span", "", b[1]));
+      head.appendChild(el("span", "count", String(people.length)));
+      block.appendChild(head);
+      var sc = el("div", "mgscroll");
+      var g = el("div", "mggrid");
+      g.style.gridTemplateColumns = "96px repeat(" + m.days + ",38px)";
+      g.appendChild(el("div", "mgc nm hd", "Name"));
+      for (var d = 1; d <= m.days; d++) {
+        var h = el("div", "mgc hd" + (d === today ? " today" : ""));
+        h.appendChild(el("span", "", String(d)));
+        h.appendChild(el("small", "", WD_AR[wdOf(m, d)]));
+        g.appendChild(h);
+      }
+      people.forEach(function (p) {
+        var nm = el("div", "mgc nm", String(p[0]));
+        nm.setAttribute("dir", "ltr");
+        nm.title = String(p[0]);
+        g.appendChild(nm);
+        var codes = String(p[1] || "").split(",");
+        for (var i = 1; i <= m.days; i++) {
+          var c = String(codes[i - 1] || "").replace(/\s+/g, "");
+          var cell;
+          if (!c) cell = el("div", "mgc none", "\u2014");
+          else if (OFF[c]) cell = el("div", "mgc off", c);
+          else {
+            cell = el("div", "mgc", c);
+            if (KNOWN[c]) {
+              cell.style.color = "var(--k-" + c + ")";
+              cell.style.background = "var(--k-" + c + "b)";
+            } else {
+              cell.style.background = "var(--line)";
+            }
+          }
+          g.appendChild(cell);
+        }
+      });
+      sc.appendChild(g);
+      block.appendChild(sc);
+      host.appendChild(block);
+    });
+  }
+
+  function show(which) {
+    var isGrid = which === "grid";
+    var dv = $("dayView"), gv = $("gridView");
+    if (!dv || !gv) return;
+    dv.style.display = isGrid ? "none" : "";
+    gv.style.display = isGrid ? "" : "none";
+    $("segDay").setAttribute("aria-pressed", isGrid ? "false" : "true");
+    $("segGrid").setAttribute("aria-pressed", isGrid ? "true" : "false");
+    if (isGrid) {
+      var ms = $("monthSel");
+      if (!touched && ms && ms.value !== "") {
+        cur = parseInt(ms.value, 10) || 0;
+        if ($("gridMonth")) $("gridMonth").value = String(cur);
+      }
+      render();
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function start() {
+    if (!$("gridView")) return;
+    fillMonths();
+    $("segDay").addEventListener("click", function () { show("day"); });
+    $("segGrid").addEventListener("click", function () { show("grid"); });
+    $("gridMonth").addEventListener("change", function () {
+      cur = parseInt(this.value, 10) || 0;
+      touched = true;
+      render();
+    });
+    var a = window.__app;
+    if (a && a.setMonths && !a.__gridHooked) {
+      var orig = a.setMonths;
+      a.setMonths = function (mm) {
+        var r = orig.apply(a, arguments);
+        try { fillMonths(); if ($("gridView").style.display !== "none") render(); } catch (e) {}
+        return r;
+      };
+      a.__gridHooked = 1;
+    }
+    show("day");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
