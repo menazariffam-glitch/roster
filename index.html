@@ -394,9 +394,6 @@ function render(){
     note.style.display="";
     note.textContent="Shifts for "+MONTH_EN[m.m-1]+" "+m.y+" are not filled in the workbook yet - only off days are marked.";
   } else { note.style.display="none"; }
-  var filt=activeCodes();
-  var isFilt=filt.length>0;
-  $("clearFilter").disabled=!isFilt;
   /* chip counts (per day, unaffected by filter) */
   var dayCount={};
   ["sup","deal"].forEach(function(blk){
@@ -407,10 +404,16 @@ function render(){
   });
   var kc=$("codeChips").children;
   for(var j=0;j<kc.length;j++){
-    var code=kc[j].dataset.code;
-    kc[j].querySelector(".c").textContent=String(dayCount[code]||0);
+    var code=kc[j].dataset.code, n=dayCount[code]||0;
+    kc[j].querySelector(".c").textContent=String(n);
+    kc[j].style.display = (ALWAYS.indexOf(code)>=0 || n>0) ? "" : "none";
     kc[j].setAttribute("aria-pressed", state.filter[code]?"true":"false");
   }
+  /* a chip hidden for this day cannot stay switched on */
+  for(var fk in state.filter){ if(state.filter[fk] && ALWAYS.indexOf(fk)<0 && !(dayCount[fk]>0)) delete state.filter[fk]; }
+  var filt=activeCodes();
+  var isFilt=filt.length>0;
+  $("clearFilter").disabled=!isFilt;
   var sel={};
   filt.forEach(function(c){sel[c]=1;});
   function fill(listId,countId,blk){
