@@ -321,18 +321,20 @@ body.locked .app-bar,body.locked .wrap{display:none}
     <details id="setupBox">
       <summary>تشغيل الحفظ في الشيت (مرة واحدة بس)</summary>
       <ol>
-        <li>افتح الشيت، من فوق دوس <b><bdi>Extensions</bdi></b> وبعدين <b><bdi>Apps Script</bdi></b>.</li>
-        <li>امسح أي كود موجود في الصفحة، ودوس <b><bdi>Copy the code</bdi></b> اللي تحت هنا والصقه مكانه.</li>
-        <li>دوس <b><bdi>Save</bdi></b> (علامة الحفظ).</li>
-        <li>من فوق دوس <b><bdi>Deploy</bdi></b> ثم <b><bdi>New deployment</bdi></b>. دوس على علامة الترس جنب <b><bdi>Select type</bdi></b> واختار <b><bdi>Web app</bdi></b>.</li>
-        <li>في <b><bdi>Execute as</bdi></b> اختار <b><bdi>Me</bdi></b>. وفي <b><bdi>Who has access</bdi></b> اختار <b><bdi>Anyone</bdi></b>. وبعدين <b><bdi>Deploy</bdi></b>.</li>
-        <li>هيطلب منك موافقة: اختار حسابك، وبعدين <b><bdi>Advanced</bdi></b> ثم <b><bdi>Go to ... (unsafe)</bdi></b> ثم <b><bdi>Allow</bdi></b>.</li>
-        <li>هيطلعلك لينك <b><bdi>Web app</bdi></b> آخره <b><bdi>/exec</bdi></b>. انسخه.</li>
-        <li>الصقه في الخانة اللي تحت، دوس <b><bdi>Save</bdi></b>، وبعدين <b><bdi>Test</bdi></b>.</li>
-        <li>ارجع للشيت: هتلاقي تاب جديد اسمه <b><bdi>Assigners</bdi></b> فيه 10 حسابات جاهزة من <b><bdi>User 1</bdi></b> لحد <b><bdi>User 10</bdi></b>، ولكل واحد كلمة سر. غيّر الأسماء لأسماء الناس، وغيّر كلمات السر لو حابب. (لو عايز توقف حد اكتب <b><bdi>No</bdi></b> في العمود التالت.)</li>
-        <li>ارجع للتطبيق، اختار اسمك واكتب كلمة السر، ودوس <b><bdi>Open assignment</bdi></b>.</li>
+        <li>ارفع ملف <b><bdi>index.html</bdi></b> الجديد على جيت هاب زي كل مرة، بنفس الاسم.</li>
+        <li>افتح التطبيق، وانزل تحت خالص، وافتح <b>تشغيل الحفظ في الشيت</b>، ودوس <b><bdi>Copy the code</bdi></b>.</li>
+        <li>افتح الشيت، من فوق <b><bdi>Extensions</bdi></b> ثم <b><bdi>Apps Script</bdi></b>. امسح الكود القديم كله، والصق الجديد مكانه، ودوس <b><bdi>Save</bdi></b>.</li>
+        <li>من فوق دوس <b><bdi>Deploy</bdi></b> ثم <b><bdi>Manage deployments</bdi></b>. دوس على علامة القلم (تعديل)، وفي <b><bdi>Version</bdi></b> اختار <b><bdi>New version</bdi></b>، وبعدين <b><bdi>Deploy</bdi></b>. اللينك هيفضل زي ما هو.</li>
+        <li>أول ما التطبيق يتفتح، تاب <b><bdi>Assigners</bdi></b> القديم بيتمسح لوحده، وبيتعمل 10 حسابات بكلمات سر جديدة.</li>
+        <li>عشان تشوف الأسماء وكلمات السر: في صفحة <b><bdi>Apps Script</bdi></b>، من قائمة الدوال اللي فوق اختار <b><bdi>manage</bdi></b> ودوس <b><bdi>Run</bdi></b>، وبص في <b><bdi>Execution log</bdi></b> تحت: هتلاقي 10 سطور، كل سطر فيه الاسم وكلمة السر.</li>
+        <li>عايز تغير كلمة سر حد؟ في أول الكود خلي <b><bdi>TODO</bdi></b> = <b><bdi>'set'</bdi></b>، وحط اسمه في <b><bdi>TODO_NAME</bdi></b>، وكلمة السر الجديدة في <b><bdi>TODO_VALUE</bdi></b>، ودوس <b><bdi>Run</bdi></b>.</li>
+        <li>عايز تضيف حد؟ <b><bdi>TODO</bdi></b> = <b><bdi>'add'</bdi></b>، والاسم في <b><bdi>TODO_NAME</bdi></b>، وكلمة السر في <b><bdi>TODO_VALUE</bdi></b> (لو سبتها فاضية هيعمللك واحدة ويطبعها)، ودوس <b><bdi>Run</bdi></b>.</li>
+        <li>عايز تشيل حد؟ <b><bdi>TODO</bdi></b> = <b><bdi>'remove'</bdi></b>، والاسم في <b><bdi>TODO_NAME</bdi></b>، ودوس <b><bdi>Run</bdi></b>. حسابه بيتقفل على طول، وتوزيعاته القديمة تفضل باسمه زي ما هي.</li>
+        <li>بعد أي تغيير رجّع <b><bdi>TODO</bdi></b> = <b><bdi>'list'</bdi></b> ودوس <b><bdi>Run</bdi></b> لو عايز تشوف القائمة كلها تاني.</li>
+        <li>عايز تغير اسم حد؟ نفس الطريقة بس <b><bdi>TODO</bdi></b> = <b><bdi>'rename'</bdi></b>، و <b><bdi>TODO_NAME</bdi></b> الاسم القديم، و <b><bdi>TODO_VALUE</bdi></b> الاسم الجديد.</li>
+        <li>ابعت لكل واحد اسمه وكلمة السر بتاعته. أي حد كان داخل قبل كده هيتطلب منه يدخل تاني.</li>
       </ol>
-      <p class="hint" style="margin-top:8px">لو بعتلي اللينك ده، هحطه جوه التطبيق نفسه، وساعتها أي حد يفتح التطبيق هيلاقيه شغال من غير ما يعمل حاجة.</p>
+      <p class="hint" style="margin-top:8px">الأسماء وكلمات السر بقت جوه السكريبت نفسه، مش في الشيت، عشان الشيت أي حد عنده اللينك يقدر يقراه. اللينك اللي في الخانة اللي تحت هو نفسه اللي في التطبيق، ومش محتاج تغيّره.</p>
       <div class="stepin"><button class="mini" id="gsCopy" type="button">Copy the code</button></div>
       <pre id="gsPre"></pre>
       <div class="stepin"><input id="epInput" dir="ltr" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
@@ -988,24 +990,24 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <script type="text/plain" id="setupScript">
 /**
  * Shift roster - assignment sync.
- * Bound to the shift workbook. Deploy once as a web app:
+ * Bound to the shift workbook. Deploy as a web app:
  * Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone.
  *
- * Tabs it uses (created on first run):
- *   Assigners   - Name | Password | Active   (the people who may assign; edit by hand)
- *   Assignments - Date | Shift | Role | Name | Table 1 | Table 2 | Updated by | Updated at
+ * Accounts are kept in the script's own properties, never in the spreadsheet,
+ * because the spreadsheet is readable by anyone who has the link.
+ * Run manage() from the editor to list accounts or to change one.
  */
+var SCHEMA = '3';
 var TAB_NAME = 'Assignments';
 var HEADER = ['Date', 'Shift', 'Role', 'Name', 'Table 1', 'Table 2', 'Updated by', 'Updated at'];
-var TAB_PEOPLE = 'Assigners';
-var PEOPLE_HEADER = ['Name', 'Password', 'Active'];
+var OLD_TAB = 'Assigners';
 var TOKEN_DAYS = 180;
-/* the 10 accounts the Assigners tab starts with; edit them in the sheet, not here */
-var SEED_PEOPLE = [
-  ['User 1', '4821'], ['User 2', '7315'], ['User 3', '2064'], ['User 4', '9157'],
-  ['User 5', '3492'], ['User 6', '6728'], ['User 7', '1039'], ['User 8', '8563'],
-  ['User 9', '5217'], ['User 10', '2906']
-];
+var ACCOUNT_COUNT = 10;
+
+/* ---- edit these two lines, then run manage() to change an account ---- */
+var TODO = 'list';        // 'list' | 'add' | 'set' | 'remove' | 'rename'
+var TODO_NAME = '';       // which account, e.g. 'User 4'
+var TODO_VALUE = '';      // new password for 'set', new name for 'rename'
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -1022,15 +1024,15 @@ function doGet(e) {
 }
 
 function route_(p) {
+  ensure_();
   var action = String(p.action || 'ping');
   if (action === 'ping') {
     var sh0 = tab_();
-    assigners_();
-    return { ok: true, v: 2, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
+    return { ok: true, v: 3, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
   }
   if (action === 'names') {
-    var list = assigners_(), out = [];
-    for (var i = 0; i < list.length; i++) out.push(list[i].name);
+    var all = accounts_(), out = [];
+    for (var i = 0; i < all.length; i++) out.push(all[i].name);
     return { ok: true, names: out };
   }
   if (action === 'login') return login_(p.name, p.pass);
@@ -1075,71 +1077,115 @@ function dateKey_(v) {
   return clean_(v);
 }
 
-/* ---------- sheets ---------- */
-function tab_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(TAB_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(TAB_NAME);
-    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
-    for (var c = 1; c <= HEADER.length; c++) sh.setColumnWidth(c, c === 4 ? 170 : 120);
-  }
-  return sh;
-}
-
-function assigners_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(TAB_PEOPLE);
-  if (!sh) {
-    sh = ss.insertSheet(TAB_PEOPLE);
-    sh.getRange(1, 1, 1, PEOPLE_HEADER.length).setValues([PEOPLE_HEADER]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, sh.getMaxRows(), 2).setNumberFormat('@');
-    sh.setColumnWidth(1, 190);
-    sh.setColumnWidth(2, 160);
-    sh.setColumnWidth(3, 80);
-    seedPeople_(sh);
-  }
-  var last = sh.getLastRow();
-  if (last < 2) return [];
-  var v = sh.getRange(2, 1, last - 1, 3).getValues(), out = [];
-  for (var i = 0; i < v.length; i++) {
-    var name = clean_(v[i][0]), pass = secret_(v[i][1]), active = clean_(v[i][2]).toLowerCase();
-    if (!name || !pass) continue;
-    if (active === 'no' || active === 'false' || active === '0' || active === 'off') continue;
-    out.push({ name: name, pass: pass });
-  }
+/* ---------- accounts, kept in the script's own properties ---------- */
+function newPass_() {
+  var abc = 'abcdefghjkmnpqrstuvwxyz23456789', out = '', i;
+  for (i = 0; i < 6; i++) out += abc.charAt(Math.floor(Math.random() * abc.length));
   return out;
 }
 
-/* first run: put the 10 starting accounts in the tab so the screen works straight away */
-function seedPeople_(sh) {
-  var rows = [], i;
-  for (i = 0; i < SEED_PEOPLE.length; i++) rows.push([SEED_PEOPLE[i][0], SEED_PEOPLE[i][1], '']);
-  sh.getRange(2, 1, rows.length, 3).setValues(rows);
-  sh.getRange(2, 1, rows.length, 2).setNumberFormat('@');
+function accounts_() {
+  var props = PropertiesService.getScriptProperties();
+  var keys = props.getKeys(), out = [];
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i].indexOf('acct_') !== 0) continue;
+    out.push({ name: keys[i].slice(5), pass: String(props.getProperty(keys[i]) || '') });
+  }
+  out.sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { numeric: true }); });
+  return out;
+}
+
+function dropTokens_(name) {
+  var props = PropertiesService.getScriptProperties();
+  var keys = props.getKeys();
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i].indexOf('tok_') !== 0) continue;
+    var held = String(props.getProperty(keys[i]) || '');
+    if (!name || held.split('|')[0] === name) props.deleteProperty(keys[i]);
+  }
+}
+
+/* first run of this version: drop the old readable tab, kill old sessions, make 10 accounts */
+function ensure_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('schema') === SCHEMA) return;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var old = ss.getSheetByName(OLD_TAB);
+  if (old) ss.deleteSheet(old);
+  var keys = props.getKeys();
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i].indexOf('tok_') === 0 || keys[i].indexOf('acct_') === 0) props.deleteProperty(keys[i]);
+  }
+  var lines = [];
+  for (var n = 1; n <= ACCOUNT_COUNT; n++) {
+    var name = 'User ' + n, pass = newPass_();
+    props.setProperty('acct_' + name, pass);
+    lines.push(name + '   ' + pass);
+  }
+  props.setProperty('schema', SCHEMA);
+  Logger.log('Fresh accounts (write these down and hand them out):\n' + lines.join('\n'));
+}
+
+/* run me from the editor: list accounts, or set a password / rename one */
+function manage() {
+  ensure_();
+  var props = PropertiesService.getScriptProperties();
+  var action = String(TODO || 'list').toLowerCase();
+  var name = clean_(TODO_NAME), value = clean_(TODO_VALUE);
+  if (action === 'add') {
+    if (!name) { Logger.log('Set TODO_NAME first.'); return; }
+    if (props.getProperty('acct_' + name) !== null) {
+      Logger.log('"' + name + '" already exists. Use TODO = \'set\' to change its password.');
+      return;
+    }
+    var fresh = value || newPass_();
+    props.setProperty('acct_' + name, fresh);
+    Logger.log('Added "' + name + '" with password: ' + fresh);
+    return;
+  }
+  if (action === 'set') {
+    if (!name || !value) { Logger.log('Set TODO_NAME and TODO_VALUE first.'); return; }
+    props.setProperty('acct_' + name, value);
+    dropTokens_(name);
+    Logger.log('Password for "' + name + '" is now: ' + value);
+    return;
+  }
+  if (action === 'remove') {
+    if (!name) { Logger.log('Set TODO_NAME first.'); return; }
+    if (props.getProperty('acct_' + name) === null) { Logger.log('No account called "' + name + '".'); return; }
+    props.deleteProperty('acct_' + name);
+    dropTokens_(name);
+    Logger.log('Removed "' + name + '". Their old assignments in the sheet keep their name.');
+    return;
+  }
+  if (action === 'rename') {
+    var from = name, to = value;
+    if (!from || !to) { Logger.log('Set TODO_NAME (old) and TODO_VALUE (new) first.'); return; }
+    var held = props.getProperty('acct_' + from);
+    if (held === null) { Logger.log('No account called "' + from + '".'); return; }
+    props.setProperty('acct_' + to, held);
+    props.deleteProperty('acct_' + from);
+    dropTokens_(from);
+    Logger.log('"' + from + '" is now "' + to + '". Password unchanged.');
+    return;
+  }
+  var rows = accounts_(), out = [];
+  for (var i = 0; i < rows.length; i++) out.push((i + 1) + '. ' + rows[i].name + '   ' + rows[i].pass);
+  Logger.log(out.length ? ('Accounts:\n' + out.join('\n')) : 'No accounts yet.');
 }
 
 /* ---------- sign in ---------- */
 function login_(name, pass) {
   var nm = clean_(name), pw = secret_(pass);
   if (!nm || !pw) return { ok: false, error: 'type your name and password' };
-  var rows = assigners_(), hit = null;
+  var rows = accounts_(), hit = null;
   for (var i = 0; i < rows.length; i++) {
     if (rows[i].name.toLowerCase() === nm.toLowerCase() && rows[i].pass === pw) { hit = rows[i]; break; }
   }
   if (!hit) return { ok: false, error: 'wrong name or password' };
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-  var props = PropertiesService.getScriptProperties();
-  var keys = props.getKeys();
-  for (var k = 0; k < keys.length; k++) {
-    if (keys[k].indexOf('tok_') !== 0) continue;
-    var held = String(props.getProperty(keys[k]) || '');
-    if (held.split('|')[0] === hit.name) props.deleteProperty(keys[k]);
-  }
-  props.setProperty('tok_' + token, hit.name + '|' + new Date().getTime());
+  dropTokens_(hit.name);
+  PropertiesService.getScriptProperties().setProperty('tok_' + token, hit.name + '|' + new Date().getTime());
   return { ok: true, name: hit.name, token: token };
 }
 
@@ -1154,14 +1200,27 @@ function who_(token) {
   return parts[0];
 }
 
-/* a name removed from the Assigners tab, or switched off, loses its session at once */
+/* a name that was removed or renamed loses its session at once */
 function active_(name) {
-  var rows = assigners_(), low = String(name).toLowerCase();
+  var rows = accounts_(), low = String(name).toLowerCase();
   for (var i = 0; i < rows.length; i++) if (rows[i].name.toLowerCase() === low) return true;
   return false;
 }
 
-/* ---------- assignments ---------- */
+/* ---------- sheets ---------- */
+function tab_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(TAB_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(TAB_NAME);
+    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
+    for (var c = 1; c <= HEADER.length; c++) sh.setColumnWidth(c, c === 4 ? 170 : 120);
+  }
+  return sh;
+}
+
 function rows_(sh) {
   var last = sh.getLastRow();
   if (last < 2) return [];
@@ -1568,7 +1627,7 @@ function set_(date, shift, role, name, t1, t2, by) {
       });
       var msg = $("loginMsg");
       if (!A.names.length && msg && !msg.textContent) {
-        msg.textContent = "No names in the Assigners tab yet. Add each person there first.";
+        msg.textContent = "No accounts yet. In the script editor run manage() to create them.";
       }
     }).catch(function () {});
   }
@@ -1643,7 +1702,7 @@ function set_(date, shift, role, name, t1, t2, by) {
     if (!endpoint()) { if (out) out.textContent = "Paste the link first."; return; }
     if (out) out.textContent = "Checking...";
     api({ action: "ping" }, true).then(function (o) {
-      if (out) out.textContent = "Works. Now add names and passwords in the " + (o.tab ? "'" + o.tab + "'" : "Assignments") + " workbook tabs.";
+      if (out) out.textContent = "Works. Accounts live in the script now: run manage() in the editor to see them.";
       A.err = "";
       render();
       loadNames();
