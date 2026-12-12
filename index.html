@@ -239,9 +239,15 @@ body.locked .app-bar,body.locked .wrap{display:none}
 #gridView .gvhead h2{margin:0;flex:1;font-size:18px}
 #gridView select{width:auto;max-width:58%;min-height:42px;border-radius:10px;border:1px solid var(--line);
   background-color:var(--chipbg);background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
-  background-position:12px calc(50% + 2px),17px calc(50% + 2px);background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  background-position:calc(100% - 17px) calc(50% + 2px),calc(100% - 12px) calc(50% + 2px);background-size:5px 5px,5px 5px;background-repeat:no-repeat;
   color:var(--text);font-family:inherit;font-size:14px;font-weight:800;padding:0 10px;padding-inline-end:32px}
 #gridView .gvhint{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 2px 10px}
+.mgfilter{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:0 2px 12px}
+.mgf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mgf.full{grid-column:1 / -1}
+.mgf>span{font-size:12px;font-weight:800;color:var(--muted)}
+#gridView .mgf select{width:100%;max-width:100%}
+#gridClear{min-height:44px}
 .mgblock+.mgblock{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .mgbh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--muted);margin:0 2px 6px}
 .mgbh .count{font-size:12px;min-width:24px;padding:1px 8px}
@@ -254,7 +260,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .mgc.hd small{font-size:9px;font-weight:700;color:var(--muted);line-height:1}
 .mgc.hd.today{background:var(--k-22b);color:var(--k-22);border-radius:8px}
 .mgc.hd.today small{color:var(--k-22);opacity:.9}
-.mgc.nm{position:sticky;right:0;left:auto;z-index:3;background:var(--card);display:block;
+.mgc.nm{position:sticky;left:0;right:auto;z-index:3;background:var(--card);display:block;
   line-height:34px;padding:0 8px;font-size:13.5px;font-weight:700;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;border-inline-end:1px solid var(--line);border-radius:0}
 .mgc.nm.hd{line-height:34px;font-size:11px;font-weight:800;color:var(--muted);z-index:5}
@@ -262,7 +268,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .mgc.none{color:var(--muted);opacity:.35;background:transparent}
 .adup{font-size:13px;font-weight:800;line-height:1.6;color:var(--k-21);background:var(--k-21b);
   border:1px solid var(--k-21);border-radius:10px;padding:7px 10px;margin:10px 0 0}
-.adup-line{text-align:right}
+.adup-line{text-align:left}
 .adup-line+.adup-line{margin-top:2px}
 .afoot{min-height:18px;margin-top:8px}
 .afoot .hint{margin:0;font-size:12.5px}
@@ -308,9 +314,9 @@ body.locked .app-bar,body.locked .wrap{display:none}
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
 <div class="wrap">
-  <div class="seg" id="viewSeg" dir="rtl" role="tablist" aria-label="View">
-    <button id="segDay" type="button" role="tab" aria-pressed="true">اليوم</button>
-    <button id="segGrid" type="button" role="tab" aria-pressed="false">الجدول</button>
+  <div class="seg" id="viewSeg" role="tablist" aria-label="View">
+    <button id="segDay" type="button" role="tab" aria-pressed="true">Day</button>
+    <button id="segGrid" type="button" role="tab" aria-pressed="false">Month</button>
   </div>
   <div id="dayView">
   <div class="pickers">
@@ -336,7 +342,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
     </div>
     <div id="assignLogin" style="display:none">
       <details id="loginBox">
-        <summary>تسجيل الدخول عشان تعدّل</summary>
+        <summary>Sign in to edit</summary>
         <div class="awho"><label for="loginName">Name</label><input id="loginName" list="assignerList" type="text" autocomplete="username" spellcheck="false" placeholder="your name"></div>
         <div class="awho"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="your password"></div>
         <button class="mini" id="loginBtn" type="button">Open assignment</button>
@@ -351,7 +357,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
     <div class="chips" id="codeChips"></div>
   </div>
   <div class="card" id="monthNote" style="display:none;background:var(--k-12Pb);color:var(--k-12P);font-weight:700;font-size:15px"></div>
-  <div class="card" id="listsHint" dir="rtl" style="display:none;text-align:center;font-weight:800;color:var(--muted);font-size:15px">اختار كود الشيفت عشان تشوف الأسماء</div>
+  <div class="card" id="listsHint" style="display:none;text-align:center;font-weight:800;color:var(--muted);font-size:15px">Pick a shift code to see the names</div>
   <div id="listsArea">
     <section class="card"><h2>Supervisors <span class="count" id="supCount">0</span></h2><ul class="list" id="supList"></ul></section>
     <section class="card"><h2>Dealers <span class="count" id="dealCount">0</span></h2><ul class="list" id="dealList"></ul></section>
@@ -372,33 +378,38 @@ body.locked .app-bar,body.locked .wrap{display:none}
   </div>
   </div><!-- /dayView -->
 
-  <section class="card" id="gridView" dir="rtl" style="display:none">
+  <section class="card" id="gridView" style="display:none">
     <div class="gvhead">
-      <h2>الجدول</h2>
-      <select id="gridMonth" aria-label="الشهر"></select>
+      <h2>Month</h2>
+      <select id="gridMonth" aria-label="Month"></select>
     </div>
-    <p class="gvhint">اسحب لليسار تشوف باقي أيام الشهر.</p>
+    <p class="gvhint">Swipe left to see the rest of the month.</p>
+    <div class="mgfilter">
+      <label class="mgf full"><span>Name</span><select id="gridName" aria-label="Name"></select></label>
+      <label class="mgf"><span>Compare with</span><select id="gridCmp" aria-label="Compare with"></select></label>
+      <button class="mini" id="gridClear" type="button" aria-label="Clear the name filter">Clear</button>
+    </div>
     <div id="gridBody"></div>
   </section>
 
-  <div class="card" id="setupCard" dir="rtl" style="display:none">
+  <div class="card" id="setupCard" style="display:none">
     <details id="setupBox">
-      <summary>تشغيل الحفظ في الشيت (مرة واحدة بس)</summary>
+      <summary>Turn on saving to the sheet (one time only)</summary>
       <ol>
-        <li>ارفع ملف <b><bdi>index.html</bdi></b> الجديد على جيت هاب زي كل مرة، بنفس الاسم.</li>
-        <li>افتح التطبيق، وانزل تحت خالص، وافتح <b>تشغيل الحفظ في الشيت</b>، ودوس <b><bdi>Copy the code</bdi></b>.</li>
-        <li>افتح الشيت، من فوق <b><bdi>Extensions</bdi></b> ثم <b><bdi>Apps Script</bdi></b>. امسح الكود القديم كله، والصق الجديد مكانه، ودوس <b><bdi>Save</bdi></b>.</li>
-        <li>من فوق دوس <b><bdi>Deploy</bdi></b> ثم <b><bdi>Manage deployments</bdi></b>. دوس على علامة القلم (تعديل)، وفي <b><bdi>Version</bdi></b> اختار <b><bdi>New version</bdi></b>، وبعدين <b><bdi>Deploy</bdi></b>. اللينك هيفضل زي ما هو.</li>
-        <li>أول ما التطبيق يتفتح، تاب <b><bdi>Assigners</bdi></b> القديم بيتمسح لوحده، وبيتعمل 10 حسابات بكلمات سر جديدة.</li>
-        <li>عشان تشوف الأسماء وكلمات السر: في صفحة <b><bdi>Apps Script</bdi></b>، من قائمة الدوال اللي فوق اختار <b><bdi>manage</bdi></b> ودوس <b><bdi>Run</bdi></b>، وبص في <b><bdi>Execution log</bdi></b> تحت: هتلاقي 10 سطور، كل سطر فيه الاسم وكلمة السر.</li>
-        <li>عايز تغير كلمة سر حد؟ في أول الكود خلي <b><bdi>TODO</bdi></b> = <b><bdi>'set'</bdi></b>، وحط اسمه في <b><bdi>TODO_NAME</bdi></b>، وكلمة السر الجديدة في <b><bdi>TODO_VALUE</bdi></b>، ودوس <b><bdi>Run</bdi></b>.</li>
-        <li>عايز تضيف حد؟ <b><bdi>TODO</bdi></b> = <b><bdi>'add'</bdi></b>، والاسم في <b><bdi>TODO_NAME</bdi></b>، وكلمة السر في <b><bdi>TODO_VALUE</bdi></b> (لو سبتها فاضية هيعمللك واحدة ويطبعها)، ودوس <b><bdi>Run</bdi></b>.</li>
-        <li>عايز تشيل حد؟ <b><bdi>TODO</bdi></b> = <b><bdi>'remove'</bdi></b>، والاسم في <b><bdi>TODO_NAME</bdi></b>، ودوس <b><bdi>Run</bdi></b>. حسابه بيتقفل على طول، وتوزيعاته القديمة تفضل باسمه زي ما هي.</li>
-        <li>بعد أي تغيير رجّع <b><bdi>TODO</bdi></b> = <b><bdi>'list'</bdi></b> ودوس <b><bdi>Run</bdi></b> لو عايز تشوف القائمة كلها تاني.</li>
-        <li>عايز تغير اسم حد؟ نفس الطريقة بس <b><bdi>TODO</bdi></b> = <b><bdi>'rename'</bdi></b>، و <b><bdi>TODO_NAME</bdi></b> الاسم القديم، و <b><bdi>TODO_VALUE</bdi></b> الاسم الجديد.</li>
-        <li>ابعت لكل واحد اسمه وكلمة السر بتاعته. أي حد كان داخل قبل كده هيتطلب منه يدخل تاني.</li>
+        <li>Upload the new <b><bdi>index.html</bdi></b> to GitHub like every time, with the same name.</li>
+        <li>Open the app, scroll all the way down, open <b>Turn on saving to the sheet</b>, and tap <b><bdi>Copy the code</bdi></b>.</li>
+        <li>Open the sheet, then <b><bdi>Extensions</bdi></b> and then <b><bdi>Apps Script</bdi></b> at the top. Delete all the old code, paste the new code in its place, and tap <b><bdi>Save</bdi></b>.</li>
+        <li>At the top tap <b><bdi>Deploy</bdi></b> and then <b><bdi>Manage deployments</bdi></b>. Tap the pencil (edit), under <b><bdi>Version</bdi></b> pick <b><bdi>New version</bdi></b>, then tap <b><bdi>Deploy</bdi></b>. The link stays the same.</li>
+        <li>The first time the app opens, the old <b><bdi>Assigners</bdi></b> tab is deleted by itself, and 10 accounts are made with new passwords.</li>
+        <li>To see the names and passwords: on the <b><bdi>Apps Script</bdi></b> page, pick <b><bdi>manage</bdi></b> from the function list at the top and tap <b><bdi>Run</bdi></b>, then look at the <b><bdi>Execution log</bdi></b> below: you get 10 lines, each one with the name and the password.</li>
+        <li>Want to change someone's password? At the top of the code set <b><bdi>TODO</bdi></b> = <b><bdi>'set'</bdi></b>, put their name in <b><bdi>TODO_NAME</bdi></b> and the new password in <b><bdi>TODO_VALUE</bdi></b>, then tap <b><bdi>Run</bdi></b>.</li>
+        <li>Want to add someone? <b><bdi>TODO</bdi></b> = <b><bdi>'add'</bdi></b>, the name in <b><bdi>TODO_NAME</bdi></b>, the password in <b><bdi>TODO_VALUE</bdi></b> (leave it empty and it makes one and prints it), then tap <b><bdi>Run</bdi></b>.</li>
+        <li>Want to remove someone? <b><bdi>TODO</bdi></b> = <b><bdi>'remove'</bdi></b>, the name in <b><bdi>TODO_NAME</bdi></b>, then tap <b><bdi>Run</bdi></b>. Their account is closed right away, and their old assignments stay under their name as they are.</li>
+        <li>After any change, set <b><bdi>TODO</bdi></b> = <b><bdi>'list'</bdi></b> and tap <b><bdi>Run</bdi></b> if you want to see the whole list again.</li>
+        <li>Want to change someone's name? Same way, but <b><bdi>TODO</bdi></b> = <b><bdi>'rename'</bdi></b>, <b><bdi>TODO_NAME</bdi></b> is the old name, and <b><bdi>TODO_VALUE</bdi></b> is the new name.</li>
+        <li>Send each person their name and their password. Anyone who was signed in before will be asked to sign in again.</li>
       </ol>
-      <p class="hint" style="margin-top:8px">الأسماء وكلمات السر بقت جوه السكريبت نفسه، مش في الشيت، عشان الشيت أي حد عنده اللينك يقدر يقراه. اللينك اللي في الخانة اللي تحت هو نفسه اللي في التطبيق، ومش محتاج تغيّره.</p>
+      <p class="hint" style="margin-top:8px">The names and passwords now sit inside the script itself, not in the sheet, because anyone who has the link can read the sheet. The link in the box below is the same one the app uses, and you do not need to change it.</p>
       <div class="stepin"><button class="mini" id="gsCopy" type="button">Copy the code</button></div>
       <pre id="gsPre"></pre>
       <div class="stepin"><input id="epInput" dir="ltr" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
@@ -1572,8 +1583,7 @@ function set_(date, shift, role, name, t1, t2, by) {
     groups.innerHTML = "";
     var total = 0;
     if (!st.shift) {
-      var wait = el("div", "empty", "اختار كود الشيفت عشان تشوف الأسماء");
-      wait.setAttribute("dir", "rtl");
+      var wait = el("div", "empty", "Pick a shift code to see the names");
       wait.style.textAlign = "center";
       groups.appendChild(wait);
     }
@@ -1635,10 +1645,9 @@ function set_(date, shift, role, name, t1, t2, by) {
     fillCells();
     var ft = $("assignFoot");
     if (ft) {
-      if (!on) { ft.setAttribute("dir", "rtl"); ft.style.textAlign = "right"; }
-      else { ft.removeAttribute("dir"); ft.style.textAlign = ""; }
+      ft.removeAttribute("dir"); ft.style.textAlign = "";
     }
-    if (!on && st.shift) { foot("الأرقام دي للعرض بس. عشان تعدّل، سجّل دخولك.", ""); roFoot = true; }
+    if (!on && st.shift) { foot("These numbers are view only. To edit, sign in.", ""); roFoot = true; }
     else if (roFoot) { foot(""); roFoot = false; }
     setPill();
     if (st.shift && st.loadedKey !== date + "|" + st.shift) { if (on) load(); else loadPublic(); }
@@ -1718,11 +1727,10 @@ function set_(date, shift, role, name, t1, t2, by) {
     var twice = {};
     dups.forEach(function (g) { twice[g.table] = (twice[g.table] || 0) + 1; });
     dups.forEach(function (g) {
-      var t = g.table + " متكرر";
-      if (twice[g.table] > 1) t += (g.role === "Supervisor" ? " في السوبرفايزر" : " في الديلر");
-      t += ": " + g.names.join("، ");
+      var t = g.table + " repeated";
+      if (twice[g.table] > 1) t += (g.role === "Supervisor" ? " for Supervisors" : " for Dealers");
+      t += ": " + g.names.join(", ");
       var line = el("div", "adup-line", t);
-      line.setAttribute("dir", "rtl");
       box.appendChild(line);
     });
     box.style.display = "";
@@ -2025,11 +2033,11 @@ function set_(date, shift, role, name, t1, t2, by) {
 (function () {
   "use strict";
   var MONTH_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  var WD_AR = ["\u0623\u062d\u062f","\u0627\u062b\u0646","\u062b\u0644\u0627","\u0623\u0631\u0628","\u062e\u0645\u064a","\u062c\u0645\u0639","\u0633\u0628\u062a"];
+  var WD_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var KNOWN = {"22":1,"N":1,"1A":1,"A":1,"M":1,"17":1,"21":1,"12P":1};
   var OFF = {"X":"Off","V":"Vacation","S":"Sick"};
   var BLOCKS = [["sup","Supervisors"],["deal","Dealers"]];
-  var cur = -1, touched = false;
+  var cur = -1, touched = false, pick = "", cmp = "";
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -2041,6 +2049,58 @@ function set_(date, shift, role, name, t1, t2, by) {
   function months() { return (window.__app && window.__app.months) ? window.__app.months() : []; }
   function monthLabel(m) { return m.label || (MONTH_EN[m.m - 1] + " " + m.y); }
   function wdOf(m, d) { return new Date(m.y, m.m - 1, d).getDay(); }
+  function clean(v) { return String(v === null || v === undefined ? "" : v).replace(/\s+/g, " ").replace(/^ | $/g, ""); }
+  function hasKey(sel, k) {
+    if (!k) return false;
+    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === k) return true;
+    return false;
+  }
+  /* every person in the month, Supervisors then Dealers, keyed by block so a
+     name that exists in both groups stays two separate choices */
+  function monthPeople(m) {
+    var out = [];
+    BLOCKS.forEach(function (b) {
+      (m[b[0]] || []).forEach(function (p) {
+        var n = clean(p[0]);
+        if (n) out.push({ key: b[0] + "|" + n, name: n, block: b[1] });
+      });
+    });
+    return out;
+  }
+  function fillPicks() {
+    var sel = $("gridName"), cm = $("gridCmp"), m = months()[cur];
+    if (!sel || !cm) return;
+    var list = m ? monthPeople(m) : [];
+    sel.innerHTML = ""; cm.innerHTML = "";
+    var all = el("option", "", "All names");
+    all.value = ""; sel.appendChild(all);
+    var none = el("option", "", "None");
+    none.value = ""; cm.appendChild(none);
+    BLOCKS.forEach(function (b) {
+      var g = document.createElement("optgroup");
+      g.label = b[1];
+      var g2 = document.createElement("optgroup");
+      g2.label = b[1];
+      list.forEach(function (p) {
+        if (p.block !== b[1]) return;
+        var o = document.createElement("option");
+        o.value = p.key; o.textContent = p.name;
+        g.appendChild(o);
+        if (p.key !== pick) {
+          var o2 = document.createElement("option");
+          o2.value = p.key; o2.textContent = p.name;
+          g2.appendChild(o2);
+        }
+      });
+      if (g.children.length) sel.appendChild(g);
+      if (g2.children.length) cm.appendChild(g2);
+    });
+    sel.value = hasKey(sel, pick) ? pick : "";
+    cm.value = hasKey(cm, cmp) ? cmp : "";
+    pick = sel.value; cmp = cm.value;
+    var cl = $("gridClear");
+    if (cl) cl.disabled = !pick && !cmp;
+  }
 
   function fillMonths() {
     var sel = $("gridMonth"), ms = months();
@@ -2067,8 +2127,14 @@ function set_(date, shift, role, name, t1, t2, by) {
     if (!m) { host.appendChild(el("div", "empty", "No month data yet.")); return; }
     var now = new Date();
     var today = (m.y === now.getFullYear() && m.m === now.getMonth() + 1) ? now.getDate() : 0;
+    var picks = [];
+    if (pick) picks.push(pick);
+    if (cmp && cmp !== pick) picks.push(cmp);
     BLOCKS.forEach(function (b) {
-      var people = m[b[0]] || [];
+      var people = (m[b[0]] || []).filter(function (p) {
+        return !picks.length || picks.indexOf(b[0] + "|" + clean(p[0])) >= 0;
+      });
+      if (!people.length) return;
       var block = el("div", "mgblock");
       var head = el("div", "mgbh");
       head.appendChild(el("span", "", b[1]));
@@ -2081,7 +2147,7 @@ function set_(date, shift, role, name, t1, t2, by) {
       for (var d = 1; d <= m.days; d++) {
         var h = el("div", "mgc hd" + (d === today ? " today" : ""));
         h.appendChild(el("span", "", String(d)));
-        h.appendChild(el("small", "", WD_AR[wdOf(m, d)]));
+        h.appendChild(el("small", "", WD_SHORT[wdOf(m, d)]));
         g.appendChild(h);
       }
       people.forEach(function (p) {
@@ -2111,6 +2177,21 @@ function set_(date, shift, role, name, t1, t2, by) {
       block.appendChild(sc);
       host.appendChild(block);
     });
+    /* two people being compared sit in different blocks: keep their day
+       columns lined up by moving both scrollers together */
+    var scs = host.querySelectorAll(".mgscroll");
+    if (picks.length > 1 && scs.length > 1) {
+      for (var i = 0; i < scs.length; i++) {
+        scs[i].addEventListener("scroll", function () {
+          var L = this.scrollLeft, T = this.scrollTop;
+          for (var j = 0; j < scs.length; j++) {
+            if (scs[j] === this) continue;
+            if (scs[j].scrollLeft !== L) scs[j].scrollLeft = L;
+            if (scs[j].scrollTop !== T) scs[j].scrollTop = T;
+          }
+        });
+      }
+    }
   }
 
   function show(which) {
@@ -2135,11 +2216,29 @@ function set_(date, shift, role, name, t1, t2, by) {
   function start() {
     if (!$("gridView")) return;
     fillMonths();
+    fillPicks();
     $("segDay").addEventListener("click", function () { show("day"); });
     $("segGrid").addEventListener("click", function () { show("grid"); });
     $("gridMonth").addEventListener("change", function () {
       cur = parseInt(this.value, 10) || 0;
       touched = true;
+      fillPicks();
+      render();
+    });
+    $("gridName").addEventListener("change", function () {
+      pick = this.value;
+      if (pick === cmp) cmp = "";
+      fillPicks();
+      render();
+    });
+    $("gridCmp").addEventListener("change", function () {
+      cmp = this.value;
+      fillPicks();
+      render();
+    });
+    $("gridClear").addEventListener("click", function () {
+      pick = ""; cmp = "";
+      fillPicks();
       render();
     });
     var a = window.__app;
@@ -2147,7 +2246,7 @@ function set_(date, shift, role, name, t1, t2, by) {
       var orig = a.setMonths;
       a.setMonths = function (mm) {
         var r = orig.apply(a, arguments);
-        try { fillMonths(); if ($("gridView").style.display !== "none") render(); } catch (e) {}
+        try { fillMonths(); fillPicks(); if ($("gridView").style.display !== "none") render(); } catch (e) {}
         return r;
       };
       a.__gridHooked = 1;
