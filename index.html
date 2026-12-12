@@ -323,7 +323,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
     <div id="importMsg" class="hint" style="display:none;margin-top:8px"></div>
   </div>
 
-  <div class="card" id="setupCard" dir="rtl">
+  <div class="card" id="setupCard" dir="rtl" style="display:none">
     <details id="setupBox">
       <summary>تشغيل الحفظ في الشيت (مرة واحدة بس)</summary>
       <ol>
@@ -1289,10 +1289,15 @@ function set_(date, shift, role, name, t1, t2, by) {
     break;
   }
   var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
-  var vals = [[date, shift, rl, nm, clean_(t1), clean_(t2), clean_(by), stamp]];
+  var v1 = clean_(t1), v2 = clean_(t2);
+  if (target && !v1 && !v2) {
+    sh.deleteRow(target);
+    return { role: rl, name: nm, t1: '', t2: '', by: clean_(by), at: stamp, deleted: true };
+  }
+  var vals = [[date, shift, rl, nm, v1, v2, clean_(by), stamp]];
   if (!target) target = sh.getLastRow() + 1;
   sh.getRange(target, 1, 1, HEADER.length).setNumberFormat('@').setValues(vals);
-  return { role: rl, name: nm, t1: clean_(t1), t2: clean_(t2), by: clean_(by), at: stamp };
+  return { role: rl, name: nm, t1: v1, t2: v2, by: clean_(by), at: stamp };
 }
 </script>
 <script>
@@ -1846,6 +1851,17 @@ function set_(date, shift, role, name, t1, t2, by) {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+})();
+</script>
+<script>
+/* the setup panel is for the owner only: open the page with ?setup=1 to show it */
+(function(){
+  try{
+    if(/[?&]setup=1(&|$)/.test(location.search)){
+      var c=document.getElementById("setupCard");
+      if(c) c.style.display="";
+    }
+  }catch(e){}
 })();
 </script>
 </body>
