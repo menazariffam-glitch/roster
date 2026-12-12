@@ -1222,7 +1222,12 @@ function set_(date, shift, role, name, t1, t2, by) {
   var LS_SESSION = "roster.assign.session.v1";
   var WORK = ["22", "N", "1A", "A", "M", "17", "21", "12P"];
   var ALWAYS = ["M", "A", "N"];
-  var OFF = { X: 1, V: 1, S: 1 };
+  /* the sheet's own list on the Table 1 / Table 2 cells (data validation, C5:D21 and H5:I13):
+     Break, AR 1-6, BJ 1-3, POK 1-6, then "-" which means cleared */
+  var TABLE_CODES = ["Break",
+    "AR 1", "AR 2", "AR 3", "AR 4", "AR 5", "AR 6",
+    "BJ 1", "BJ 2", "BJ 3",
+    "POK 1", "POK 2", "POK 3", "POK 4", "POK 5", "POK 6"];
   var ROLES = [["sup", "Supervisor"], ["deal", "Dealer"]];
 
   var A = { date: "", shift: "", rows: {}, pending: 0, status: "idle", err: "", loadedKey: "", names: [] };
@@ -1329,23 +1334,6 @@ function set_(date, shift, role, name, t1, t2, by) {
     WORK.forEach(function (c) { if (ALWAYS.indexOf(c) >= 0 || cnt[c]) out.push({ code: c, n: cnt[c] || 0 }); });
     return out;
   }
-  /* codes offered in the dropdowns: M, A and N always, plus whatever else is on this day */
-  function dayCodes(list) {
-    var seen = {}, other = [];
-    list.forEach(function (p) {
-      var v = p.code;
-      if (!v) return;
-      if (OFF[String(v).toUpperCase()]) return;
-      seen[v] = 1;
-      if (WORK.indexOf(v) < 0 && other.indexOf(v) < 0) other.push(v);
-    });
-    var out = [];
-    WORK.forEach(function (c) { if (ALWAYS.indexOf(c) >= 0 || seen[c]) out.push(c); });
-    other.sort();
-    other.forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); });
-    return out;
-  }
-
   /* ---------- render ---------- */
   function render() {
     var card = $("assignCard");
@@ -1361,7 +1349,6 @@ function set_(date, shift, role, name, t1, t2, by) {
     var date = cur.m.y + "-" + pad(cur.m.m) + "-" + pad(cur.d);
     var list = dayList(cur.m, cur.d);
     var shifts = shiftsOf(list);
-    var codes = dayCodes(list);
     if (date !== A.date) { A.date = date; A.rows = {}; A.loadedKey = ""; }
     var known = false;
     shifts.forEach(function (s) { if (s.code === A.shift) known = true; });
@@ -1431,7 +1418,7 @@ function set_(date, shift, role, name, t1, t2, by) {
           var o0 = document.createElement("option");
           o0.value = ""; o0.textContent = "—";
           sel.appendChild(o0);
-          codes.forEach(function (t) {
+          TABLE_CODES.forEach(function (t) {
             var o = document.createElement("option");
             o.value = t; o.textContent = t;
             sel.appendChild(o);
