@@ -1216,7 +1216,7 @@ function set_(date, shift, role, name, t1, t2, by) {
 
   /* Web app URL of the Apps Script bound to the shift workbook.
      Baked in here once it is deployed, so nobody has to set it up on their phone. */
-  var DEFAULT_ENDPOINT = "";
+  var DEFAULT_ENDPOINT = "https://script.google.com/macros/s/AKfycbxIjLZIsE7JO_0zTk_rVpqcwrRvdbFhOKT-9px5g8P8HsplqjODYcgpQk_L4-lp2k2N/exec";
 
   var LS_EP = "roster.assign.endpoint.v1";
   var LS_SESSION = "roster.assign.session.v1";
@@ -1247,7 +1247,8 @@ function set_(date, shift, role, name, t1, t2, by) {
   function lsSet(k, v) {
     try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {}
   }
-  function endpoint() { return trim(DEFAULT_ENDPOINT || lsGet(LS_EP, "")); }
+  /* a link saved on the phone wins, so the Setup box can always override the built-in one */
+  function endpoint() { return trim(lsGet(LS_EP, "") || DEFAULT_ENDPOINT); }
   function keyOf(role, name) { return A.date + "|" + A.shift + "|" + role + "|" + name; }
 
   /* ---------- session ---------- */
