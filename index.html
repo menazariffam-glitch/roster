@@ -225,6 +225,7 @@ var WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var WDS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var WDSHORT=["Su","Mo","Tu","We","Th","Fr","Sa"];
 var WORK=["22","N","1A","A","M","17","21","12P"];
+var ALWAYS=["M","A","N"];
 var OFF={X:"Off","V":"Vacation",S:"Sick"};
 var MONTHS=DATA.months;
 var KNOWN={"22":1,"N":1,"1A":1,"A":1,"M":1,"17":1,"21":1,"12P":1};
@@ -266,7 +267,8 @@ function computeCodes(){
   }
   pref.sort(function(a,b){ return WORK.indexOf(a)-WORK.indexOf(b); });
   extra.sort();
-  CODES=pref.concat(extra);
+  var rest=pref.concat(extra).filter(function(c){ return ALWAYS.indexOf(c)<0; });
+  CODES=ALWAYS.concat(rest);
   CODES_MAP={};
   CODES.forEach(function(c){ CODES_MAP[c]=1; });
 }
