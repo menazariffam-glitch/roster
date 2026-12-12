@@ -220,6 +220,11 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .asel.saving{opacity:.5}
 .asel.ok{box-shadow:0 0 0 3px rgba(11,107,143,.16);border-color:var(--accent)}
 .asel.err{border-color:var(--k-21);background:var(--k-21b);color:var(--k-21)}
+.asel.dup{border-color:var(--k-21);background:var(--k-21b);color:var(--k-21);box-shadow:0 0 0 2px var(--k-21b)}
+.adup{font-size:13px;font-weight:800;line-height:1.6;color:var(--k-21);background:var(--k-21b);
+  border:1px solid var(--k-21);border-radius:10px;padding:7px 10px;margin:10px 0 0}
+.adup-line{text-align:right}
+.adup-line+.adup-line{margin-top:2px}
 .afoot{min-height:18px;margin-top:8px}
 .afoot .hint{margin:0;font-size:12.5px}
 .mini{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--chipbg);
@@ -289,6 +294,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
       <div class="ame"><span class="hint" id="assignMe"></span><button class="mini" id="signOut" type="button">Sign out</button></div>
       <div class="ashifts" id="assignShifts"></div>
       <div id="assignGroups"></div>
+      <div class="adup" id="assignDup" style="display:none"></div>
       <div class="afoot"><span class="hint" id="assignFoot"></span></div>
     </div>
   </section>
@@ -1185,19 +1191,39 @@ function login_(name, pass) {
   if (!hit) return { ok: false, error: 'wrong name or password' };
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   dropTokens_(hit.name);
-  PropertiesService.getScriptProperties().setProperty('tok_' + token, hit.name + '|' + new Date().getTime());
+  PropertiesService.getScriptProperties().setProperty('tok_' + token,
+    hit.name + '|' + new Date().getTime() + '|' + fp_(hit.name, hit.pass));
   return { ok: true, name: hit.name, token: token };
+}
+
+/* a fingerprint of the password an account had when a token was minted.
+   A changed password, or a removed account, stops matching and the session ends. */
+function fp_(name, pass) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    String(name) + '\u0001' + String(pass), Utilities.Charset.UTF_8);
+  var out = '', i, b;
+  for (i = 0; i < bytes.length; i++) {
+    b = (bytes[i] < 0 ? bytes[i] + 256 : bytes[i]).toString(16);
+    out += (b.length < 2 ? '0' : '') + b;
+  }
+  return out;
 }
 
 function who_(token) {
   var t = String(token || '').replace(/[^\w]/g, '');
   if (!t) return '';
-  var held = String(PropertiesService.getScriptProperties().getProperty('tok_' + t) || '');
+  var props = PropertiesService.getScriptProperties();
+  var held = String(props.getProperty('tok_' + t) || '');
   if (!held) return '';
   var parts = held.split('|');
-  var when = parseInt(parts[1], 10);
-  if (!when || new Date().getTime() - when > TOKEN_DAYS * 86400000) return '';
-  return parts[0];
+  var name = parts[0], when = parseInt(parts[1], 10), print = String(parts[2] || '');
+  if (!name || !when || !print) return '';
+  if (new Date().getTime() - when > TOKEN_DAYS * 86400000) return '';
+  /* the account must still exist and still hold the password the token was minted with */
+  var now = props.getProperty('acct_' + name);
+  if (now === null || now === undefined) return '';
+  if (fp_(name, String(now)) !== print) return '';
+  return name;
 }
 
 /* a name that was removed or renamed loses its session at once */
@@ -1511,6 +1537,67 @@ function set_(date, shift, role, name, t1, t2, by) {
         if (r.by && r.at) sels[j].title = r.by + " · " + r.at;
       }
     }
+    markDupes();
+  }
+
+  /* ---------- repeated tables in the same shift ----------
+     A table may not go to two people of the same group (dealer with dealer,
+     supervisor with supervisor), counting Table 1 and Table 2 together.
+     Break is allowed to repeat, so it never counts. Saving is never blocked. */
+  var DUP_SKIP = ["Break"];
+  function dupScan() {
+    var cur = current();
+    if (!cur || !A.shift) return [];
+    var list = dayList(cur.m, cur.d);
+    var out = [];
+    ROLES.forEach(function (r) {
+      var seen = {}, order = [];
+      list.forEach(function (p) {
+        if (p.role !== r[1] || p.code !== A.shift) return;
+        var k = keyOf(p.role, p.name);
+        var row = A.rows[k] || {};
+        [1, 2].forEach(function (slot) {
+          var v = trim(row["t" + slot] || "");
+          if (!v || DUP_SKIP.indexOf(v) >= 0) return;
+          if (!seen[v]) { seen[v] = { table: v, role: r[1], names: [], cells: [] }; order.push(v); }
+          var g = seen[v];
+          g.cells.push(k + "#" + slot);
+          if (g.names.indexOf(p.name) < 0) g.names.push(p.name);
+        });
+      });
+      order.forEach(function (v) { if (seen[v].cells.length > 1) out.push(seen[v]); });
+    });
+    return out;
+  }
+  function markDupes() {
+    var groups = $("assignGroups");
+    if (!groups) return;
+    var sels = groups.querySelectorAll("select.asel");
+    var i;
+    for (i = 0; i < sels.length; i++) sels[i].classList.remove("dup");
+    var dups = dupScan();
+    var bad = {};
+    dups.forEach(function (g) {
+      g.cells.forEach(function (c) { bad[c] = 1; });
+    });
+    for (i = 0; i < sels.length; i++) {
+      if (bad[sels[i].dataset.key + "#" + sels[i].dataset.slot]) sels[i].classList.add("dup");
+    }
+    var box = $("assignDup");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!dups.length) { box.style.display = "none"; return; }
+    var twice = {};
+    dups.forEach(function (g) { twice[g.table] = (twice[g.table] || 0) + 1; });
+    dups.forEach(function (g) {
+      var t = g.table + " متكرر";
+      if (twice[g.table] > 1) t += (g.role === "Supervisor" ? " في السوبرفايزر" : " في الديلر");
+      t += ": " + g.names.join("، ");
+      var line = el("div", "adup-line", t);
+      line.setAttribute("dir", "rtl");
+      box.appendChild(line);
+    });
+    box.style.display = "";
   }
 
   function setPill() {
@@ -1585,6 +1672,7 @@ function set_(date, shift, role, name, t1, t2, by) {
     sel.classList.remove("err", "ok");
     sel.classList.toggle("on", !!sel.value);
     sel.classList.add("saving");
+    markDupes();
     A.pending++;
     setPill();
     foot("Saving...");
@@ -1600,6 +1688,7 @@ function set_(date, shift, role, name, t1, t2, by) {
       setTimeout(function () { sel.classList.remove("ok"); }, 1400);
       A.err = "";
       foot("Saved " + (r.at || "") + (r.by ? " · " + r.by : ""), "");
+      markDupes();
       setPill();
     }).catch(function (e) {
       A.pending--;
