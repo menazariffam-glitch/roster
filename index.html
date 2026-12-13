@@ -199,7 +199,10 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .pill.err{color:var(--k-21);border-color:var(--k-21);background:var(--k-21b)}
 .ame{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .ame .hint{flex:1;margin:0}
-.ashifts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.ashifts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px;flex:1 1 auto}
+.ashiftrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.aclear{flex:0 0 auto;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:7px 10px;color:var(--text);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .ashift{min-height:42px;min-width:54px;padding:0 11px;border-radius:12px;border:2px solid var(--line);
   background:var(--chipbg);color:var(--text);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;
   display:inline-flex;align-items:center;gap:6px;justify-content:center}
@@ -472,7 +475,10 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 #gridName{min-height:132px;padding:4px}
 #gridName option{padding:6px 8px}
 /* the signed-in line, at the top of every tab */
-.acctbar{padding:8px 14px 0}
+.acctbar{padding:8px 14px 0;display:flex;align-items:center;gap:8px}
+.acctbtn{flex:1 1 auto}
+.acctout{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;color:var(--text);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .acctbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:start;cursor:pointer;
   background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
   color:var(--text);font:inherit;font-weight:800;font-size:14px}
@@ -639,6 +645,9 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "Make the grid account": "خليه هو اللي يعدّل الجدول",
     "No accounts yet.": "مفيش حسابات لسه.",
     "Could not read the team. ": "مش قادر يقرا الفريق. ",
+    "Your session ended. Sign in again.": "الجلسة انتهت، ادخل تاني.",
+    "Sign in": "دخول",
+    "The team did not answer in time. Pull the page down to try again.": "الفريق مردّش في الوقت. اسحب الصفحة لتحت وحاول تاني.",
     "There has to be at least one manager, so this one stays a manager.": "لازم يفضل مدير واحد على الأقل، فده هيفضل مدير.",
     "Only a manager can change this.": "المدير بس اللي يغيّر ده.",
     "Not saved: ": "مش اتحفظ: ",
@@ -761,6 +770,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "waiting": "منتظر",
     "accepted": "مقبول",
     "Requesting for": "الطلب باسم",
+    "Clear filter": "امسح الفلتر",
     "Linked sheet name": "اسم الورقة المرتبط",
     "Match by name": "بالمطابقة بالاسم",
     "Saved. The link is set.": "تم الحفظ. تم ربط الاسم.",
@@ -1186,6 +1196,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     <span class="mtag" id="acctTag"></span>
     <span class="acctchev" aria-hidden="true">›</span>
   </button>
+  <button class="acctout" id="signOut" type="button">Sign out</button>
 </div>
 <div class="wrap">
   <div class="seg" id="viewSeg" role="tablist" aria-label="View">
@@ -1219,8 +1230,11 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     </div>
     <div class="anote" id="assignNote" style="display:none"></div>
     <div id="assignBody" style="display:none">
-      <div class="ame" id="assignMeRow"><span class="hint" id="assignMe"></span><button class="mini" id="signOut" type="button">Sign out</button></div>
-      <div class="ashifts" id="assignShifts"></div>
+      <div class="ame" id="assignMeRow"><span class="hint" id="assignMe"></span></div>
+      <div class="ashiftrow">
+        <div class="ashifts" id="assignShifts"></div>
+        <button class="aclear" id="assignClear" type="button" style="display:none">Clear filter</button>
+      </div>
       <div id="assignGroups"></div>
       <div class="adup" id="assignDup" style="display:none"></div>
       <div class="afoot"><span class="hint" id="assignFoot"></span></div>
@@ -2024,7 +2038,7 @@ function lock(msg){
   setTimeout(function(){ try{ var n=$("gateName"); if(n) n.focus(); }catch(e){} },40);
 }
 function unlock(){ document.body.classList.remove(LOCK); setErr(""); }
-window.__gate={lock:lock,unlock:unlock};
+window.__gate={lock:lock,unlock:unlock,open:lock};
 function wire(){
   var name=$("gateName"), pass=$("gatePass"), btn=$("gateBtn");
   if(!name||!pass||!btn) return;
@@ -2283,7 +2297,9 @@ function route_(p) {
     var ilock = LockService.getScriptLock();
     if (!ilock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
     try {
-      return importAccounts_(p, who);
+      var impOut = importAccounts_(p, who);
+      try { dropSheetNames_(); } catch (errDrop) {}
+      return impOut;
     } finally {
       ilock.releaseLock();
     }
@@ -4019,6 +4035,10 @@ function personOf_(who) {
     var linked = realPerson_(link);
     return linked || link;
   }
+  return realPerson_(who);
+}
+
+function personOfWalk_(who) {
   var shs = [];
   try {
     shs = SpreadsheetApp.getActiveSpreadsheet().getSheets();
@@ -4037,6 +4057,16 @@ function personOf_(who) {
 
 /* a name that exists in one of the month sheets, spelled the way the sheet has it */
 function realPerson_(name) {
+  var want = String(name || '').toLowerCase();
+  if (!want) return '';
+  var list = sheetNames_(), li;
+  for (li = 0; li < list.length; li++) {
+    if (String(list[li]).toLowerCase() === want) return list[li];
+  }
+  return '';
+}
+
+function realPersonWalk_(name) {
   var want = String(name || '').toLowerCase();
   if (!want) return '';
   var shs = [];
@@ -4277,22 +4307,74 @@ function sheetLink_(name) {
   return clean_(String(PropertiesService.getScriptProperties().getProperty(LINK_PREFIX + nm) || ''));
 }
 
-/* every name written in the month sheets, for the picker on the Team tab */
-function sheetNames_() {
+/* every name written in the month sheets, for the picker on the Team tab.
+   Reading every tab on every team open is what made the call time out, so the
+   list is built from column A only and kept in script properties. It is rebuilt
+   when the set of month tabs changes, when it is older than the ttl, or when a
+   change that can add a name (an import) drops it. */
+var SHEET_NAMES_KEY = 'sheet_names_v1';
+var SHEET_NAMES_TTL = 6 * 60 * 60 * 1000;
+var __sheetNames = null;
+
+function monthTabs_() {
+  var shs = [], out = [], i;
+  try { shs = SpreadsheetApp.getActiveSpreadsheet().getSheets(); } catch (err) { shs = []; }
+  for (i = 0; i < shs.length; i++) {
+    var nm = String(shs[i].getName());
+    if (/(\d{4})\s*$/.test(nm)) out.push(nm);
+  }
+  return out;
+}
+
+function sheetNamesNow_() {
   var shs = [], out = [], seen = {}, i, r;
   try { shs = SpreadsheetApp.getActiveSpreadsheet().getSheets(); } catch (err) { shs = []; }
   for (i = 0; i < shs.length; i++) {
     if (!/(\d{4})\s*$/.test(String(shs[i].getName()))) continue;
-    var grid = shs[i].getDataRange().getValues();
-    for (r = 0; r < grid.length; r++) {
-      var n = clean_(grid[r] && grid[r][0]);
-      if (!n || seen[n.toLowerCase()]) continue;
+    var last = 0;
+    try { last = shs[i].getLastRow(); } catch (err) { last = 0; }
+    if (!last) continue;
+    /* column A only: the names live there, and the grid beside it is what made
+       the whole-range read slow */
+    var col = shs[i].getRange(1, 1, last, 1).getValues();
+    for (r = 0; r < col.length; r++) {
+      var n = clean_(col[r] && col[r][0]);
+      if (!n || n.toLowerCase() === 'name' || seen[n.toLowerCase()]) continue;
       seen[n.toLowerCase()] = 1;
       out.push(n);
     }
   }
   out.sort(function (a, b) { return String(a).toLowerCase() < String(b).toLowerCase() ? -1 : 1; });
   return out;
+}
+
+function sheetNames_(fresh) {
+  if (!fresh && __sheetNames) return __sheetNames;
+  var props = PropertiesService.getScriptProperties();
+  var tabs = monthTabs_().join('|');
+  if (!fresh) {
+    var raw = String(props.getProperty(SHEET_NAMES_KEY) || '');
+    if (raw) {
+      try {
+        var c = JSON.parse(raw);
+        if (c && c.tabs === tabs && c.names && c.names.length && (new Date().getTime() - (c.at || 0)) < SHEET_NAMES_TTL) {
+          __sheetNames = c.names;
+          return __sheetNames;
+        }
+      } catch (err) {}
+    }
+  }
+  __sheetNames = sheetNamesNow_();
+  try {
+    props.setProperty(SHEET_NAMES_KEY, JSON.stringify({ at: new Date().getTime(), tabs: tabs, names: __sheetNames }));
+  } catch (err) {}
+  return __sheetNames;
+}
+
+/* a change that can add a name (an import, a new month tab) drops the list */
+function dropSheetNames_() {
+  __sheetNames = null;
+  try { PropertiesService.getScriptProperties().deleteProperty(SHEET_NAMES_KEY); } catch (err) {}
 }
 
 /* link one account to one sheet name, or clear the link. Managers only. */
@@ -4348,6 +4430,11 @@ function delAccount_(p, who) {
   props.setProperty(GRID_EDITORS_KEY, mOut.join(','));
   props.setProperty(FLOOR_KEY, fOut.join(','));
   return { ok: true, name: nm, owner: gridAccount_(), managers: gridEditors_() };
+}
+
+/* an import can bring new people into the month sheets */
+function afterImport_() {
+  dropSheetNames_();
 }
 </script>
 <script>
@@ -4474,7 +4561,12 @@ function delAccount_(p, who) {
     }
     var url = ep + (ep.indexOf("?") >= 0 ? "&" : "?") + q.join("&");
     return jsonp(name, url).then(function (o) {
-      if (!o || o.ok === false) throw new Error(String((o && o.error) || "bad response"));
+      if (!o || o.ok === false) {
+        if (o && String(o.error) === "signed out") {
+          try { signedOut({ message: "signed out" }); } catch (eS) {}
+        }
+        throw new Error(String((o && o.error) || "bad response"));
+      }
       return o;
     });
   }
@@ -4568,11 +4660,25 @@ function delAccount_(p, who) {
         b.appendChild(el("span", "c", String(s.n)));
         b.addEventListener("click", function () {
           if (st.shift === s.code) return;
+          var keepY = window.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
           st.shift = s.code;
           render();
+          window.scrollTo(0, keepY);
         });
         chips.appendChild(b);
       });
+    }
+    /* the way back to no code picked: only there while a code is picked, and it
+       redraws the same screen it lives on */
+    var cf = $("assignClear");
+    if (cf) {
+      cf.style.display = st.shift ? "" : "none";
+      cf.onclick = function () {
+        var keepY2 = window.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
+        st.shift = "";
+        render();
+        window.scrollTo(0, keepY2);
+      };
     }
     /* people: pickers when signed in, plain table numbers when not */
     var groups = $("assignGroups");
@@ -4953,6 +5059,9 @@ function delAccount_(p, who) {
       });
     }
     var so = $("signOut");
+    if (so) {
+      so.addEventListener("click", function (e) { e.stopPropagation(); });
+    }
     if (so) so.addEventListener("click", function () {
       clearSession();
       foot("");
@@ -6200,7 +6309,7 @@ function delAccount_(p, who) {
     ["floor", "Floor manager"],
     ["user", "User"]
   ];
-  var people = [], err = "", busy = false, started = false, sheetNames = [];
+  var people = [], err = "", busy = false, started = false, sheetNames = [], retried = false;
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -6449,6 +6558,7 @@ function delAccount_(p, who) {
 
   function load() {
     if (!can()) { people = []; render(); pill(); sync(); return Promise.resolve(); }
+    retried = false;
     return app().team.list().then(function (o) {
       people = (o && o.people) || [];
       sheetNames = (o && o.sheetNames) || [];
@@ -6466,7 +6576,19 @@ function delAccount_(p, who) {
         sync();
         return false;
       }
-      err = "Could not read the team. " + t;
+      if (/signed out/i.test(t)) {
+        if (window.__app && window.__app.openSignIn) { try { window.__app.openSignIn(); } catch (eG) {} }
+        err = "Your session ended. Sign in again.";
+        render();
+        return false;
+      }
+      if (/timeout|timed out/i.test(t) && !retried) {
+        retried = true;
+        return load();
+      }
+      err = /timeout|timed out/i.test(t)
+        ? "The team did not answer in time. Pull the page down to try again."
+        : ("Could not read the team. " + t);
       render();
       return false;
     });
@@ -7217,7 +7339,13 @@ function delAccount_(p, who) {
     if (!box) return;
     box.innerHTML = "";
     if (!o || !o.ok) {
-      box.appendChild(el("div", "hint", "Could not read your account."));
+      box.appendChild(el("div", "hint", "Your session ended. Sign in again."));
+      var si = el("button", "btn primary", "Sign in");
+      si.type = "button";
+      si.addEventListener("click", function () {
+        if (window.__app && window.__app.openSignIn) window.__app.openSignIn();
+      });
+      box.appendChild(si);
       return;
     }
     var shown = o.person && o.person !== o.name ? o.name + " (" + o.person + ")" : o.name;
@@ -7404,6 +7532,9 @@ function delAccount_(p, who) {
     if (sendBtn) sendBtn.addEventListener("click", send);
     window.__app = window.__app || {};
     window.__app.openAccount = openAcct;
+    window.__app.openSignIn = function () {
+      try { if (window.__gate && window.__gate.open) window.__gate.open("Session ended. Sign in again."); } catch (e) {}
+    };
     var aclose = $("acctClose");
     if (aclose) aclose.addEventListener("click", closeAcct);
     var aov = $("acctPanel");
