@@ -510,6 +510,9 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 .btn.danger{background:#b3261e;color:#fff}
 #pullTip{display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;
 background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#filterArea{display:none !important}
+#listsHint{display:none !important}
+#listsArea{display:none !important}
 </style>
 </head>
 <body class="locked">
@@ -645,6 +648,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "Make the grid account": "خليه هو اللي يعدّل الجدول",
     "No accounts yet.": "مفيش حسابات لسه.",
     "Could not read the team. ": "مش قادر يقرا الفريق. ",
+    "Retry": "حاول تاني",
     "Your session ended. Sign in again.": "الجلسة انتهت، ادخل تاني.",
     "Sign in": "دخول",
     "The team did not answer in time. Pull the page down to try again.": "الفريق مردّش في الوقت. اسحب الصفحة لتحت وحاول تاني.",
@@ -1241,7 +1245,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     </div>
   </section>
 
-  <div class="card" id="filterArea">
+  <div class="card" id="filterArea" style="display:none">
     <div class="filters-top"><span class="t">Shift filter</span><button class="clear" id="clearFilter" type="button">Clear filter</button></div>
     <div class="chips" id="codeChips"></div>
   </div>
@@ -6341,6 +6345,8 @@ function afterImport_() {
   function pill() {
     var p = $("teamState");
     if (!p) return;
+    /* nothing read yet: say nothing rather than claim there is no manager */
+    if (!people.length) return;
     var m = 0, f = 0, i;
     for (i = 0; i < people.length; i++) {
       if (people[i].role === "manager") m++;
@@ -6373,7 +6379,14 @@ function afterImport_() {
     var box = $("teamList");
     if (!box) return;
     box.innerHTML = "";
-    if (err) { box.appendChild(el("div", "empty", err)); return; }
+    if (err) {
+      box.appendChild(el("div", "empty", err));
+      var tryAgain = el("button", "btn", "Retry");
+      tryAgain.type = "button";
+      tryAgain.addEventListener("click", function () { load(); });
+      box.appendChild(tryAgain);
+      return;
+    }
     if (!people.length) { box.appendChild(el("div", "empty", "No accounts yet.")); return; }
     var list = shown();
     if (!list.length) { box.appendChild(el("div", "empty", "No account matches that.")); return; }
@@ -6556,9 +6569,11 @@ function afterImport_() {
     row.appendChild(box);
   }
 
-  function load() {
+  function load(again) {
+    /* the retry flag is cleared only by a load the user started, never by the retry
+       itself: clearing it there would loop for ever on a server that never answers */
+    if (!again) retried = false;
     if (!can()) { people = []; render(); pill(); sync(); return Promise.resolve(); }
-    retried = false;
     return app().team.list().then(function (o) {
       people = (o && o.people) || [];
       sheetNames = (o && o.sheetNames) || [];
@@ -6584,7 +6599,7 @@ function afterImport_() {
       }
       if (/timeout|timed out/i.test(t) && !retried) {
         retried = true;
-        return load();
+        return load(true);
       }
       err = /timeout|timed out/i.test(t)
         ? "The team did not answer in time. Pull the page down to try again."
