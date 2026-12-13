@@ -26,6 +26,7 @@
   --k-17:#0e7490;--k-17b:#d6f2f8;
   --k-21:#be185d;--k-21b:#ffdfec;
   --k-12P:#a16207;--k-12Pb:#fdf0c8;
+  --k-H:#b91c1c;--k-Hb:#ffe1e1;
 }
 html[data-theme="dark"]{
   --bg:#0a1019; --card:#151d2b; --text:#f2f6fc; --muted:#a3b3c6; --line:#27323f;
@@ -39,6 +40,7 @@ html[data-theme="dark"]{
   --k-17:#67e8f9;--k-17b:#0b3a44;
   --k-21:#f9a8d4;--k-21b:#4a1030;
   --k-12P:#fde68a;--k-12Pb:#463205;
+  --k-H:#fca5a5;--k-Hb:#4a1414;
 }
 html[data-theme="dark"] .app-bar{background:#0f231f;color:#eaf6f4;border-bottom:1px solid #24333f}
 html[data-theme="dark"] .icon-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
@@ -423,6 +425,76 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 .impname{font-weight:800}
 .impwhat{font-weight:800}
 .impwhy{font-weight:600;color:var(--muted)}
+/* one line per requested day */
+.lvdays{display:block;margin-top:6px}
+.lvday{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;font-weight:800;cursor:pointer}
+.lvday input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}
+.lvdayd{flex:1}
+.lvpendv{font-size:11px;font-weight:700;opacity:.85}
+.lvbal-s .lvpendv{opacity:1}
+/* the days someone is on leave, on the month screen */
+.mgc.hd.lvhd{background:#fde9c8;color:#8a4b00}
+.mgbadge{position:absolute;top:1px;right:2px;font-size:9px;font-weight:800;line-height:1;
+  padding:1px 3px;border-radius:6px;background:#d97706;color:#fff}
+.mgc.hd{position:relative}
+.mgc.lvok{outline:2px dashed #d97706;outline-offset:-2px;background:#fff4e0}
+.mgc.mgmark{font-weight:800}
+.mgc.mgv{color:#7a3d00;background:#ffd9a0}
+.lvappr-r{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:2px 0;font-size:13px}
+.lvappr-d{font-weight:800;min-width:64px}
+.lvappr-s{display:inline-flex;gap:4px;align-items:baseline;color:var(--muted)}
+.lvappr-s.on{color:#8a4b00;font-weight:800}
+.lvappr-n{font-weight:800}
+.lvappr-who{font-size:12px}
+.lvchipV{display:inline-block;min-width:20px;text-align:center;font-weight:800;font-size:12px;
+  padding:1px 5px;border-radius:6px;background:#ffe9c2;color:#b45309;border:1px dashed #d97706}
+/* the leave calendar */
+.lvcal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}
+.lvcal-l{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.lvcal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lvcal-m{font-weight:800;font-size:16px}
+.lvcal-nav{font-size:20px;line-height:1;padding:2px 12px}
+.lvcal-w,.lvcal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.lvcal-wd{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:2px 0}
+.lvcal-x{display:block}
+.lvcal-d{position:relative;padding:8px 0;border-radius:10px;border:1px solid var(--line);
+  background:var(--chipbg);color:var(--text);font-weight:800;font-size:15px;cursor:pointer}
+.lvcal-d.past{opacity:.35;cursor:default}
+.lvcal-d.today{border-color:var(--accent)}
+.lvcal-d.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lvcal-d.busy{background:#ffe9c2;color:#8a4b00;border-style:dashed;cursor:default}
+.lvcal-k{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.lvcal-kd{display:inline-block;width:14px;height:14px;border-radius:5px;border:1px solid var(--line)}
+.lvcal-kd.on{background:var(--accent);border-color:var(--accent)}
+.lvcal-kd.busy{background:#ffe9c2;border:1px dashed #8a4b00}
+.lvmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.lvpendv{display:inline-flex;gap:3px;align-items:baseline}
+#gridName{min-height:132px;padding:4px}
+#gridName option{padding:6px 8px}
+/* the signed-in line, at the top of every tab */
+.acctbar{padding:8px 14px 0}
+.acctbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:start;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  color:var(--text);font:inherit;font-weight:800;font-size:14px}
+.acctchev{margin-inline-start:auto;color:var(--muted);font-size:18px;line-height:1}
+.acctov{position:fixed;inset:0;background:rgba(8,14,22,.55);display:flex;align-items:center;
+  justify-content:center;padding:16px;z-index:60}
+.acctcard{background:var(--card);color:var(--text);border-radius:16px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:86vh;overflow:auto;padding:14px}
+.accth{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-weight:800;font-size:17px}
+.acctrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.acctl{color:var(--muted);font-weight:700}
+.acctv{font-weight:800;text-align:end}
+.acctbal{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:6px 0;font-size:14px}
+.accty{font-weight:800;min-width:44px}
+.acctl2{font-weight:800}
+.acctm{color:var(--muted);font-size:13px}
+.acctdays{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.acctmine .lvrow,.acctqueue .lvrow{border-top:1px solid var(--line);padding-top:8px}
+.lvwho-line{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card);margin-bottom:10px}
+.lvwho-l{color:var(--muted);font-size:13px;font-weight:700}
+.lvwho-n{font-weight:800;font-size:16px}
 </style>
 </head>
 <body class="locked">
@@ -516,6 +588,7 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     "Read only.": "للقراءة فقط.",
     "Swipe left to see the rest of the month.": "اسحب لليسار تشوف باقي الشهر.",
     "Compare with": "قارن بـ",
+    "All names": "كل الأسماء",
     "Clear": "مسح",
     "All names": "كل الأسماء",
     "None": "بدون",
@@ -590,6 +663,14 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     "Nothing yet.": "مفيش حاجة لسه.",
     "Waiting": "منتظر",
     "Accepted": "مقبول",
+    "Refused": "مرفوض",
+    "accepted": "اتقبل",
+    "rejected": "اترفض",
+    "answered": "اتجاوب",
+    "cancelled": "اتلغى",
+    " by ": " بواسطة ",
+    "by": "بواسطة",
+    "Holiday": "أجازة رسمية",
     "Rejected": "مرفوض",
     "Waiting for a manager": "منتظر رد المدير",
     "No request waiting.": "مفيش طلبات منتظرة.",
@@ -639,6 +720,65 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     "the rows did not arrive in one piece": "الصفوف موصلتش كاملة",
     "nothing to import": "مفيش حاجة للاستيراد",
     "only the designated account can import accounts": "الحساب المسؤول بس هو اللي يعمل استيراد حسابات",
+    "Cancel request": "الغي الطلب",
+    "Cancel the leave": "الغي الأجازة",
+    "Cancelled": "ملغي",
+    "Approved leave": "أجازات مقبولة",
+    "In the sheet": "في الشيت",
+    "Picked": "متحدد",
+    "Account": "الحساب",
+    "Close": "إغلاق",
+    "Name": "الاسم",
+    "Employee number": "الرقم الوظيفي",
+    "Role": "الدور",
+    "Department": "القسم",
+    "Leave balance": "رصيد الإجازات",
+    "Manager": "مدير",
+    "Floor manager": "مشرف صالة",
+    "User": "مستخدم",
+    "Supervisor": "مشرف",
+    "Dealer": "ديلر",
+    "Reading your account...": "بيقرأ حسابك...",
+    "Could not read your account.": "مش قادر يقرأ حسابك.",
+    "No leave days set for this account yet.": "مفيش أيام إجازة متحددة للحساب ده لسه.",
+    "Your requests": "طلباتك",
+    "Waiting for you": "مستني ردك",
+    "No request waiting.": "مفيش طلب منتظر.",
+    "Upcoming leave": "أجازات جاية",
+    "No upcoming leave.": "مفيش أجازات جاية.",
+    "Last sign-in": "آخر دخول",
+    "First sign-in on this device": "أول دخول على الجهاز ده",
+    "waiting": "منتظر",
+    "accepted": "مقبول",
+    "Requesting for": "الطلب باسم",
+    "File for": "الطلب لـ",
+    "Myself": "نفسي",
+    "filed by": "اتطلب بواسطة",
+    "Select the requested leave days": "حدد أيام الإجازة المطلوبة",
+    "Ask for a day off. The account that runs the roster accepts or rejects it, and an accepted day is written into the month grid as V.": "حدد أيام الإجازة المطلوبة",
+    "Already yours": "من إجازاتك",
+    "Already approved leave": "أجازة مقبولة خلاص",
+    "Already waiting for an answer": "مستني رد خلاص",
+    "That day is already yours.": "اليوم ده من إجازاتك خلاص.",
+    "Request cancelled.": "الطلب اتلغى.",
+    "Request cancelled. The V was cleared from the month tab.": "الطلب اتلغى، والـ V اتشال من تاب الشهر.",
+    "Previous month": "الشهر اللي فات",
+    "Next month": "الشهر اللي جاي",
+    "Su": "أحد", "Mo": "اتنين", "Tu": "ثلاثا", "We": "أربع", "Th": "خميس", "Fr": "جمعة", "Sa": "سبت",
+    "Sun": "الأحد", "Mon": "الاتنين", "Tue": "الثلاثا", "Wed": "الأربع",
+    "Thu": "الخميس", "Fri": "الجمعة", "Sat": "السبت",
+    "Leave already approved": "أجازات اتقبلت خلاص",
+    "Approved, waiting for that month's tab": "اتقبل، ومستني تاب الشهر",
+    "Write the waiting V": "اكتب الـ V المستني",
+    "A day with someone on leave shows V in the grid, and the V is written in the sheet once that month tab exists.": "اليوم اللي فيه حد في أجازة بيظهر V في الجدول، والـ V بيتكتب في الشيت أول ما تاب الشهر يبقى موجود.",
+    "Approved leave, written as V in the month tab": "أجازة مقبولة، متكتبة V في تاب الشهر",
+    "Approved leave: V. It is written in the month tab as soon as that tab exists": "أجازة مقبولة: V. هيتكتب في تاب الشهر أول ما التاب يبقى موجود",
+    "Accept the ticked days": "اقبل الأيام المعلّمة",
+    "Reject all": "ارفض الكل",
+    "Tick at least one day to accept, or use Reject all.": "علّم يوم واحد على الأقل تقبله، أو استخدم ارفض الكل.",
+    "V pending": "V مستني",
+    "Partly": "جزئي",
+    "tick at least one day to accept": "علّم يوم واحد على الأقل",
     "Empty": "فاضي",
     "No alerts yet.": "مفيش تنبيهات لسه.",
     "No requests yet.": "مفيش طلبات لسه.",
@@ -697,6 +837,12 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 
   /* sentences with a name, a date or a number inside them */
   var RULES = [
+    [/^(\d+) waiting \u00b7 (\d+) accepted$/, "$1 منتظر \u00b7 $2 مقبول"],
+    [/^(\d+) days? a year \u00b7 (\d+) used$/, "$1 يوم في السنة \u00b7 $2 مستخدم"],
+    [/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec), (\d{1,2}:\d{2})$/, "__DATE__"],
+    [/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/, "__DATE__"],
+    [/^Cancelled the leave for (.+): (\d+) days?, and the V was cleared from the month tab\.$/, "اتلغت أجازة $1: $2 يوم، والـ V اتشال من تاب الشهر."],
+    [/^Cancelled the leave for (.+): (\d+) days?\.$/, "اتلغت أجازة $1: $2 يوم."],
     [/^Signed in as (.+)$/, "مسجّل الدخول باسم $1"],
     [/^there is no account called (.+)$/, "مفيش حساب اسمه $1"],
     [/^make (.+) a manager first$/, "خلّي $1 مدير الأول"],
@@ -719,6 +865,14 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     [/^Rejected (.+)$/, "مرفوض $1"],
     [/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$/, "__DAYMONTH__"],
     [/^Live from Google Sheet - updated (.+)$/, "مباشر من الشيت - آخر تحديث $1"],
+    [/^(\d+) on leave: (.+)$/, "$1 في أجازة: $2"],
+    [/^Wrote (\d+) days? as V in the month tab\.$/, "اتكتب $1 يوم كـ V في تاب الشهر."],
+    [/^Nothing to write yet: those month tabs are still not there\.$/, "مفيش حاجة تتكتب: تابات الشهور دي لسه مش موجودة."],
+    [/^Accepted (\d+) of (\d+) days for (.+)\. Written as V in the month tab\.$/, "اتقبل $1 من $2 يوم لـ $3، واتكتب V في تاب الشهر."],
+    [/^Accepted (\d+) of (\d+) days for (.+)\. The (.+) tab does not exist yet, so the V is recorded and will be written as soon as that tab is there\.$/, "اتقبل $1 من $2 يوم لـ $3. تاب $4 لسه مش موجود، فالـ V اتسجل وهيتكتب أول ما التاب يبقى موجود."],
+    [/^Accepted (\d+) of (\d+) days for (.+)\.$/, "اتقبل $1 من $2 يوم لـ $3."],
+    [/^Rejected all (\d+) days? for (.+)\.$/, "اترفض كل الطلب: $1 يوم لـ $2."],
+
     [/^Importing (\d+) rows?\.\.\.$/, "بيستورد $1 صف..."],
     [/^Created (\d+), skipped (\d+), refused (\d+)\.$/, "اتعمل $1، اتخطى $2، مرفوض $3."],
     [/^unknown role: (.+)$/, "دور غير معروف: $1"],
@@ -960,6 +1114,12 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
   else start();
 })();
 </script>
+<div id="acctPanel" class="acctov" style="display:none">
+  <div class="acctcard" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+    <div class="accth"><span id="acctTitle">Account</span><button class="mini" id="acctClose" type="button">Close</button></div>
+    <div id="acctBody"></div>
+  </div>
+</div>
 <div id="gate">
   <div class="gate-card">
     <div class="gate-mark" aria-hidden="true">&#128274;</div>
@@ -995,6 +1155,13 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
   <button class="icon-btn" id="langBtn" type="button" aria-label="العربية" title="العربية">&#1593;</button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
+<div class="acctbar" id="acctBar" style="display:none">
+  <button class="acctbtn" id="acctBtn" type="button" aria-haspopup="dialog">
+    <span id="acctLine">Signed in as</span>
+    <span class="mtag" id="acctTag"></span>
+    <span class="acctchev" aria-hidden="true">›</span>
+  </button>
+</div>
 <div class="wrap">
   <div class="seg" id="viewSeg" role="tablist" aria-label="View">
     <button id="segDay" type="button" role="tab" aria-pressed="true">Day</button>
@@ -1068,8 +1235,7 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     </div>
     <p class="gvhint">Swipe left to see the rest of the month.</p>
     <div class="mgfilter">
-      <label class="mgf full"><span>Name</span><select id="gridName" aria-label="Name"></select></label>
-      <label class="mgf"><span>Compare with</span><select id="gridCmp" aria-label="Compare with"></select></label>
+      <label class="mgf full"><span>Name</span><select id="gridName" multiple size="4" aria-label="Name"></select></label>
       <button class="mini" id="gridClear" type="button" aria-label="Clear the name filter">Clear</button>
     </div>
     <div class="lvpend" id="gridLeave" style="display:none"></div>
@@ -1107,12 +1273,20 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
       <h2>Leave</h2>
       <span class="pill" id="leaveState">...</span>
     </div>
-    <p class="gvhint">Ask for a day off. The account that runs the roster accepts or rejects it, and an accepted day is written into the month grid as V.</p>
+    <p class="gvhint">Select the requested leave days</p>
     <div id="leaveForm" style="display:none">
-      <label class="field lvwho"><span>Your name in the month sheet</span><select id="leaveWho" aria-label="Your name in the month sheet"></select></label>
-      <div class="lvd">
-        <label class="field"><span>Day you want off</span><input id="leaveDay" type="date" aria-label="Day you want off"></label>
-        <button class="mini" id="leaveAdd" type="button">Add day</button>
+      <div class="lvwho-line" id="lvWhoLine"><span class="lvwho-l">Requesting for</span><span class="lvwho-n" id="leaveWhoName">—</span></div>
+      <label class="field lvwho" id="lvWhoPick" style="display:none"><span>File for</span><select id="leaveWho" aria-label="File for"></select></label>
+      <div class="lvcal" id="leaveCal">
+        <div class="lvcal-l" id="calLabel">Day you want off</div>
+        <div class="lvcal-h">
+          <button class="mini lvcal-nav" id="calPrev" type="button" aria-label="Previous month">‹</button>
+          <span class="lvcal-m" id="calMonth">—</span>
+          <button class="mini lvcal-nav" id="calNext" type="button" aria-label="Next month">›</button>
+        </div>
+        <div class="lvcal-w" id="calWeek"></div>
+        <div class="lvcal-g" id="calGrid"></div>
+        <div class="lvcal-k" id="calKey"></div>
       </div>
       <div class="lvchips" id="leaveChips"></div>
       <textarea id="leaveNote" rows="2" maxlength="300" placeholder="Why (optional)"></textarea>
@@ -1124,6 +1298,10 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     <div id="leaveInboxWrap" style="display:none">
       <div class="lvsec">Waiting for a manager <span class="count" id="leaveWaitCount">0</span></div>
       <div id="leaveInbox"></div>
+    </div>
+    <div id="leaveApprovedWrap" style="display:none">
+      <div class="lvsec">Approved leave <span class="count" id="leaveApprovedCount">0</span></div>
+      <div id="leaveApproved"></div>
     </div>
   </section>
 
@@ -1189,11 +1367,11 @@ var MONTH_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov",
 var WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var WDS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var WDSHORT=["Su","Mo","Tu","We","Th","Fr","Sa"];
-var WORK=["22","N","1A","A","M","17","21","12P"];
+var WORK=["22","N","1A","A","M","17","21","12P","H"];
 var ALWAYS=["M","A","N"];
 var OFF={X:"Off","V":"Vacation",S:"Sick"};
 var MONTHS=DATA.months;
-var KNOWN={"22":1,"N":1,"1A":1,"A":1,"M":1,"17":1,"21":1,"12P":1};
+var KNOWN={"22":1,"N":1,"1A":1,"A":1,"M":1,"17":1,"21":1,"12P":1,H:1};
 var CODES=[], CODES_MAP={};
 var state={mi:0,day:1,filter:{},q:""};
 
@@ -2023,7 +2201,7 @@ function route_(p) {
   ensure_();
   if (action === 'ping') {
     var sh0 = tab_();
-    return { ok: true, v: 15, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
+    return { ok: true, v: 17, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
   }
   if (action === 'names') {
     if (!who_(p.token)) return { ok: false, error: 'signed out' };
@@ -2037,6 +2215,7 @@ function route_(p) {
   if (!who) return { ok: false, error: 'signed out' };
   if (!active_(who)) return { ok: false, error: 'signed out' };
 
+  if (action === 'me') return me_(who);
   if (action === 'whoami') {
     return {
       ok: true, name: who,
@@ -2095,6 +2274,24 @@ function route_(p) {
     }
   }
   if (action === 'leave') return leaveList_(who);
+  if (action === 'leavecancel') {
+    var lclock = LockService.getScriptLock();
+    if (!lclock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return leaveCancel_(p, who);
+    } finally {
+      lclock.releaseLock();
+    }
+  }
+  if (action === 'leavewrite') {
+    var lwlock = LockService.getScriptLock();
+    if (!lwlock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return leaveWrite_(who);
+    } finally {
+      lwlock.releaseLock();
+    }
+  }
   if (action === 'leavebal') return leaveBal_(p, who);
   if (action === 'leaveask' || action === 'leavedecide' || action === 'leaveset') {
     var lvlock = LockService.getScriptLock();
@@ -2278,7 +2475,13 @@ function login_(name, pass) {
   if (!hit) return { ok: false, error: 'wrong name or password' };
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   dropTokens_(hit.name);
-  PropertiesService.getScriptProperties().setProperty('tok_' + token,
+  var lprops = PropertiesService.getScriptProperties();
+  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  try {
+    lprops.setProperty('prevlogin_' + hit.name, String(lprops.getProperty('lastin_' + hit.name) || ''));
+    lprops.setProperty('lastin_' + hit.name, stamp);
+  } catch (lErr) {}
+  lprops.setProperty('tok_' + token,
     hit.name + '|' + new Date().getTime() + '|' + String(hit.pass));
   return {
     ok: true, name: hit.name, token: token,
@@ -3000,12 +3203,14 @@ function alert_(p, who) {
 
 /* ---------- leave requests ----------
    Any signed-in account asks for one or more days off. The request waits as
-   pending in the script's own properties, never in the spreadsheet, and a
-   manager answers it from the app: oldest first, with that person's balance on
-   screen. Accepting writes the vacation code into that person's cell in the
-   month tab and notes it in the Edits tab. The balance is the days a year a
-   manager sets, minus the V days already in that year's month tabs and the
-   accepted requests that are not in a tab yet; a day in both counts once. */
+   pending in the script's own properties, never in the spreadsheet, and the
+   scheduler answers it from the app: the oldest first, each requested day on
+   its own, so some days can be accepted and the rest refused. Accepting writes
+   the vacation code into that person's cell in the month tab; a day whose month
+   tab does not exist yet is recorded as accepted and written as soon as that
+   tab appears. The balance is the days a year a manager sets, minus the V days
+   already in that year's month tabs and the accepted days that are not in a tab
+   yet; a day in both counts once. */
 
 function pad2_(n) {
   return (n < 10 ? '0' : '') + n;
@@ -3082,6 +3287,44 @@ function leaveDays_(v) {
   return out;
 }
 
+/* the answer given to each day: 'ok', 'no', or '' while it is still waiting */
+function leaveDone_(v, days) {
+  var out = {}, i, d;
+  if (v && typeof v === 'object') {
+    for (i = 0; i < days.length; i++) {
+      d = days[i];
+      if (v[d] === 'ok' || v[d] === 'no' || v[d] === 'cancel') out[d] = v[d];
+    }
+  }
+  return out;
+}
+
+/* which accepted days are already written into a month tab */
+function leaveWrote_(v, days) {
+  var out = {}, i;
+  if (v && typeof v === 'object') {
+    for (i = 0; i < days.length; i++) if (v[days[i]] === '1') out[days[i]] = '1';
+  }
+  return out;
+}
+
+/* the one word that sums a request up: pending, approved, rejected or partly */
+function leaveStatus_(days, done) {
+  var ok = 0, no = 0, cx = 0, i;
+  for (i = 0; i < days.length; i++) {
+    if (done[days[i]] === 'ok') ok++;
+    else if (done[days[i]] === 'no') no++;
+    else if (done[days[i]] === 'cancel') cx++;
+  }
+  if (!ok && !no && !cx) return 'pending';
+  /* a cancelled day takes the request out of play: the person sees it cancelled,
+     and the scheduler stops seeing it in the queue */
+  if (cx && !ok) return 'cancelled';
+  if (ok && !no) return 'approved';
+  if (!ok && no) return 'rejected';
+  return 'partly';
+}
+
 function readLeave_() {
   var raw = String(PropertiesService.getScriptProperties().getProperty(LEAVE_KEY) || '');
   if (!raw) return [];
@@ -3098,17 +3341,25 @@ function readLeave_() {
     if (!r || !r.id) continue;
     var days = leaveDays_(r.days);
     if (!days || !days.length) continue;
-    var st = clean_(r.status).toLowerCase();
-    if (st !== 'approved' && st !== 'rejected') st = 'pending';
+    var done = leaveDone_(r.done, days);
+    var wrote = leaveWrote_(r.wrote, days);
+    /* a request written by an older build carries one word for the whole thing */
+    if (!Object.keys(done).length && r.status && r.status !== 'pending') {
+      var all = r.status === 'approved' ? 'ok' : (r.status === 'rejected' ? 'no' : '');
+      if (all) for (var j = 0; j < days.length; j++) done[days[j]] = all;
+    }
     out.push({
       id: String(r.id),
       name: clean_(r.name),
       person: clean_(r.person) || clean_(r.name),
       days: days,
       note: alertText_(r.note),
-      status: st,
+      status: leaveStatus_(days, done),
+      done: done,
+      wrote: wrote,
       at: clean_(r.at),
       ts: Number(r.ts) || 0,
+      filed: clean_(r.filed),
       by: clean_(r.by),
       decided: clean_(r.decided)
     });
@@ -3119,7 +3370,9 @@ function readLeave_() {
 function leaveView_(r) {
   return {
     id: r.id, name: r.name, person: r.person || r.name, days: r.days, note: r.note,
-    status: r.status, at: r.at, ts: r.ts || 0, by: r.by, decided: r.decided, n: r.days.length
+    status: r.status, at: r.at, ts: r.ts || 0, by: r.by, decided: r.decided,
+    filed: r.filed || '', n: r.days.length,
+    done: r.done || {}, wrote: r.wrote || {}
   };
 }
 
@@ -3181,12 +3434,12 @@ function leaveBalance_(name, year, entName) {
   var app = {}, pending = {}, i, j, d;
   for (i = 0; i < rows.length; i++) {
     var r = rows[i];
-    if (String(r.name).toLowerCase() !== low) continue;
+    if (String(r.name).toLowerCase() !== low && String(r.person || '').toLowerCase() !== low) continue;
     for (j = 0; j < r.days.length; j++) {
       d = r.days[j];
       if (d.slice(0, 4) !== String(year)) continue;
-      if (r.status === 'approved') app[d] = 1;
-      else if (r.status === 'pending') pending[d] = 1;
+      if (r.done[d] === 'ok') app[d] = 1;
+      else if (!r.done[d]) pending[d] = 1;
     }
   }
   var g = gridVDays_(name, year);
@@ -3198,7 +3451,8 @@ function leaveBalance_(name, year, entName) {
   list.sort();
   var ent = leaveEnt_(entName || name);
   return {
-    name: name, account: entName || name, year: year, entitlement: ent, taken: list.length, left: ent - list.length,
+    name: name, account: entName || name, year: year, entitlement: ent,
+    taken: list.length, left: ent - list.length,
     fromGrid: countOf_(g.days), fromApp: countOf_(app), pending: countOf_(pending),
     days: list, skipped: g.skipped
   };
@@ -3214,20 +3468,41 @@ function isScheduler_(name) {
    Priority means the oldest request first: by the moment it was sent, and for
    two sent in the same millisecond, by the order they were stored. */
 function leaveList_(who) {
+  if (isScheduler_(who)) {
+    /* an accepted day whose month tab has appeared since is written now */
+    var lk = LockService.getScriptLock();
+    if (lk.tryLock(20000)) {
+      try { sweepWrites_(who); } finally { lk.releaseLock(); }
+    }
+  }
   var rows = readLeave_(), low = String(who).toLowerCase();
   var mine = [], wait = [];
   for (var i = 0; i < rows.length; i++) {
     if (String(rows[i].name).toLowerCase() === low) mine.push(leaveView_(rows[i]));
     if (rows[i].status === 'pending') wait.push(leaveView_(rows[i]));
   }
-  /* the oldest request is answered first, down to the minute */
   wait.sort(function (a, b) {
     return (a.ts - b.ts) || String(a.at).localeCompare(String(b.at));
   });
   var sched = isScheduler_(who);
+  /* the days already given, whether or not their month tab has been written yet:
+     the month screen shows these so a day off is visible while the schedule is
+     being built, even for a month whose tab does not exist */
+  var appr = [];
+  if (sched) {
+    for (var k = 0; k < rows.length; k++) {
+      var r2 = rows[k], ok2 = [];
+      for (var q2 = 0; q2 < r2.days.length; q2++) if (r2.done[r2.days[q2]] === 'ok') ok2.push(r2.days[q2]);
+      if (!ok2.length) continue;
+      appr.push({
+        id: r2.id, name: r2.name, person: r2.person || r2.name, days: ok2,
+        wrote: r2.wrote || {}, at: r2.at, decided: r2.decided
+      });
+    }
+  }
   return {
     ok: true, me: who, manager: sched, scheduler: sched, entitlement: leaveEnt_(who),
-    year: thisYear_(), mine: mine, pending: sched ? wait : []
+    year: thisYear_(), mine: mine, pending: sched ? wait : [], approved: appr
   };
 }
 
@@ -3247,16 +3522,28 @@ function leaveAsk_(p, who) {
   for (i = 0; i < rows.length; i++) {
     var r = rows[i];
     if (String(r.name).toLowerCase() !== low) continue;
-    if (r.status === 'rejected') continue;
     for (j = 0; j < days.length; j++) {
-      if (r.days.indexOf(days[j]) >= 0 && taken.indexOf(days[j]) < 0) taken.push(days[j]);
+      /* a day already waiting or already given cannot be asked for again;
+         a refused day can */
+      var st = r.done[days[j]];
+      if (r.days.indexOf(days[j]) >= 0 && st !== 'no' && st !== 'cancel' && taken.indexOf(days[j]) < 0) {
+        taken.push(days[j]);
+      }
     }
   }
   if (taken.length) return { ok: false, error: 'you already asked for ' + taken.join(', ') };
-  /* the name the person has in the month sheet: the account name is not always
-     the same as the name written on the roster */
-  var person = clean_(p.person).slice(0, 60) || who;
-  if (!person) return { ok: false, error: 'pick your name in the month sheet' };
+  /* a request is for the signed-in account by default. A manager may file for
+     someone else, but a normal user cannot: any other name is refused. */
+  var own = personOf_(who) || who;
+  var asked = clean_(p.person);
+  var person = own;
+  if (asked && asked.toLowerCase() !== String(own).toLowerCase()) {
+    if (!isGridEditor_(who)) return { ok: false, error: 'only a manager can file a request for someone else' };
+    var real = realPerson_(asked);
+    if (!real) return { ok: false, error: 'there is no one called ' + asked + ' in the month sheets' };
+    person = real;
+  }
+  if (!person) return { ok: false, error: 'this account has no name in the month sheet' };
   var now = new Date();
   var row = {
     id: 'l' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -3264,25 +3551,26 @@ function leaveAsk_(p, who) {
     person: person,
     days: days,
     note: alertText_(p.note).slice(0, LEAVE_NOTE),
-    status: 'pending',
+    done: {},
+    wrote: {},
     at: Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'),
     ts: now.getTime(),
+    filed: String(person).toLowerCase() === String(who).toLowerCase() ? '' : who,
     by: '',
     decided: ''
   };
   if (!saveLeave_([row].concat(rows))) return { ok: false, error: 'the leave store is full, try again' };
-  return { ok: true, id: row.id, at: row.at, request: leaveView_(row) };
+  return { ok: true, id: row.id, at: row.at, request: leaveView_(readLeave_()[0]) };
 }
 
 /* what each requested day already holds in its month tab */
-function leaveClash_(row) {
-  var person = row.person || row.name;
+function leaveClash_(person, days) {
   var codes = [], trouble = [], cache = {}, i;
-  for (i = 0; i < row.days.length; i++) {
-    var d = row.days[i];
+  for (i = 0; i < days.length; i++) {
+    var d = days[i];
     var label = MONTH_SHORT[parseInt(d.slice(5, 7), 10) - 1] + ' ' + d.slice(0, 4);
     var day = parseInt(d.slice(8, 10), 10);
-    if (!cache[label]) {
+    if (!cache.hasOwnProperty(label)) {
       var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(label);
       cache[label] = sh ? sh.getDataRange().getValues() : null;
     }
@@ -3305,102 +3593,14 @@ function leaveClash_(row) {
   return { codes: codes, trouble: trouble };
 }
 
-/* a manager accepts or rejects one waiting request */
-function leaveDecide_(p, who) {
-  if (!isScheduler_(who)) return { ok: false, error: 'only the scheduler can answer a leave request' };
-  var id = clean_(p.id);
-  var rows = readLeave_(), at = -1, i;
-  for (i = 0; i < rows.length; i++) if (rows[i].id === id) { at = i; break; }
-  if (at < 0) return { ok: false, error: 'that request is no longer there' };
-  var row = rows[at];
-  if (row.status !== 'pending') return { ok: false, error: 'that request was already answered' };
-  var now = new Date();
-  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
-  var yes = String(p.ok) === '1' || String(p.ok) === 'true';
-  if (!yes) {
-    row.status = 'rejected';
-    row.by = who;
-    row.decided = stamp;
-    rows[at] = row;
-    if (!saveLeave_(rows)) return { ok: false, error: 'the leave store is full, try again' };
-    return { ok: true, status: 'rejected', request: leaveView_(row), at: stamp };
-  }
-  var person = row.person || row.name, j;
-
-  /* every month the request needs has to be there, or nothing is written and
-     the request keeps waiting */
-  var missing = [], seenMonth = {}, lab;
-  for (j = 0; j < row.days.length; j++) {
-    lab = MONTH_SHORT[parseInt(row.days[j].slice(5, 7), 10) - 1] + ' ' + row.days[j].slice(0, 4);
-    if (!seenMonth.hasOwnProperty(lab)) {
-      seenMonth[lab] = !!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(lab);
-    }
-    if (!seenMonth[lab] && missing.indexOf(lab) < 0) missing.push(lab);
-  }
-  if (missing.length) {
-    return {
-      ok: false,
-      error: 'there is no ' + missing.join(' or ') + ' tab yet, so nothing was written and the request stays waiting'
-    };
-  }
-
-  /* the same person cannot be given the same day twice */
-  var given = [], alsoWaiting = [], i, o, k;
-  for (i = 0; i < rows.length; i++) {
-    o = rows[i];
-    if (o.id === row.id) continue;
-    if (String(o.person || o.name).toLowerCase() !== String(person).toLowerCase()) continue;
-    for (k = 0; k < row.days.length; k++) {
-      if (o.days.indexOf(row.days[k]) < 0) continue;
-      if (o.status === 'approved') {
-        if (given.indexOf(row.days[k]) < 0) given.push(row.days[k]);
-      } else if (o.status === 'pending') {
-        if (alsoWaiting.indexOf(row.days[k]) < 0) alsoWaiting.push(row.days[k]);
-      }
-    }
-  }
-  if (given.length) {
-    return { ok: false, error: person + ' already has ' + given.join(', ') + ' as leave' };
-  }
-
-  /* the balance is read again at the moment of approval */
-  var over = leaveOver_(row);
-  var clash = leaveClash_(row);
-  var force = String(p.force) === '1';
-  var ask = clash.codes.length || over.length || alsoWaiting.length;
-  if (ask && !force) {
-    return {
-      ok: true, confirm: true, conflicts: clash.codes, trouble: clash.trouble,
-      over: over, alsoWaiting: alsoWaiting, request: leaveView_(row)
-    };
-  }
-  var written = [], failed = [], res;
-  for (j = 0; j < row.days.length; j++) {
-    var d = row.days[j];
-    res = putCell_(MONTH_SHORT[parseInt(d.slice(5, 7), 10) - 1] + ' ' + d.slice(0, 4),
-      person, parseInt(d.slice(8, 10), 10), LEAVE_CODE, '', who);
-    if (res.ok) written.push(d);
-    else failed.push({ date: d, why: res.error });
-  }
-  row.status = 'approved';
-  row.by = who;
-  row.decided = stamp;
-  rows[at] = row;
-  if (!saveLeave_(rows)) return { ok: false, error: 'the leave store is full, try again' };
-  return {
-    ok: true, status: 'approved', request: leaveView_(row), at: stamp,
-    written: written, failed: failed
-  };
-}
-
-/* the years where this request would take more days than the person has left */
-function leaveOver_(row) {
+/* the years where these days would take more than the person has left */
+function leaveOver_(row, days) {
   var person = row.person || row.name;
   var byYear = {}, out = [], i, y;
-  for (i = 0; i < row.days.length; i++) {
-    y = row.days[i].slice(0, 4);
+  for (i = 0; i < days.length; i++) {
+    y = days[i].slice(0, 4);
     if (!byYear[y]) byYear[y] = [];
-    byYear[y].push(row.days[i]);
+    byYear[y].push(days[i]);
   }
   for (y in byYear) {
     if (!byYear.hasOwnProperty(y)) continue;
@@ -3414,6 +3614,159 @@ function leaveOver_(row) {
     }
   }
   return out;
+}
+
+/* write the accepted days that have a month tab, and leave the rest for later.
+   Each day is written once: a day already marked as written is never written
+   again, so a second press cannot spend it twice. */
+function writeLeaveDays_(row, days, who) {
+  var written = [], later = [], failed = [], i, d, res, label;
+  for (i = 0; i < days.length; i++) {
+    d = days[i];
+    if (row.wrote[d] === '1') { written.push(d); continue; }
+    label = MONTH_SHORT[parseInt(d.slice(5, 7), 10) - 1] + ' ' + d.slice(0, 4);
+    if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(label)) { later.push(d); continue; }
+    res = putCell_(label, row.person || row.name, parseInt(d.slice(8, 10), 10), LEAVE_CODE, '', who);
+    if (res.ok) {
+      row.wrote[d] = '1';
+      written.push(d);
+    } else {
+      failed.push({ date: d, why: res.error });
+    }
+  }
+  return { written: written, later: later, failed: failed };
+}
+
+/* an accepted day whose month tab has appeared since is written now */
+function sweepWrites_(who) {
+  var rows = readLeave_(), changed = false, total = 0, i, j, d;
+  for (i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    var todo = [];
+    for (j = 0; j < row.days.length; j++) {
+      d = row.days[j];
+      if (row.done[d] === 'ok' && row.wrote[d] !== '1') todo.push(d);
+    }
+    if (!todo.length) continue;
+    var res = writeLeaveDays_(row, todo, who);
+    if (res.written.length) {
+      rows[i] = row;
+      changed = true;
+      total += res.written.length;
+    }
+  }
+  if (changed) saveLeave_(rows);
+  return { written: total };
+}
+
+/* the scheduler answers one waiting request, day by day */
+function leaveDecide_(p, who) {
+  if (!isScheduler_(who)) return { ok: false, error: 'only the scheduler can answer a leave request' };
+  var id = clean_(p.id);
+  var rows = readLeave_(), at = -1, i, j;
+  for (i = 0; i < rows.length; i++) if (rows[i].id === id) { at = i; break; }
+  if (at < 0) return { ok: false, error: 'that request is no longer there' };
+  var row = rows[at];
+  if (row.status !== 'pending') return { ok: false, error: 'that request was already answered' };
+  var now = new Date();
+  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  var yes = String(p.ok) === '1' || String(p.ok) === 'true';
+
+  if (!yes) {
+    for (j = 0; j < row.days.length; j++) row.done[row.days[j]] = 'no';
+    row.status = leaveStatus_(row.days, row.done);
+    row.by = who;
+    row.decided = stamp;
+    rows[at] = row;
+    if (!saveLeave_(rows)) return { ok: false, error: 'the leave store is full, try again' };
+    return { ok: true, status: row.status, request: leaveView_(row), at: stamp, refused: row.days.slice() };
+  }
+
+  /* which days the scheduler ticked. A page that sends no list at all is an
+     older page and means every day; an empty list means nothing was ticked. */
+  var hasList = p.days !== undefined && p.days !== null;
+  var want = leaveDays_(p.days);
+  if (want === null) return { ok: false, error: 'one of those days is not a date' };
+  var take = [];
+  if (!hasList) take = row.days.slice();
+  else if (!want.length) return { ok: false, error: 'tick at least one day to accept' };
+  else {
+    for (j = 0; j < row.days.length; j++) if (want.indexOf(row.days[j]) >= 0) take.push(row.days[j]);
+    if (!take.length) return { ok: false, error: 'tick at least one day to accept' };
+  }
+  var leave = [];
+  for (j = 0; j < row.days.length; j++) if (take.indexOf(row.days[j]) < 0) leave.push(row.days[j]);
+
+  /* a day another request of the same person already holds cannot be given again */
+  var given = [], i2, k, o;
+  for (i2 = 0; i2 < rows.length; i2++) {
+    o = rows[i2];
+    if (o.id === row.id) continue;
+    if (String(o.person || o.name).toLowerCase() !== String(row.person || row.name).toLowerCase()) continue;
+    for (k = 0; k < take.length; k++) {
+      if (o.done[take[k]] === 'ok' && given.indexOf(take[k]) < 0) given.push(take[k]);
+    }
+  }
+  if (given.length) {
+    return {
+      ok: false,
+      error: (row.person || row.name) + ' already has ' + given.join(', ') + ' as leave'
+    };
+  }
+
+  var over = leaveOver_(row, take);
+  var clash = leaveClash_(row.person || row.name, take);
+  var force = String(p.force) === '1';
+  if ((clash.codes.length || over.length) && !force) {
+    return {
+      ok: true, confirm: true, conflicts: clash.codes, trouble: clash.trouble,
+      over: over, request: leaveView_(row)
+    };
+  }
+
+  var res = writeLeaveDays_(row, take, who);
+  for (j = 0; j < take.length; j++) row.done[take[j]] = 'ok';
+  for (j = 0; j < leave.length; j++) row.done[leave[j]] = 'no';
+  row.status = leaveStatus_(row.days, row.done);
+  row.by = who;
+  row.decided = stamp;
+  rows[at] = row;
+  if (!saveLeave_(rows)) return { ok: false, error: 'the leave store is full, try again' };
+  return {
+    ok: true, status: row.status, request: leaveView_(row), at: stamp,
+    approved: take, refused: leave, written: res.written, later: res.later, failed: res.failed
+  };
+}
+
+
+/* every year that has something for this person: a month tab, or a day they
+   asked for. An accepted day in a year with no tab at all still counts. */
+function leaveYears_(name, entName) {
+  var out = {}, i, j;
+  var shs = [];
+  try {
+    shs = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  } catch (err) {
+    shs = [];
+  }
+  for (i = 0; i < shs.length; i++) {
+    var m = String(shs[i].getName()).match(/(\d{4})\s*$/);
+    if (m) out[m[1]] = 1;
+  }
+  var rows = readLeave_(), low = String(name).toLowerCase();
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (String(r.name).toLowerCase() !== low && String(r.person || '').toLowerCase() !== low) continue;
+    for (j = 0; j < r.days.length; j++) out[r.days[j].slice(0, 4)] = 1;
+  }
+  var list = [], y, n;
+  for (y in out) {
+    if (!out.hasOwnProperty(y)) continue;
+    n = parseInt(y, 10);
+    if (isFinite(n) && n >= 2000 && n <= 2100) list.push(n);
+  }
+  list.sort();
+  return list;
 }
 
 /* one person's balance: a manager may read anyone's, a user their own */
@@ -3431,9 +3784,24 @@ function leaveBal_(p, who) {
   var year = parseInt(clean_(p.year), 10);
   if (!isFinite(year) || year < 2000 || year > 2100) year = thisYear_();
   var account = isGridEditor_(who) ? (clean_(p.account) || person) : who;
-  var b = leaveBalance_(person, year, account);
-  b.ok = true;
-  return b;
+  /* every year that has a tab or a request of theirs, so a day accepted for a
+     month with no tab is counted in the year it belongs to */
+  var years = leaveYears_(person, account), i, b0 = null, out = [];
+  if (years.indexOf(year) < 0) years.push(year);
+  years.sort();
+  for (i = 0; i < years.length; i++) {
+    var b = leaveBalance_(person, years[i], account);
+    b.ok = true;
+    out.push(b);
+    if (years[i] === year) b0 = b;
+  }
+  if (!b0) b0 = out[0];
+  return {
+    ok: true, name: b0.name, account: b0.account, year: b0.year,
+    entitlement: b0.entitlement, taken: b0.taken, left: b0.left,
+    fromGrid: b0.fromGrid, fromApp: b0.fromApp, pending: b0.pending,
+    days: b0.days, skipped: b0.skipped, years: out
+  };
 }
 
 /* the days a year for one account, set by a manager on the Team screen */
@@ -3449,6 +3817,179 @@ function leaveSet_(p, who) {
   if (!real) return { ok: false, error: 'there is no account called ' + (name || '(none)') };
   leaveEntSet_(real, n);
   return { ok: true, name: real, days: n };
+}
+
+/* the scheduler asks for the waiting V to be written now, for the months whose
+   tab has appeared since the request was answered */
+function leaveWrite_(who) {
+  if (!isScheduler_(who)) return { ok: false, error: 'only the scheduler can write the month grid' };
+  var res = sweepWrites_(who);
+  return { ok: true, written: res.written };
+}
+
+/* the person takes back a request that is still waiting; once a day is accepted
+   only the scheduler can cancel it, and the V it wrote is cleared from the sheet */
+function leaveCancel_(p, who) {
+  var id = clean_(p.id);
+  var rows = readLeave_(), at = -1, i, j;
+  for (i = 0; i < rows.length; i++) if (rows[i].id === id) { at = i; break; }
+  if (at < 0) return { ok: false, error: 'that request is no longer there' };
+  var row = rows[at];
+  var sched = isScheduler_(who);
+  var owner = String(row.name).toLowerCase() === String(who).toLowerCase();
+  if (row.status === 'cancelled') return { ok: false, error: 'that request was already cancelled' };
+  if (row.status === 'pending') {
+    if (!owner && !sched) return { ok: false, error: 'that is not your request' };
+  } else {
+    if (!sched) return { ok: false, error: 'an answered request is cancelled by the scheduler' };
+  }
+  var now = new Date();
+  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  var cleared = [], kept = [], failed = [];
+  for (j = 0; j < row.days.length; j++) {
+    var d = row.days[j];
+    if (row.done[d] === 'ok') {
+      /* an accepted day goes back: clear the V this request wrote, once */
+      if (row.wrote[d] === '1') {
+        var label = MONTH_SHORT[parseInt(d.slice(5, 7), 10) - 1] + ' ' + d.slice(0, 4);
+        if (SpreadsheetApp.getActiveSpreadsheet().getSheetByName(label)) {
+          var res = putCell_(label, row.person || row.name, parseInt(d.slice(8, 10), 10), '', '', who);
+          if (res.ok) { cleared.push(d); delete row.wrote[d]; }
+          else failed.push({ date: d, why: res.error });
+        }
+      }
+      row.done[d] = 'cancel';
+    } else if (row.done[d] === 'no') {
+      kept.push(d);
+    } else if (row.done[d] !== 'cancel') {
+      row.done[d] = 'cancel';
+    }
+  }
+  row.status = leaveStatus_(row.days, row.done);
+  if (row.status !== 'cancelled' && !cleared.length && !kept.length) row.status = 'cancelled';
+  row.by = who;
+  row.decided = stamp;
+  rows[at] = row;
+  if (!saveLeave_(rows)) return { ok: false, error: 'the leave store is full, try again' };
+  return { ok: true, status: row.status, request: leaveView_(row), at: stamp, cleared: cleared, failed: failed };
+}
+
+/* the signed-in person's own details, for the panel at the top of the app:
+   their name in the month sheet, employee number, role, section, and the leave
+   balance for every year that has anything, from the same numbers the Leave tab uses */
+function me_(who) {
+  var out = {
+    ok: true, name: who, person: who, emp: empOf_(who), role: roleOf_(who),
+    grid: isGridEditor_(who), floor: isFloorManager_(who), scheduler: isScheduler_(who),
+    section: '', years: []
+  };
+  var shs = [];
+  try {
+    shs = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  } catch (err) {
+    shs = [];
+  }
+  var i;
+  for (i = shs.length - 1; i >= 0 && !out.section; i--) {
+    var nm = String(shs[i].getName());
+    if (!/(\d{4})\s*$/.test(nm)) continue;
+    var grid = shs[i].getDataRange().getValues();
+    var hits = nameRows_(grid, who, '');
+    if (hits.length !== 1) continue;
+    out.person = clean_(grid[hits[0]][0]) || who;
+    out.section = blockAt_(grid, hits[0]);
+  }
+  var years = leaveYears_(out.person, who), j;
+  for (j = 0; j < years.length; j++) out.years.push(leaveBalance_(out.person, years[j], who));
+  /* a manager may file a request for anyone in the month sheets */
+  if (isGridEditor_(who)) {
+    var names = [], seen = {};
+    for (i = 0; i < shs.length; i++) {
+      if (!/(\d{4})\s*$/.test(String(shs[i].getName()))) continue;
+      var g2 = shs[i].getDataRange().getValues();
+      for (var r2 = 0; r2 < g2.length; r2++) {
+        var nm2 = clean_(g2[r2] && g2[r2][0]);
+        if (!nm2 || nm2.toLowerCase() === 'name') continue;
+        if (blockAt_(g2, r2) === '' && !nameRows_(g2, nm2, '').length) continue;
+        if (seen[nm2.toLowerCase()]) continue;
+        seen[nm2.toLowerCase()] = 1;
+        names.push(nm2);
+      }
+    }
+    names.sort(function (a, b) { return a.localeCompare(b, 'en'); });
+    out.people = names;
+  }
+  /* their own requests, and the days off still ahead of them */
+  var rows = readLeave_(), low = String(who).toLowerCase(), plow = String(out.person || who).toLowerCase();
+  var waiting = 0, accepted = 0, upcoming = [], k, d;
+  var today = todayKey_();
+  for (j = 0; j < rows.length; j++) {
+    var r = rows[j];
+    var mine = String(r.name).toLowerCase() === low || String(r.person || '').toLowerCase() === plow;
+    if (!mine) continue;
+    if (r.status === 'pending') waiting++;
+    if (r.status === 'approved' || r.status === 'partly') accepted++;
+    for (k = 0; k < r.days.length; k++) {
+      d = r.days[k];
+      if (r.done[d] !== 'ok' || d < today) continue;
+      upcoming.push({ date: d, wrote: r.wrote[d] === '1' });
+    }
+  }
+  upcoming.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  var mineRows = [];
+  for (j = 0; j < rows.length; j++) {
+    var rr = rows[j];
+    if (String(rr.name).toLowerCase() === low || String(rr.person || '').toLowerCase() === plow) mineRows.push(leaveView_(rr));
+  }
+  mineRows.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  out.mine = mineRows;
+  out.waiting = waiting;
+  out.accepted = accepted;
+  out.upcoming = upcoming;
+  var lp = PropertiesService.getScriptProperties();
+  out.last = String(lp.getProperty('prevlogin_' + who) || '');
+  out.since = String(lp.getProperty('lastin_' + who) || '');
+  return out;
+}
+
+/* the name this account uses in the month sheets: the newest tab that has a row
+   for it. A request is always filed for this name, whatever the page sends. */
+function personOf_(who) {
+  var shs = [];
+  try {
+    shs = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  } catch (err) {
+    shs = [];
+  }
+  for (var i = shs.length - 1; i >= 0; i--) {
+    var nm = String(shs[i].getName());
+    if (!/(\d{4})\s*$/.test(nm)) continue;
+    var grid = shs[i].getDataRange().getValues();
+    var hits = nameRows_(grid, who, '');
+    if (hits.length === 1) return clean_(grid[hits[0]][0]) || who;
+  }
+  return '';
+}
+
+/* a name that exists in one of the month sheets, spelled the way the sheet has it */
+function realPerson_(name) {
+  var want = String(name || '').toLowerCase();
+  if (!want) return '';
+  var shs = [];
+  try {
+    shs = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  } catch (err) {
+    shs = [];
+  }
+  for (var i = shs.length - 1; i >= 0; i--) {
+    if (!/(\d{4})\s*$/.test(String(shs[i].getName()))) continue;
+    var grid = shs[i].getDataRange().getValues();
+    for (var r = 0; r < grid.length; r++) {
+      var n = clean_(grid[r] && grid[r][0]);
+      if (n && n.toLowerCase() === want) return n;
+    }
+  }
+  return '';
 }
 
 /* ---------- importing accounts from a file ----------
@@ -3582,7 +4123,7 @@ function importAccounts_(p, who) {
 
   var LS_EP = "roster.assign.endpoint.v1";
   var LS_SESSION = "roster.assign.session.v1";
-  var WORK = ["22", "N", "1A", "A", "M", "17", "21", "12P"];
+  var WORK = ["22", "N", "1A", "A", "M", "17", "21", "12P", "H"];
   var ALWAYS = ["M", "A", "N"];
   /* the sheet's own list on the Table 1 / Table 2 cells (data validation, C5:D21 and H5:I13):
      Break, AR 1-6, BJ 1-3, POK 1-6, then "-" which means cleared */
@@ -3599,6 +4140,7 @@ function importAccounts_(p, who) {
   var S = { token: "", name: "", grid: false, floor: false, edit: false, owner: "" };
   /* the leave requests still waiting, kept here so the Month screen can mark them */
   var pendingLeave = [];
+  var approvedLeave = [];
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -3755,15 +4297,14 @@ function importAccounts_(p, who) {
     shifts.forEach(function (s) { if (s.code === st.shift) known = true; });
     if (!known) st.shift = "";
     var me = $("assignMe");
-    if (me) {
-      me.textContent = "";
-      if (on) {
-        me.appendChild(document.createTextNode("Signed in as " + S.name));
-        var tag = document.createElement("span");
-        tag.className = "mtag" + (S.grid ? "" : (S.floor ? " floor" : " off"));
-        tag.textContent = S.grid ? "Manager" : (S.floor ? "Floor manager" : "User");
-        me.appendChild(tag);
-      }
+    if (me) me.textContent = "";
+    /* who is signed in sits at the top of the app, on every tab */
+    var abar = $("acctBar"), aline = $("acctLine"), atag = $("acctTag");
+    if (abar) abar.style.display = on ? "" : "none";
+    if (aline && on) aline.textContent = "Signed in as " + S.name;
+    if (atag) {
+      atag.className = "mtag" + (S.grid ? "" : (S.floor ? " floor" : " off"));
+      atag.textContent = on ? (S.grid ? "Manager" : (S.floor ? "Floor manager" : "User")) : "";
     }
     /* shift chips: which group of the day to show */
     var chips = $("assignShifts");
@@ -4245,22 +4786,33 @@ function importAccounts_(p, who) {
         ask: function (days, note, person) {
           return api({ action: "leaveask", days: days, note: note, person: person });
         },
-        decide: function (id, ok, force) {
-          return api({ action: "leavedecide", id: id, ok: ok ? "1" : "0", force: force ? "1" : "0" });
+        decide: function (id, ok, force, days) {
+          return api({
+            action: "leavedecide", id: id, ok: ok ? "1" : "0",
+            force: force ? "1" : "0", days: days || ""
+          });
         },
         balance: function (person, account) {
           return api({ action: "leavebal", person: person, account: account });
         },
         setDays: function (name, n) { return api({ action: "leaveset", name: name, days: n }); },
         pending: function () { return pendingLeave; },
-        cache: function (list) { pendingLeave = list || []; },
+        approved: function () { return approvedLeave; },
+        cache: function (o) {
+          pendingLeave = (o && o.pending) || [];
+          approvedLeave = (o && o.approved) || [];
+        },
         loadPending: function () {
-          if (!S.token || !S.edit) { pendingLeave = []; return Promise.resolve(pendingLeave); }
+          if (!S.token || !S.edit) { pendingLeave = []; approvedLeave = []; return Promise.resolve(pendingLeave); }
           return api({ action: "leave" }).then(function (o) {
             pendingLeave = (o && o.pending) || [];
+            approvedLeave = (o && o.approved) || [];
             return pendingLeave;
           }).catch(function () { return pendingLeave; });
-        }
+        },
+        writeNow: function () { return api({ action: "leavewrite" }); },
+        cancel: function (id) { return api({ action: "leavecancel", id: id }); },
+        account: function () { return api({ action: "me" }); }
       };
     }
     if (a && a.setMonths && !a.__assignHooked) {
@@ -4273,6 +4825,10 @@ function importAccounts_(p, who) {
     ["monthSel", "daySel"].forEach(function (id) {
       var n = $(id);
       if (n) n.addEventListener("change", schedule);
+    });
+    var abtn = $("acctBtn");
+    if (abtn) abtn.addEventListener("click", function () {
+      if (window.__app && window.__app.openAccount) window.__app.openAccount();
     });
     var rf = $("assignRefresh");
     if (rf) rf.addEventListener("click", function () {
@@ -4297,12 +4853,12 @@ function importAccounts_(p, who) {
   "use strict";
   var MONTH_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var WD_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-  var KNOWN = {"22":1,"N":1,"1A":1,"A":1,"M":1,"17":1,"21":1,"12P":1};
+  var KNOWN = {"22":1,"N":1,"1A":1,"A":1,"M":1,"17":1,"21":1,"12P":1,"H":1};
   var OFF = {"X":"Off","V":"Vacation","S":"Sick"};
   var BLOCKS = [["sup","Supervisors"],["deal","Dealers"]];
-  var cur = -1, touched = false, pick = "", cmp = "";
-  /* the codes an editor can pick from; any other code found in the month is added too */
-  var CODES = ["M", "A", "N", "1A", "22", "17", "21", "12P", "X", "V", "S"];
+  var cur = -1, touched = false, picks = [];
+  /* the codes an editor can pick from; any other code written in the month is added too */
+  var CODES = ["M", "A", "N", "1A", "22", "17", "21", "12P", "H", "X", "V", "S"];
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -4332,39 +4888,38 @@ function importAccounts_(p, who) {
     });
     return out;
   }
+  /* the names picked in the filter, in the order they appear in the list */
+  function readPicks() {
+    var sel = $("gridName"), out = [];
+    if (!sel) return out;
+    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].selected) out.push(sel.options[i].value);
+    return out;
+  }
+
   function fillPicks() {
-    var sel = $("gridName"), cm = $("gridCmp"), m = months()[cur];
-    if (!sel || !cm) return;
+    var sel = $("gridName"), m = months()[cur];
+    if (!sel) return;
     var list = m ? monthPeople(m) : [];
-    sel.innerHTML = ""; cm.innerHTML = "";
-    var all = el("option", "", "All names");
-    all.value = ""; sel.appendChild(all);
-    var none = el("option", "", "None");
-    none.value = ""; cm.appendChild(none);
+    sel.innerHTML = "";
+    var wanted = picks.slice();
+    var rtl = document.documentElement.dir === "rtl";
+    var BLOCK_AR = { Supervisors: "المشرفين", Dealers: "الديالرز" };
     BLOCKS.forEach(function (b) {
       var g = document.createElement("optgroup");
-      g.label = b[1];
-      var g2 = document.createElement("optgroup");
-      g2.label = b[1];
+      g.label = rtl ? (BLOCK_AR[b[1]] || b[1]) : b[1];
       list.forEach(function (p) {
         if (p.block !== b[1]) return;
         var o = document.createElement("option");
         o.value = p.key; o.textContent = p.name;
+        if (wanted.indexOf(p.key) >= 0) o.selected = true;
         g.appendChild(o);
-        if (p.key !== pick) {
-          var o2 = document.createElement("option");
-          o2.value = p.key; o2.textContent = p.name;
-          g2.appendChild(o2);
-        }
       });
       if (g.children.length) sel.appendChild(g);
-      if (g2.children.length) cm.appendChild(g2);
     });
-    sel.value = hasKey(sel, pick) ? pick : "";
-    cm.value = hasKey(cm, cmp) ? cmp : "";
-    pick = sel.value; cmp = cm.value;
+    /* a name that is no longer in the month drops out of the filter */
+    picks = readPicks();
     var cl = $("gridClear");
-    if (cl) cl.disabled = !pick && !cmp;
+    if (cl) cl.disabled = !picks.length;
   }
 
   function fillMonths() {
@@ -4492,6 +5047,107 @@ function importAccounts_(p, who) {
     return out;
   }
 
+  /* the days already given, by person and day, for the month on screen */
+  function approvedDays(m) {
+    var a = window.__app || {};
+    var list = (a.leave && a.leave.approved) ? a.leave.approved() : [];
+    var label = monthLabel(m), out = { byPerson: {}, other: [] }, i, j;
+    for (i = 0; i < list.length; i++) {
+      var who = String(list[i].person || list[i].name || "");
+      var days = list[i].days || [];
+      var away = [];
+      for (j = 0; j < days.length; j++) {
+        var d = String(days[j]);
+        var lab = MONTH_EN[parseInt(d.slice(5, 7), 10) - 1] + " " + d.slice(0, 4);
+        var n = parseInt(d.slice(8, 10), 10);
+        /* a day of another month only waits for a tab when it is not written yet */
+        if (lab !== label) { if (!(list[i].wrote && list[i].wrote[d] === "1")) away.push(d); continue; }
+        out.byPerson[who.toLowerCase() + "|" + n] = {
+          name: who, wrote: !!(list[i].wrote && list[i].wrote[d] === "1")
+        };
+      }
+      if (away.length) out.other.push({ name: who, days: away });
+    }
+    return out;
+  }
+
+  /* how many of this block's people are on leave that day */
+  function leaveCount(people, appr, day) {
+    var n = 0, names = [];
+    for (var i = 0; i < people.length; i++) {
+      var hit = appr.byPerson[String(people[i][0]).toLowerCase() + "|" + day];
+      if (!hit) continue;
+      n++;
+      names.push(hit.name);
+    }
+    return { n: n, names: names };
+  }
+
+  /* the days of this month with someone on leave, and the days waiting for a
+     month tab of their own, so the manager sees a short day before assigning */
+  function paintApproved(m, appr) {
+    var box = $("gridLeave");
+    if (!box) return;
+    var a = window.__app || {};
+    var canWrite = !!(a.leave && a.leave.writeNow && a.grid && a.grid.canEdit && a.grid.canEdit());
+    var rows = [], d, i;
+    for (d = 1; d <= m.days; d++) {
+      var parts = [], any = 0;
+      BLOCKS.forEach(function (b) {
+        var people = (m[b[0]] || []);
+        var c = leaveCount(people, appr, d);
+        if (c.n) any += c.n;
+        parts.push({ label: b[1], n: c.n, names: c.names });
+      });
+      if (any) rows.push({ day: d, parts: parts });
+    }
+    if (!rows.length && !appr.other.length) return;
+    box.style.display = "";
+    box.appendChild(el("div", "lvpend-h", "Leave already approved"));
+    rows.forEach(function (r) {
+      var line = el("div", "lvappr-r");
+      line.appendChild(el("span", "lvappr-d", r.day + " " + MONTH_EN[m.m - 1]));
+      r.parts.forEach(function (p) {
+        var bit = el("span", "lvappr-s" + (p.n ? " on" : ""));
+        bit.appendChild(el("span", "", p.label));
+        bit.appendChild(el("span", "lvappr-n", String(p.n)));
+        if (p.names.length) bit.appendChild(el("span", "lvappr-who", "(" + p.names.join(", ") + ")"));
+        line.appendChild(bit);
+      });
+      box.appendChild(line);
+    });
+    if (appr.other.length) {
+      box.appendChild(el("div", "lvpend-h", "Approved, waiting for that month's tab"));
+      appr.other.forEach(function (o) {
+        var line = el("div", "lvappr-r");
+        line.appendChild(el("span", "lvchipV", "V"));
+        line.appendChild(el("span", "lvappr-d", o.name));
+        line.appendChild(el("span", "lvappr-s", o.days.map(function (dd) {
+          return parseInt(dd.slice(8, 10), 10) + " " + MONTH_EN[parseInt(dd.slice(5, 7), 10) - 1] + " " + dd.slice(0, 4);
+        }).join(", ")));
+        box.appendChild(line);
+      });
+      if (canWrite) {
+        var b = el("button", "mini", "Write the waiting V");
+        b.type = "button";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          a.leave.writeNow().then(function (o) {
+            b.disabled = false;
+            var n = (o && o.written) || 0;
+            msg(n ? ("Wrote " + n + (n === 1 ? " day" : " days") + " as V in the month tab.") : "Nothing to write yet: those month tabs are still not there.", "");
+            return a.leave.loadPending().then(function () { render(); });
+          }).catch(function (e) {
+            b.disabled = false;
+            msg("Not written: " + String((e && e.message) || e), "err");
+          });
+        });
+        box.appendChild(b);
+      }
+    }
+    box.appendChild(el("div", "lvpend-s", "A day with someone on leave shows V in the grid, and the V is written in the sheet once that month tab exists."));
+  }
+
   /* the waiting requests, so the manager sees them while building the month */
   function paintPending(m) {
     var box = $("gridLeave");
@@ -4524,12 +5180,13 @@ function importAccounts_(p, who) {
     if (!m) { host.appendChild(el("div", "empty", "No month data yet.")); return; }
     var now = new Date();
     var today = (m.y === now.getFullYear() && m.m === now.getMonth() + 1) ? now.getDate() : 0;
-    var picks = [];
-    if (pick) picks.push(pick);
-    if (cmp && cmp !== pick) picks.push(cmp);
+    /* nothing picked means every name; several picked means those, side by side */
+    picks = picks.slice();
     var editing = canEdit();
     var pend = pendingDays(m);
+    var appr = approvedDays(m);
     paintPending(m);
+    paintApproved(m, appr);
     var mbox = $("gridMsg");
     if (editing && !(mbox && mbox.textContent)) {
       msg("Tap a code to change it. Every change is saved in the sheet with your name and the time.", "");
@@ -4555,6 +5212,14 @@ function importAccounts_(p, who) {
         var h = el("div", "mgc hd" + (d === today ? " today" : ""));
         h.appendChild(el("span", "", String(d)));
         h.appendChild(el("small", "", WD_SHORT[wdOf(m, d)]));
+        var lc = leaveCount(people, appr, d);
+        if (lc.n) {
+          h.classList.add("lvhd");
+          var badge = el("span", "mgbadge", String(lc.n));
+          badge.title = lc.n + " on leave: " + lc.names.join(", ");
+          h.appendChild(badge);
+          h.title = lc.n + " on leave: " + lc.names.join(", ");
+        }
         g.appendChild(h);
       }
       people.forEach(function (p) {
@@ -4584,6 +5249,31 @@ function importAccounts_(p, who) {
           if (pend[String(p[0]).toLowerCase() + "|" + i]) {
             cell.classList.add("lvask");
             cell.title = "Leave asked for this day";
+          }
+          var gave = appr.byPerson[String(p[0]).toLowerCase() + "|" + i];
+          if (gave) {
+            var shown = "V";
+            var why = gave.wrote
+              ? "Approved leave, written as V in the month tab"
+              : "Approved leave: V. It is written in the month tab as soon as that tab exists";
+            if (!String(c)) {
+              /* nothing is written in the sheet for this day yet: show the mark
+                 where he is building the schedule */
+              var mark = el("div", "mgc mgmark mgv", shown);
+              mark.title = why;
+              if (editing && !gave.wrote) {
+                /* a tap still lets the grid account set a code by hand */
+                mark.style.cursor = "pointer";
+                mark.addEventListener("click", function () {
+                  var sel = picker(m, b[0], String(p[0]), i, "");
+                  if (mark.parentNode) mark.parentNode.replaceChild(sel, mark);
+                  sel.focus();
+                });
+              }
+              cell = mark;
+            }
+            cell.classList.add("lvok");
+            cell.title = why;
           }
           g.appendChild(cell);
         }
@@ -4679,21 +5369,19 @@ function importAccounts_(p, who) {
       render();
     });
     $("gridName").addEventListener("change", function () {
-      pick = this.value;
-      if (pick === cmp) cmp = "";
-      fillPicks();
-      render();
-    });
-    $("gridCmp").addEventListener("change", function () {
-      cmp = this.value;
-      fillPicks();
+      picks = readPicks();
+      var cl = $("gridClear");
+      if (cl) cl.disabled = !picks.length;
       render();
     });
     $("gridClear").addEventListener("click", function () {
-      pick = ""; cmp = "";
+      picks = [];
       fillPicks();
       render();
     });
+    /* the section names on the filter follow the language too */
+    var lb = $("langBtn");
+    if (lb) lb.addEventListener("click", function () { setTimeout(function () { try { fillPicks(); } catch (e) {} }, 60); });
     var a = window.__app;
     if (a && a.setMonths && !a.__gridHooked) {
       var orig = a.setMonths;
@@ -5594,6 +6282,8 @@ function importAccounts_(p, who) {
   function statusPill(st) {
     if (st === "approved") return el("span", "pill ok", "Accepted");
     if (st === "rejected") return el("span", "pill err", "Rejected");
+    if (st === "partly") return el("span", "pill warn", "Partly");
+    if (st === "cancelled") return el("span", "pill", "Cancelled");
     return el("span", "pill warn", "Waiting");
   }
 
@@ -5604,6 +6294,7 @@ function importAccounts_(p, who) {
     box.innerHTML = "";
     if (!picked.length) {
       box.appendChild(el("div", "hint", "No days picked yet."));
+      paintCal();
       return;
     }
     picked.slice().sort().forEach(function (d) {
@@ -5620,54 +6311,143 @@ function importAccounts_(p, who) {
       chip.appendChild(x);
       box.appendChild(chip);
     });
+    paintCal();
   }
 
   /* the names written in the month sheet, so a leave can be put on the right row */
+  /* the name the request is filed under: the signed-in account's own name in the
+     month sheet, read from the server and shown, never typed or picked */
+  var myPerson = "", myPeople = [], whoLoaded = false;
   function fillWho() {
-    var sel = $("leaveWho");
-    if (!sel) return;
-    var months = (app().months && app().months()) || [];
-    var seen = {}, names = [];
-    months.forEach(function (m) {
-      ["sup", "deal"].forEach(function (k) {
-        (m[k] || []).forEach(function (p) {
-          var n = String(p[0] || "").replace(/\s+/g, " ").replace(/^ | $/g, "");
-          if (!n || seen[n.toLowerCase()]) return;
-          seen[n.toLowerCase()] = 1;
-          names.push(n);
+    var box = $("leaveWhoName"), sel = $("leaveWho"), line = $("lvWhoLine"), pick = $("lvWhoPick");
+    var a = api();
+    if (!a || !a.token || !a.token()) {
+      if (box) box.textContent = "—";
+      if (pick) pick.style.display = "none";
+      if (line) line.style.display = "";
+      return;
+    }
+    if (box) box.textContent = myPerson || me();
+    if (whoLoaded) return;
+    whoLoaded = true;
+    a.account().then(function (o) {
+      myPerson = (o && (o.person || o.name)) || me();
+      myPeople = (o && o.people) || [];
+      if (box) box.textContent = myPerson;
+      if (sel && myPeople.length) {
+        sel.innerHTML = "";
+        var mine = document.createElement("option");
+        mine.value = "";
+        mine.textContent = "Myself (" + myPerson + ")";
+        sel.appendChild(mine);
+        myPeople.forEach(function (n) {
+          if (String(n).toLowerCase() === String(myPerson).toLowerCase()) return;
+          var op = document.createElement("option");
+          op.value = n;
+          op.textContent = n;
+          sel.appendChild(op);
         });
-      });
-    });
-    names.sort(function (a, b) { return a.localeCompare(b, "en"); });
-    var keep = sel.dataset.acct === me() ? sel.value : "";
-    var guess = "";
-    var meLow = me().toLowerCase();
-    sel.innerHTML = "";
-    var first = document.createElement("option");
-    first.value = "";
-    first.textContent = names.length ? "Pick your name" : "No names loaded yet";
-    sel.appendChild(first);
-    names.forEach(function (n) {
-      var o = document.createElement("option");
-      o.value = n;
-      o.textContent = n;
-      sel.appendChild(o);
-      if (n.toLowerCase() === meLow) guess = n;
-    });
-    sel.value = keep || guess || "";
-    sel.dataset.acct = me();
+        if (pick) pick.style.display = "";
+        if (line) line.style.display = "none";
+      }
+      paintChips();
+    }).catch(function () { myPerson = me(); if (box) box.textContent = myPerson; });
   }
 
-  function addDay() {
-    var inp = $("leaveDay");
-    if (!inp) return;
-    var v = String(inp.value || "");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { msg("Pick a day first.", "err"); return; }
-    if (v < todayKey()) { msg("That day has already passed.", "err"); return; }
-    if (picked.indexOf(v) >= 0) { msg("That day is already in the list.", ""); return; }
+  function chosenPerson() {
+    var sel = $("leaveWho");
+    if (sel && sel.offsetParent !== null && sel.value) return sel.value;
+    return myPerson || me();
+  }
+
+  /* ---------- the month calendar: tap the days, tap again to take one back ---------- */
+  var calY = 0, calM = 0, calBusy = {};
+  var CAL_WD = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function calStart() {
+    var n = new Date();
+    if (!calY) { calY = n.getFullYear(); calM = n.getMonth() + 1; }
+    paintCal();
+  }
+
+  function calShift(k) {
+    calM += k;
+    if (calM < 1) { calM = 12; calY--; }
+    if (calM > 12) { calM = 1; calY++; }
+    paintCal();
+  }
+
+  /* the days this person already has: accepted, or still waiting for an answer */
+  function calTaken() {
+    calBusy = {};
+    var low = String(chosenPerson() || "").toLowerCase();
+    var mineLow = String(me() || "").toLowerCase();
+    var list = (data && data.mine) || [];
+    list.forEach(function (r) {
+      var person = String(r.person || r.name || "").toLowerCase();
+      if (person !== low && String(r.name || "").toLowerCase() !== mineLow) return;
+      (r.days || []).forEach(function (d) {
+        var st = (r.done && r.done[d]) || "";
+        if (st === "ok") calBusy[d] = "Already approved leave";
+        else if (st === "" || st === undefined) calBusy[d] = "Already waiting for an answer";
+      });
+    });
+  }
+
+  function paintCal() {
+    var g = $("calGrid"), wk = $("calWeek"), lab = $("calMonth"), key = $("calKey");
+    if (!g) return;
+    if (!calY) { var n0 = new Date(); calY = n0.getFullYear(); calM = n0.getMonth() + 1; }
+    if (lab) lab.textContent = MONTH_EN[calM - 1] + " " + calY;
+    if (wk && !wk.dataset.done) {
+      wk.dataset.done = "1";
+      CAL_WD.forEach(function (w) { wk.appendChild(el("span", "lvcal-wd", w)); });
+    }
+    calTaken();
+    g.innerHTML = "";
+    var first = new Date(calY, calM - 1, 1).getDay();
+    var days = new Date(calY, calM, 0).getDate();
+    var today = todayKey();
+    for (var i = 0; i < first; i++) g.appendChild(el("span", "lvcal-x", ""));
+    for (var d = 1; d <= days; d++) {
+      var k = calY + "-" + p2(calM) + "-" + p2(d);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "lvcal-d";
+      b.textContent = String(d);
+      b.dataset.day = k;
+      if (k === today) b.classList.add("today");
+      if (k < today) { b.classList.add("past"); b.disabled = true; }
+      if (calBusy[k]) { b.classList.add("busy"); b.title = calBusy[k]; b.disabled = true; }
+      if (picked.indexOf(k) >= 0) b.classList.add("on");
+      b.addEventListener("click", function () { toggleDay(this.dataset.day); });
+      g.appendChild(b);
+    }
+    if (key) {
+      key.innerHTML = "";
+      key.appendChild(el("span", "lvcal-kd on", ""));
+      key.appendChild(el("span", "", "Picked"));
+      if (Object.keys(calBusy).length) {
+        key.appendChild(el("span", "lvcal-kd busy", ""));
+        key.appendChild(el("span", "", "Already yours"));
+      }
+    }
+  }
+
+  function toggleDay(k) {
+    if (!k) return;
+    if (k < todayKey()) { msg("That day has already passed.", "err"); return; }
+    var at = picked.indexOf(k);
+    if (at >= 0) {
+      picked.splice(at, 1);
+      msg("");
+      paintChips();
+      return;
+    }
+    if (calBusy[k]) { msg("That day is already yours.", "err"); return; }
     if (picked.length >= MAX_DAYS) { msg("A request can hold up to " + MAX_DAYS + " days.", "err"); return; }
-    picked.push(v);
-    inp.value = "";
+    picked.push(k);
     msg("");
     paintChips();
   }
@@ -5675,8 +6455,7 @@ function importAccounts_(p, who) {
   function send() {
     var a = api();
     if (!a || busy) return;
-    var who = $("leaveWho") ? $("leaveWho").value : "";
-    if (!who) { msg("Pick your name in the month sheet first.", "err"); return; }
+    var who = chosenPerson();
     if (!picked.length) { msg("Add the day you want off first.", "err"); return; }
     busy = true;
     var btn = $("leaveSend");
@@ -5698,16 +6477,41 @@ function importAccounts_(p, who) {
   }
 
   /* ---------- a manager answers ---------- */
-  function decide(req, yes, force) {
+  /* the days the manager left ticked in this row */
+  function ticked(req) {
+    var box = document.getElementById("lvday_" + req.id);
+    var out = [];
+    if (!box) return (req.days || []).slice();
+    var inputs = box.querySelectorAll("input[type=checkbox]");
+    for (var i = 0; i < inputs.length; i++) if (inputs[i].checked) out.push(inputs[i].value);
+    return out;
+  }
+
+  function monthList(days) {
+    var seen = {}, out = [];
+    (days || []).forEach(function (d) {
+      var s = String(d);
+      var m = MONTH_EN[parseInt(s.slice(5, 7), 10) - 1] + " " + s.slice(0, 4);
+      if (!seen[m]) { seen[m] = 1; out.push(m); }
+    });
+    return out.join(", ");
+  }
+
+  function decide(req, yes, force, days) {
     var a = api();
     if (!a || busy) return;
+    var take = yes ? (days || ticked(req)) : [];
+    if (yes && !take.length) {
+      msg("Tick at least one day to accept, or use Reject all.", "err");
+      return;
+    }
     busy = true;
     pill("Saving", "");
-    a.decide(req.id, yes, force).then(function (o) {
+    a.decide(req.id, yes, force, take.join(",")).then(function (o) {
       busy = false;
       if (o && o.confirm) {
         confirmReq = {
-          id: req.id, conflicts: o.conflicts || [], trouble: o.trouble || [],
+          id: req.id, days: take, conflicts: o.conflicts || [], trouble: o.trouble || [],
           over: o.over || [], alsoWaiting: o.alsoWaiting || []
         };
         msg("", "");
@@ -5715,17 +6519,49 @@ function importAccounts_(p, who) {
         return;
       }
       confirmReq = null;
-      var n = (req.days || []).length;
-      var many = n === 1 ? "1 day" : n + " days";
+      var m = (req.days || []).length;
+      var n = yes ? take.length : m;
       if (!yes) {
-        msg("Rejected " + req.name + " for " + many + ".", "");
+        msg("Rejected all " + (m === 1 ? "1 day" : m + " days") + " for " + req.name + ".", "");
+      } else if (o && o.later && o.later.length) {
+        msg("Accepted " + n + " of " + m + " days for " + req.name + ". The " + monthList(o.later) +
+          " tab does not exist yet, so the V is recorded and will be written as soon as that tab is there.", "");
       } else if (o && o.failed && o.failed.length) {
         var why = o.failed.map(function (f) { return dayText(f.date) + " (" + f.why + ")"; }).join("; ");
-        msg("Accepted " + req.name + " for " + many + ", but " + o.failed.length + " of those days could not be written in the month tab: " + why + ". Write V there by hand.", "err");
+        msg("Accepted " + n + " of " + m + " days for " + req.name + ", but " + o.failed.length +
+          " could not be written: " + why + ". Write V there by hand.", "err");
       } else {
-        msg("Accepted " + req.name + " for " + many + ". Written as V in the month tab.", "");
+        msg("Accepted " + n + " of " + m + " days for " + req.name + ". Written as V in the month tab.", "");
       }
       if (balName && balName === (req.person || req.name)) loadBal(req.person || req.name, req.name);
+      refreshAcct();
+      return load();
+    }).catch(function (e) {
+      busy = false;
+      pill("Live", "");
+      var t = String((e && e.message) || e);
+      if (t === "load failed" || t === "timeout") t = "could not reach the app, try again";
+      msg(t.charAt(0).toUpperCase() + t.slice(1), "err");
+    });
+  }
+
+  /* taking a request back: the person while it waits, the scheduler once it is answered */
+  function cancelReq(r, asManager) {
+    var a = api();
+    if (!a || busy) return;
+    var many = (r.days || []).length;
+    busy = true;
+    pill("Saving", "");
+    a.cancel(r.id).then(function (o) {
+      busy = false;
+      var cleared = (o && o.cleared) || [];
+      if (asManager) {
+        msg("Cancelled the leave for " + (r.person || r.name) + ": " + (many === 1 ? "1 day" : many + " days") +
+          (cleared.length ? ", and the V was cleared from the month tab." : "."), "");
+      } else {
+        msg("Request cancelled." + (cleared.length ? " The V was cleared from the month tab." : ""), "");
+      }
+      refreshAcct();
       return load();
     }).catch(function (e) {
       busy = false;
@@ -5737,6 +6573,21 @@ function importAccounts_(p, who) {
   }
 
   /* ---------- one request on screen ---------- */
+  /* what one day of a request ended up as */
+  function dayMark(r, d) {
+    if (r.done && r.done[d] === "ok") {
+      var ok = el("span", "pill ok", "Accepted");
+      if (!(r.wrote && r.wrote[d] === "1")) {
+        ok.appendChild(el("span", "lvpendv", "\u00b7"));
+        ok.appendChild(el("span", "lvpendv", "V pending"));
+      }
+      return ok;
+    }
+    if (r.done && r.done[d] === "no") return el("span", "pill err", "Refused");
+    if (r.done && r.done[d] === "cancel") return el("span", "pill", "Cancelled");
+    return el("span", "pill warn", "Waiting");
+  }
+
   function reqRow(r, opts) {
     opts = opts || {};
     var row = el("div", "lvrow");
@@ -5755,15 +6606,59 @@ function importAccounts_(p, who) {
     }
     head.appendChild(statusPill(r.status));
     row.appendChild(head);
-    row.appendChild(el("div", "lvdays", (r.days || []).map(dayText).join(" \u00b7 ")));
-    if (r.note) row.appendChild(el("div", "lvnote", r.note));
-    var meta = "Asked " + whenText(r.at);
-    if (who.toLowerCase() !== String(r.name || "").toLowerCase()) meta = r.name + " \u00b7 " + meta;
-    if (r.status !== "pending" && r.decided) {
-      meta += " \u00b7 " + (r.status === "approved" ? "accepted " : "rejected ") + whenText(r.decided) + (r.by ? " by " + r.by : "");
+    var list = el("div", "lvdays");
+    if (opts.actions) list.id = "lvday_" + r.id;
+    var days = r.days || [];
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i];
+      var line = document.createElement(opts.actions ? "label" : "div");
+      line.className = "lvday";
+      if (opts.actions) {
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = true;
+        cb.value = d;
+        line.appendChild(cb);
+      }
+      line.appendChild(el("span", "lvdayd", dayText(d)));
+      if (!opts.actions) line.appendChild(dayMark(r, d));
+      list.appendChild(line);
     }
-    row.appendChild(el("div", "lvmeta", meta));
-    if (!opts.actions) return row;
+    row.appendChild(list);
+    if (r.note) row.appendChild(el("div", "lvnote", r.note));
+    var meta = el("div", "lvmeta");
+    if (who.toLowerCase() !== String(r.name || "").toLowerCase()) {
+      meta.appendChild(el("span", "", r.name));
+      meta.appendChild(el("span", "", "\u00b7"));
+    }
+    meta.appendChild(el("span", "", "Asked " + whenText(r.at)));
+    if (r.filed && String(r.filed).toLowerCase() !== String(r.person || r.name || "").toLowerCase()) {
+      meta.appendChild(el("span", "", "·"));
+      meta.appendChild(el("span", "", "filed by"));
+      meta.appendChild(el("span", "", r.filed));
+    }
+    if (r.status !== "pending" && r.decided) {
+      meta.appendChild(el("span", "", "\u00b7"));
+      meta.appendChild(el("span", "", r.status === "cancelled" ? "cancelled"
+        : (r.status === "rejected" ? "rejected" : (r.status === "partly" ? "answered" : "accepted"))));
+      meta.appendChild(el("span", "", whenText(r.decided)));
+      if (r.by) {
+        meta.appendChild(el("span", "", "by"));
+        meta.appendChild(el("span", "", r.by));
+      }
+    }
+    row.appendChild(meta);
+    if (!opts.actions) {
+      if (r.status === "pending" && String(r.name || "").toLowerCase() === String(me() || "").toLowerCase()) {
+        var own = el("div", "rowbtns");
+        var cx = el("button", "btn", "Cancel request");
+        cx.type = "button";
+        cx.addEventListener("click", function () { cancelReq(r, false); });
+        own.appendChild(cx);
+        row.appendChild(own);
+      }
+      return row;
+    }
     var cf = confirmReq && confirmReq.id === r.id ? confirmReq : null;
     if (cf) {
       var warn = el("div", "lvwarn");
@@ -5786,12 +6681,12 @@ function importAccounts_(p, who) {
       if (cf.alsoWaiting && cf.alsoWaiting.length) {
         warn.appendChild(el("div", "", "Another waiting request also asks for " + cf.alsoWaiting.map(dayText).join(", ") + "."));
       }
-      warn.appendChild(el("div", "", "Accept anyway? Those cells are changed to V."));
+      warn.appendChild(el("div", "", "Accept anyway? Only the ticked days are accepted, and those cells are changed to V."));
       row.appendChild(warn);
       var btns = el("div", "rowbtns");
       var go = el("button", "btn primary", "Accept anyway");
       go.type = "button";
-      go.addEventListener("click", function () { decide(r, true, true); });
+      go.addEventListener("click", function () { decide(r, true, true, cf.days); });
       var back = el("button", "btn", "Cancel");
       back.type = "button";
       back.addEventListener("click", function () { confirmReq = null; msg(""); render(); });
@@ -5801,10 +6696,10 @@ function importAccounts_(p, who) {
       return row;
     }
     var actions = el("div", "rowbtns");
-    var ok = el("button", "btn primary", "Accept");
+    var ok = el("button", "btn primary", "Accept the ticked days");
     ok.type = "button";
     ok.addEventListener("click", function () { decide(r, true, false); });
-    var no = el("button", "btn", "Reject");
+    var no = el("button", "btn", "Reject all");
     no.type = "button";
     no.addEventListener("click", function () { decide(r, false, false); });
     actions.appendChild(ok);
@@ -5819,23 +6714,34 @@ function importAccounts_(p, who) {
     if (!box) return;
     box.innerHTML = "";
     if (!bal) { box.style.display = "none"; return; }
-    box.style.display = "";
-    var head = el("div", "lvbal-h");
-    head.appendChild(el("span", "lvbal-n", bal.name + " \u00b7 " + bal.year));    head.appendChild(el("span", "pill " + (bal.left > 0 ? "ok" : "err"),
-      bal.left + (bal.left === 1 ? " day left" : " days left")));
-    box.appendChild(head);
-    box.appendChild(el("div", "lvbal-l",
-      bal.entitlement + " days a year \u00b7 " + bal.taken + " taken \u00b7 " + bal.left + " left"));
-    var bits = [];
-    bits.push("Taken counts the V days in the month sheets (" + bal.fromGrid + ") and the requests accepted here (" + bal.fromApp + "); a day in both counts once.");
-    if (bal.pending) bits.push(bal.pending + (bal.pending === 1 ? " more day is" : " more days are") + " still waiting for an answer.");
-    if (bal.skipped && bal.skipped.length >= 3) {
-      bits.push("This name has no row in the month sheets, so only the requests accepted here count.");
-    } else if (bal.skipped && bal.skipped.length) {
-      bits.push("No single row for this name in " + bal.skipped.join(", ") + ".");
-    }
-    bits.forEach(function (t) { box.appendChild(el("div", "lvbal-s", t)); });
-    if (bal.days && bal.days.length) box.appendChild(el("div", "lvbal-d", bal.days.map(dayText).join(" \u00b7 ")));
+    box.style.display = "none";
+    var list = (bal.years && bal.years.length) ? bal.years : [bal];
+    list.forEach(function (y) {
+      var head = el("div", "lvbal-h");
+      head.appendChild(el("span", "lvbal-n", bal.name + " · " + y.year));
+      head.appendChild(el("span", "pill " + (y.left > 0 ? "ok" : "err"),
+        y.left + (y.left === 1 ? " day left" : " days left")));
+      box.appendChild(head);
+      box.appendChild(el("div", "lvbal-l",
+        y.entitlement + " days a year · " + y.taken + " taken · " + y.left + " left"));
+      var bits = [];
+      bits.push("Taken counts the V days in the month sheets (" + y.fromGrid + ") and the requests accepted here (" + y.fromApp + "); a day in both counts once.");
+      if (y.pending) bits.push(y.pending + (y.pending === 1 ? " more day is" : " more days are") + " still waiting for an answer.");
+      if (y.skipped && y.skipped.length >= 3) {
+        bits.push("This name has no row in the month sheets, so only the requests accepted here count.");
+      } else if (y.skipped && y.skipped.length) {
+        bits.push("No single row for this name in " + y.skipped.join(", ") + ".");
+      }
+      bits.forEach(function (t) { box.appendChild(el("div", "lvbal-s", t)); });
+      if (y.days && y.days.length) {
+        var dline = el("div", "lvbal-d");
+        y.days.forEach(function (d, ix) {
+          if (ix) dline.appendChild(el("span", "", " · "));
+          dline.appendChild(el("span", "", dayText(d)));
+        });
+        box.appendChild(dline);
+      }
+    });
   }
 
   function loadBal(name, account) {
@@ -5844,9 +6750,8 @@ function importAccounts_(p, who) {
     balName = name;
     var box = $("leaveBal");
     if (box) {
-      box.style.display = "";
+      box.style.display = "none";
       box.innerHTML = "";
-      box.appendChild(el("div", "lvbal-s", "Reading " + name + " leave balance..."));
     }
     a.balance(name, account).then(function (o) {
       if (balName !== name) return;
@@ -5856,44 +6761,113 @@ function importAccounts_(p, who) {
       if (balName !== name) return;
       bal = null;
       if (!box) return;
-      box.style.display = "";
+      box.style.display = "none";
       box.innerHTML = "";
-      box.appendChild(el("div", "lvbal-s", "Could not read the balance: " + String((e && e.message) || e)));
     });
+  }
+
+  /* ---------- the account panel ---------- */
+  function acctRow(label, value) {
+    var r = el("div", "acctrow");
+    r.appendChild(el("span", "acctl", label));
+    r.appendChild(el("span", "acctv", value ? String(value) : "\u2014"));
+    return r;
+  }
+
+  function paintAcct(o) {
+    var box = $("acctBody");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!o || !o.ok) {
+      box.appendChild(el("div", "hint", "Could not read your account."));
+      return;
+    }
+    var shown = o.person && o.person !== o.name ? o.name + " (" + o.person + ")" : o.name;
+    box.appendChild(acctRow("Name", shown));
+    box.appendChild(acctRow("Employee number", o.emp));
+    box.appendChild(acctRow("Role", o.role === "manager" ? "Manager" : (o.role === "floor" ? "Floor manager" : "User")));
+    box.appendChild(acctRow("Department", o.section));
+    box.appendChild(acctRow("Your requests", (o.waiting || 0) + " waiting \u00b7 " + (o.accepted || 0) + " accepted"));
+    var mineList = o.mine || [];
+    if (mineList.length) {
+      var mineBox = el("div", "acctmine");
+      mineList.forEach(function (r) { mineBox.appendChild(reqRow(r, {})); });
+      box.appendChild(mineBox);
+    }
+    box.appendChild(el("div", "lvsec", "Leave balance"));
+    var years = o.years || [];
+    if (!years.length) box.appendChild(el("div", "hint", "No leave days set for this account yet."));
+    years.forEach(function (y) {
+      var line = el("div", "acctbal");
+      line.appendChild(el("span", "accty", String(y.year)));
+      line.appendChild(el("span", "acctl2", y.left + (y.left === 1 ? " day left" : " days left")));
+      line.appendChild(el("span", "acctm", y.entitlement + " days a year \u00b7 " + y.taken + " used"));
+      box.appendChild(line);
+    });
+    var up = o.upcoming || [];
+    box.appendChild(el("div", "lvsec", "Upcoming leave"));
+    if (!up.length) box.appendChild(el("div", "hint", "No upcoming leave."));
+    var chipBox = el("div", "acctdays");
+    up.forEach(function (u) { chipBox.appendChild(el("span", "lvchip", dayText(u.date))); });
+    if (up.length) box.appendChild(chipBox);
+    box.appendChild(acctRow("Last sign-in", o.last ? whenText(o.last) : "First sign-in on this device"));
+    /* the scheduler answers requests here, with the same tick per day */
+    if (o.scheduler) {
+      box.appendChild(el("div", "lvsec", "Waiting for you"));
+      var qbox = el("div", "acctqueue");
+      box.appendChild(qbox);
+      var waitList = (window.__app && window.__app.leave && window.__app.leave.pending) ? window.__app.leave.pending() : [];
+      if (!waitList.length) qbox.appendChild(el("div", "hint", "No request waiting."));
+      waitList.forEach(function (r) { qbox.appendChild(reqRow(r, { name: true, actions: true })); });
+    }
+  }
+
+  function openAcct() {
+    var a = api();
+    if (!a || !signed()) return;
+    var p = $("acctPanel"), box = $("acctBody");
+    if (!p) return;
+    p.style.display = "";
+    if (box) {
+      box.innerHTML = "";
+      box.appendChild(el("div", "hint", "Reading your account..."));
+    }
+    a.account().then(function (o) {
+      /* the queue and the counts need the latest list too */
+      return a.loadPending().then(function () { return o; }).catch(function () { return o; });
+    }).then(paintAcct).catch(function (e) {
+      if (!box) return;
+      box.innerHTML = "";
+      box.appendChild(el("div", "hint", "Could not read your account: " + String((e && e.message) || e)));
+    });
+  }
+
+  /* after an answer or a cancel inside the panel, the panel itself is redrawn */
+  function refreshAcct() {
+    var p = $("acctPanel");
+    if (p && p.style.display !== "none") openAcct();
+  }
+
+  function closeAcct() {
+    var p = $("acctPanel");
+    if (p) p.style.display = "none";
   }
 
   /* ---------- the whole screen ---------- */
   function render() {
     var on = signed();
     show($("leaveForm"), on);
-    var box = $("leaveMine");
-    if (!box) return;
-    box.innerHTML = "";
-    if (!on) {
-      box.appendChild(el("div", "empty", "Sign in to ask for leave."));
-      show($("leaveInboxWrap"), false);
-      pill("Sign in", "warn");
-      return;
-    }
-    var mine = (data && data.mine) || [];
-    var head = el("div", "lvsec", "My requests");
-    head.appendChild(el("span", "count", String(mine.length)));
-    box.appendChild(head);
-    if (!mine.length) box.appendChild(el("div", "empty", "Nothing yet."));
-    else mine.forEach(function (r) { box.appendChild(reqRow(r, {})); });
-
+    /* the Leave tab asks for leave: the name, the calendar, the reason, the button.
+       The requests, the answers and the balance live in the account panel. */
+    show($("leaveMine"), false);
+    show($("leaveInboxWrap"), false);
+    show($("leaveApprovedWrap"), false);
+    show($("leaveBal"), false);
+    if (!on) { pill("Sign in", "warn"); return; }
     var sched = !!(data && data.scheduler);
     var wait = (data && data.pending) || [];
-    var wrap = $("leaveInboxWrap"), inbox = $("leaveInbox");
-    show(wrap, sched);
-    if (sched && inbox) {
-      inbox.innerHTML = "";
-      var c = $("leaveWaitCount");
-      if (c) c.textContent = String(wait.length);
-      if (!wait.length) inbox.appendChild(el("div", "empty", "No request waiting."));
-      else wait.forEach(function (r) { inbox.appendChild(reqRow(r, { name: true, actions: true })); });
-    }
-    if (sched && wait.length) pill(wait.length + (wait.length === 1 ? " waiting" : " waiting"), "warn");
+    paintChips();
+    if (sched && wait.length) pill(wait.length + " waiting", "warn");
     else pill("Live", "");
   }
 
@@ -5903,7 +6877,7 @@ function importAccounts_(p, who) {
     return a.list().then(function (o) {
       data = o || null;
       if (window.__app && window.__app.leave && window.__app.leave.cache) {
-        window.__app.leave.cache((o && o.pending) || []);
+        window.__app.leave.cache(o || {});
       }
       render();
       if (!bal && me()) {
@@ -5929,8 +6903,15 @@ function importAccounts_(p, who) {
     if (inp) inp.value = "";
     var note = $("leaveNote");
     if (note) note.value = "";
-    var whoSel = $("leaveWho");
-    if (whoSel) whoSel.value = "";
+    var whoBox = $("leaveWhoName");
+    whoLoaded = false;
+    myPerson = "";
+    myPeople = [];
+    var pickBox2 = $("lvWhoPick");
+    if (pickBox2) pickBox2.style.display = "none";
+    var lineBox2 = $("lvWhoLine");
+    if (lineBox2) lineBox2.style.display = "";
+    if (whoBox) whoBox.textContent = myPerson || me() || "—";
     paintChips();
     msg("");
   }
@@ -5951,14 +6932,20 @@ function importAccounts_(p, who) {
         load();
       };
     }
-    var add = $("leaveAdd");
-    if (add) add.addEventListener("click", addDay);
     var sendBtn = $("leaveSend");
     if (sendBtn) sendBtn.addEventListener("click", send);
-    var inp = $("leaveDay");
-    if (inp) inp.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); addDay(); }
-    });
+    window.__app = window.__app || {};
+    window.__app.openAccount = openAcct;
+    var aclose = $("acctClose");
+    if (aclose) aclose.addEventListener("click", closeAcct);
+    var aov = $("acctPanel");
+    if (aov) aov.addEventListener("click", function (e) { if (e.target === aov) closeAcct(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAcct(); });
+    var prev = $("calPrev");
+    if (prev) prev.addEventListener("click", function () { calShift(-1); });
+    var next = $("calNext");
+    if (next) next.addEventListener("click", function () { calShift(1); });
+    calStart();
     paintChips();
     fillWho();
     render();
