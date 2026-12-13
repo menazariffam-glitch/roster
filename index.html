@@ -248,6 +248,14 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .mgf>span{font-size:12px;font-weight:800;color:var(--muted)}
 #gridView .mgf select{width:100%;max-width:100%}
 #gridClear{min-height:44px}
+.gvmsg{min-height:16px;font-size:12.5px;font-weight:800;color:var(--muted);margin:0 2px 8px}
+.gvmsg.err{color:var(--k-21)}
+#gridView .mgc.sel{display:block;width:100%;max-width:100%;height:34px;min-height:0;border:0;border-radius:8px;
+  padding:0;margin:0;font-family:inherit;font-size:13px;font-weight:800;line-height:1.1;
+  text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:none;background-color:var(--chipbg);color:var(--text)}
+#gridView .mgc.sel:disabled{opacity:.45}
+#gridView .mgc.sel:focus{outline:2px solid var(--accent);outline-offset:-2px}
 .mgblock+.mgblock{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .mgbh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--muted);margin:0 2px 6px}
 .mgbh .count{font-size:12px;min-width:24px;padding:1px 8px}
@@ -389,6 +397,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
       <label class="mgf"><span>Compare with</span><select id="gridCmp" aria-label="Compare with"></select></label>
       <button class="mini" id="gridClear" type="button" aria-label="Clear the name filter">Clear</button>
     </div>
+    <div class="gvmsg" id="gridMsg" style="display:none"></div>
     <div id="gridBody"></div>
   </section>
 
@@ -408,6 +417,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
         <li>After any change, set <b><bdi>TODO</bdi></b> = <b><bdi>'list'</bdi></b> and tap <b><bdi>Run</bdi></b> if you want to see the whole list again.</li>
         <li>Want to change someone's name? Same way, but <b><bdi>TODO</bdi></b> = <b><bdi>'rename'</bdi></b>, <b><bdi>TODO_NAME</bdi></b> is the old name, and <b><bdi>TODO_VALUE</bdi></b> is the new name.</li>
         <li>Send each person their name and their password. Anyone who was signed in before will be asked to sign in again.</li>
+        <li>Who may change the month grid: set <b><bdi>TODO</bdi></b> = <b><bdi>'editors'</bdi></b>, put the account names in <b><bdi>TODO_VALUE</bdi></b> separated by commas (for example <b><bdi>Mina fam, User 2</bdi></b>), and tap <b><bdi>Run</bdi></b>. Everyone else only reads the grid. Every change they make goes into an <b><bdi>Edits</bdi></b> tab with the name and the time.</li>
       </ol>
       <p class="hint" style="margin-top:8px">The names and passwords now sit inside the script itself, not in the sheet, because anyone who has the link can read the sheet. The link in the box below is the same one the app uses, and you do not need to change it.</p>
       <div class="stepin"><button class="mini" id="gsCopy" type="button">Copy the code</button></div>
@@ -1023,6 +1033,28 @@ function wire(){
 setupGoogle();
 window.__data={refresh:refreshFromSheet, state:function(){return st;}, KEY:KEY, SHEET_ID:SHEET_ID,
   _probe:probeTab, _fetch:fetchTab, _jsonp:jsonp, _cands:candidates};
+/* one code changed in the month grid: fix the copy in memory and the saved copy,
+   so the change is still there after a reload even before the sheet is re-read */
+window.__data.patchCode=function(label,blockKey,person,day,code){
+  var months=(window.__app&&window.__app.months)?window.__app.months():[];
+  var hit=null,i,j;
+  for(i=0;i<months.length;i++){
+    var l=months[i].label||mLabel(months[i]);
+    if(String(l)===String(label)){ hit=months[i]; break; }
+  }
+  if(!hit) return false;
+  var arr=hit[blockKey]||[];
+  for(j=0;j<arr.length;j++){
+    if(cellText(arr[j][0])!==String(person)) continue;
+    var parts=String(arr[j][1]||'').split(',');
+    while(parts.length<hit.days) parts.push('');
+    parts[day-1]=code;
+    arr[j][1]=parts.join(',');
+    st.months=months; st.updatedAt=Date.now(); saveState();
+    return true;
+  }
+  return false;
+};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire); else wire();
 })();
 
@@ -1087,6 +1119,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
  *
  * Accounts are kept in the script's own properties, never in the spreadsheet,
  * because the spreadsheet is readable by anyone who has the link.
+ * Only the accounts listed in the property grid_editors may change a cell of a
+ * month tab; every such change is written to the Edits tab with name and time.
  * Run manage() from the editor to list accounts or to change one.
  */
 var SCHEMA = '3';
@@ -1095,6 +1129,11 @@ var HEADER = ['Date', 'Shift', 'Role', 'Name', 'Table 1', 'Table 2', 'Updated by
 var OLD_TAB = 'Assigners';
 var TOKEN_DAYS = 180;
 var ACCOUNT_COUNT = 10;
+/* who may change the month grid: script property grid_editors, names comma separated.
+   Everyone else, signed in or not, only reads. */
+var GRID_EDITORS_KEY = 'grid_editors';
+var EDITS_TAB = 'Edits';
+var EDITS_HEAD = ['Timestamp', 'Account', 'Month', 'Person', 'Day', 'Old code', 'New code'];
 
 /* ---- edit these two lines, then run manage() to change an account ---- */
 var TODO = 'list';        // 'list' | 'add' | 'set' | 'remove' | 'rename'
@@ -1128,7 +1167,7 @@ function route_(p) {
   ensure_();
   if (action === 'ping') {
     var sh0 = tab_();
-    return { ok: true, v: 4, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
+    return { ok: true, v: 5, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
   }
   if (action === 'names') {
     var all = accounts_(), out = [];
@@ -1141,10 +1180,21 @@ function route_(p) {
   if (!who) return { ok: false, error: 'signed out' };
   if (!active_(who)) return { ok: false, error: 'signed out' };
 
+  if (action === 'whoami') return { ok: true, name: who, grid: isGridEditor_(who) };
+  if (action === 'cell') {
+    var clock = LockService.getScriptLock();
+    if (!clock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return cell_(p, who);
+    } finally {
+      clock.releaseLock();
+    }
+  }
+
   var date = clean_(p.date), shift = clean_(p.shift);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'bad date' };
   if (!shift) return { ok: false, error: 'bad shift' };
-  if (action === 'list') return { ok: true, rows: list_(date, shift), me: who };
+  if (action === 'list') return { ok: true, rows: list_(date, shift), me: who, grid: isGridEditor_(who) };
   if (action === 'set') {
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
@@ -1258,6 +1308,12 @@ function manage() {
     Logger.log('Removed "' + name + '". Their old assignments in the sheet keep their name.');
     return;
   }
+  if (action === 'editors') {
+    if (!value) { Logger.log('Set TODO_VALUE to the names that may edit the grid, comma separated, e.g. Mina fam, User 2'); return; }
+    props.setProperty(GRID_EDITORS_KEY, value);
+    Logger.log('Grid editors are now: ' + value);
+    return;
+  }
   if (action === 'rename') {
     var from = name, to = value;
     if (!from || !to) { Logger.log('Set TODO_NAME (old) and TODO_VALUE (new) first.'); return; }
@@ -1272,6 +1328,7 @@ function manage() {
   var rows = accounts_(), out = [];
   for (var i = 0; i < rows.length; i++) out.push((i + 1) + '. ' + rows[i].name + '   ' + rows[i].pass);
   Logger.log(out.length ? ('Accounts:\n' + out.join('\n')) : 'No accounts yet.');
+  Logger.log('Grid editors: ' + (props.getProperty(GRID_EDITORS_KEY) || '(nobody yet)'));
 }
 
 /* ---------- sign in ---------- */
@@ -1287,7 +1344,7 @@ function login_(name, pass) {
   dropTokens_(hit.name);
   PropertiesService.getScriptProperties().setProperty('tok_' + token,
     hit.name + '|' + new Date().getTime() + '|' + fp_(hit.name, hit.pass));
-  return { ok: true, name: hit.name, token: token };
+  return { ok: true, name: hit.name, token: token, grid: isGridEditor_(hit.name) };
 }
 
 /* a fingerprint of the password an account had when a token was minted.
@@ -1400,6 +1457,122 @@ function set_(date, shift, role, name, t1, t2, by) {
   sh.getRange(target, 1, 1, HEADER.length).setNumberFormat('@').setValues(vals);
   return { role: rl, name: nm, t1: v1, t2: v2, by: clean_(by), at: stamp };
 }
+
+/* ---------- editing one cell of a month tab (a few named accounts only) ---------- */
+function gridEditors_() {
+  var raw = String(PropertiesService.getScriptProperties().getProperty(GRID_EDITORS_KEY) || '');
+  var parts = raw.split(','), out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var n = clean_(parts[i]);
+    if (n) out.push(n.toLowerCase());
+  }
+  return out;
+}
+
+function isGridEditor_(name) {
+  var low = String(name || '').toLowerCase(), list = gridEditors_();
+  for (var i = 0; i < list.length; i++) if (list[i] === low) return true;
+  return false;
+}
+
+/* the code the grid may write: 1-4 letters or digits, or empty to clear the cell */
+function code_(v) {
+  var s = clean_(v);
+  if (!s) return '';
+  if (!/^[A-Za-z0-9]{1,4}$/.test(s)) return null;
+  return s;
+}
+
+/* which block a row sits in, by the nearest "Supervisors" / "Dealers" label above it */
+function blockAt_(grid, row) {
+  for (var i = row; i >= 0; i--) {
+    var a = clean_(grid[i] && grid[i][0]).toLowerCase();
+    if (a === 'supervisor' || a === 'supervisors') return 'Supervisor';
+    if (a === 'dealer' || a === 'dealers') return 'Dealer';
+  }
+  return '';
+}
+
+function nameRows_(grid, name, role) {
+  var low = String(name).toLowerCase(), out = [];
+  for (var r = 0; r < grid.length; r++) {
+    var a = clean_(grid[r] && grid[r][0]);
+    if (!a || a.toLowerCase() !== low) continue;
+    var blk = blockAt_(grid, r);
+    if (role && blk && blk !== role) continue;
+    out.push(r);
+  }
+  return out;
+}
+
+/* the row holding the day numbers: the nearest one at or above the person's row */
+function dayRowFor_(grid, row) {
+  var best = null;
+  for (var r = 0; r < grid.length; r++) {
+    var line = grid[r] || [], cols = {}, n = 0;
+    for (var c = 1; c < line.length; c++) {
+      var v = line[c];
+      var num = (typeof v === 'number') ? v : (/^\d{1,2}$/.test(clean_(v)) ? parseInt(clean_(v), 10) : NaN);
+      if (num >= 1 && num <= 31 && Math.floor(num) === num) {
+        if (!cols[num]) cols[num] = c;
+        n++;
+      }
+    }
+    if (n < 20) continue;
+    var hit = { row: r, cols: cols };
+    if (r <= row) best = hit;
+    else if (!best) return hit;
+  }
+  return best;
+}
+
+/* append one line to the Edits tab, making it when it is missing */
+function edits_(who, month, name, day, oldCode, newCode, stamp) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(EDITS_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(EDITS_TAB);
+    sh.getRange(1, 1, 1, EDITS_HEAD.length).setValues([EDITS_HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
+    sh.setColumnWidth(1, 150);
+    sh.setColumnWidth(3, 110);
+    sh.setColumnWidth(4, 150);
+  }
+  sh.appendRow([stamp, who, month, name, day, oldCode, newCode]);
+}
+
+function cell_(p, who) {
+  if (!isGridEditor_(who)) return { ok: false, error: 'this account cannot edit the grid' };
+  var month = clean_(p.month), name = clean_(p.name);
+  var day = parseInt(clean_(p.day), 10);
+  var code = code_(p.code);
+  var role = role_(p.role);
+  if (!month) return { ok: false, error: 'bad month' };
+  if (!name) return { ok: false, error: 'bad name' };
+  if (!(day >= 1 && day <= 31)) return { ok: false, error: 'bad day' };
+  if (code === null) return { ok: false, error: 'bad code' };
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(month);
+  if (!sh) return { ok: false, error: 'no tab called ' + month };
+  var grid = sh.getDataRange().getValues();
+  var hits = nameRows_(grid, name, role);
+  if (!hits.length) return { ok: false, error: 'no row for ' + name + ' in ' + month };
+  if (hits.length > 1) return { ok: false, error: name + ' has more than one row in ' + month + ', so nothing was written' };
+  var row = hits[0];
+  var dayRow = dayRowFor_(grid, row);
+  if (!dayRow) return { ok: false, error: 'could not find the day numbers in ' + month };
+  var col = dayRow.cols[day];
+  if (!col) return { ok: false, error: 'no column for day ' + day + ' in ' + month };
+  var target = sh.getRange(row + 1, col + 1);
+  var old = clean_(target.getValue());
+  target.setNumberFormat('@').setValue(code);
+  var now = new Date();
+  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
+  var hhmm = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm');
+  edits_(who, month, name, day, old, code, stamp);
+  return { ok: true, month: month, name: name, day: day, old: old, code: code, by: who, at: hhmm, stamp: stamp, grid: true };
+}
 </script>
 <script>
 (function () {
@@ -1425,7 +1598,7 @@ function set_(date, shift, role, name, t1, t2, by) {
   /* the read-only copy everyone sees before signing in */
   var V = { date: "", shift: "", rows: {}, status: "idle", err: "", loadedKey: "" };
   var roFoot = false;
-  var S = { token: "", name: "" };
+  var S = { token: "", name: "", grid: false };
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -1453,12 +1626,20 @@ function set_(date, shift, role, name, t1, t2, by) {
   function loadSession() {
     try {
       var o = JSON.parse(lsGet(LS_SESSION, "{}"));
-      if (o && o.token) { S.token = o.token; S.name = o.name || ""; }
-    } catch (e) { S.token = ""; S.name = ""; }
+      if (o && o.token) { S.token = o.token; S.name = o.name || ""; S.grid = !!o.grid; }
+    } catch (e) { S.token = ""; S.name = ""; S.grid = false; }
   }
-  function saveSession(t, n) {
-    S.token = t || ""; S.name = n || "";
-    lsSet(LS_SESSION, S.token ? JSON.stringify({ token: S.token, name: S.name }) : "");
+  function saveSession(t, n, grid) {
+    S.token = t || ""; S.name = n || ""; S.grid = !!grid;
+    lsSet(LS_SESSION, S.token ? JSON.stringify({ token: S.token, name: S.name, grid: S.grid }) : "");
+  }
+  /* the sheet says who may change the grid; the Month screen follows it */
+  function setGrid(v) {
+    v = !!v;
+    if (S.grid === v) return;
+    S.grid = v;
+    if (S.token) saveSession(S.token, S.name, S.grid);
+    if (window.__app && window.__app.gridChanged) { try { window.__app.gridChanged(); } catch (e) {} }
   }
   function clearSession() { saveSession("", ""); A.rows = {}; A.loadedKey = ""; V.loadedKey = ""; }
 
@@ -1797,6 +1978,7 @@ function set_(date, shift, role, name, t1, t2, by) {
       });
       A.status = "ready";
       A.loadedKey = wantKey;
+      if (typeof o.grid === "boolean") setGrid(o.grid);
       if (wantKey !== A.date + "|" + A.shift) return;
       fillCells();
       setPill();
@@ -1907,7 +2089,7 @@ function set_(date, shift, role, name, t1, t2, by) {
     if (btn) btn.disabled = true;
     api({ action: "login", name: n, pass: p }, true).then(function (o) {
       if (btn) btn.disabled = false;
-      saveSession(o.token, o.name);
+      saveSession(o.token, o.name, o.grid);
       if ($("loginPass")) $("loginPass").value = "";
       if (msg) msg.textContent = "";
       A.rows = {}; A.loadedKey = ""; A.err = "";
@@ -1987,6 +2169,13 @@ function set_(date, shift, role, name, t1, t2, by) {
   function start() {
     loadSession();
     wireSetup();
+    if (S.token) {
+      api({ action: "whoami" }).then(function (o) {
+        if (typeof o.grid === "boolean") setGrid(o.grid);
+      }).catch(function (e) {
+        if (String((e && e.message) || e) === "signed out") { clearSession(); render(); }
+      });
+    }
     var lb = $("loginBtn");
     if (lb) lb.addEventListener("click", doLogin);
     var lp = $("loginPass");
@@ -1998,8 +2187,18 @@ function set_(date, shift, role, name, t1, t2, by) {
       clearSession();
       foot("");
       render();
+      if (window.__app && window.__app.gridChanged) { try { window.__app.gridChanged(); } catch (e) {} }
     });
     var a = window.__app;
+    if (a) {
+      a.grid = {
+        canEdit: function () { return !!(S.token && S.grid); },
+        who: function () { return S.name; },
+        save: function (month, name, day, code, role) {
+          return api({ action: "cell", month: month, name: name, day: day, code: code, role: role });
+        }
+      };
+    }
     if (a && a.setMonths && !a.__assignHooked) {
       var orig = a.setMonths;
       a.setMonths = function (m) { var r = orig.apply(a, arguments); schedule(); return r; };
@@ -2038,6 +2237,8 @@ function set_(date, shift, role, name, t1, t2, by) {
   var OFF = {"X":"Off","V":"Vacation","S":"Sick"};
   var BLOCKS = [["sup","Supervisors"],["deal","Dealers"]];
   var cur = -1, touched = false, pick = "", cmp = "";
+  /* the codes an editor can pick from; any other code found in the month is added too */
+  var CODES = ["M", "A", "N", "1A", "22", "17", "21", "12P", "X", "V", "S"];
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -2119,6 +2320,98 @@ function set_(date, shift, role, name, t1, t2, by) {
     sel.value = String(cur);
   }
 
+  function canEdit() {
+    return !!(window.__app && window.__app.grid && window.__app.grid.canEdit());
+  }
+  function msg(text, kind) {
+    var box = $("gridMsg");
+    if (!box) return;
+    box.textContent = text || "";
+    box.className = "gvmsg" + (kind === "err" ? " err" : "");
+    box.style.display = text ? "" : "none";
+  }
+  function codesFor(m, code) {
+    var seen = {}, out = [];
+    function add(c) {
+      c = String(c === null || c === undefined ? "" : c).replace(/\s+/g, "");
+      if (!c || seen[c]) return;
+      seen[c] = 1; out.push(c);
+    }
+    CODES.forEach(add);
+    BLOCKS.forEach(function (b) {
+      (m[b[0]] || []).forEach(function (p) {
+        String(p[1] || "").split(",").forEach(add);
+      });
+    });
+    add(code);
+    return out;
+  }
+  function paint(cell, c) {
+    cell.style.color = ""; cell.style.background = ""; cell.style.opacity = "";
+    if (!c) { cell.style.color = "var(--muted)"; cell.style.opacity = ".45"; return; }
+    if (OFF[c]) { cell.style.color = "var(--muted)"; return; }
+    if (KNOWN[c]) {
+      cell.style.color = "var(--k-" + c + ")";
+      cell.style.background = "var(--k-" + c + "b)";
+    } else {
+      cell.style.background = "var(--line)";
+    }
+  }
+  function picker(m, blockKey, person, day, code) {
+    var sel = document.createElement("select");
+    sel.className = "mgc sel";
+    sel.setAttribute("aria-label", person + ", day " + day);
+    var blank = document.createElement("option");
+    blank.value = ""; blank.textContent = "\u2014";
+    sel.appendChild(blank);
+    codesFor(m, code).forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
+    });
+    sel.value = code;
+    sel.dataset.code = code;
+    paint(sel, code);
+    sel.addEventListener("change", function () { saveCell(sel, m, blockKey, person, day); });
+    return sel;
+  }
+  /* the page's own copy of the month, so the change survives a tab switch */
+  function keepCode(m, blockKey, person, day, code) {
+    var arr = m[blockKey] || [];
+    for (var i = 0; i < arr.length; i++) {
+      if (String(arr[i][0]) !== String(person)) continue;
+      var parts = String(arr[i][1] || "").split(",");
+      while (parts.length < m.days) parts.push("");
+      parts[day - 1] = code;
+      arr[i][1] = parts.join(",");
+      break;
+    }
+    if (window.__data && window.__data.patchCode) {
+      try { window.__data.patchCode(monthLabel(m), blockKey, person, day, code); } catch (e) {}
+    }
+  }
+  function saveCell(sel, m, blockKey, person, day) {
+    var code = sel.value, old = sel.dataset.code || "";
+    if (code === old) return;
+    sel.disabled = true;
+    msg("Saving...", "");
+    window.__app.grid.save(monthLabel(m), person, day, code, blockKey).then(function (o) {
+      sel.disabled = false;
+      sel.dataset.code = code;
+      paint(sel, code);
+      keepCode(m, blockKey, person, day, code);
+      msg("Saved " + (o.at || "") + (o.by ? " \u00b7 " + o.by : ""), "");
+    }).catch(function (e) {
+      sel.disabled = false;
+      sel.value = old;
+      paint(sel, old);
+      var t = String((e && e.message) || e);
+      if (t === "signed out") msg("Signed out. Sign in again in the Day tab.", "err");
+      else if (/cannot edit/.test(t)) msg("This account cannot change the grid.", "err");
+      else msg("Not saved: " + t, "err");
+    });
+  }
+
   function render() {
     var host = $("gridBody");
     if (!host) return;
@@ -2130,6 +2423,13 @@ function set_(date, shift, role, name, t1, t2, by) {
     var picks = [];
     if (pick) picks.push(pick);
     if (cmp && cmp !== pick) picks.push(cmp);
+    var editing = canEdit();
+    var mbox = $("gridMsg");
+    if (editing && !(mbox && mbox.textContent)) {
+      msg("Tap a code to change it. Every change is saved in the sheet with your name and the time.", "");
+    } else if (!editing) {
+      msg("", "");
+    }
     BLOCKS.forEach(function (b) {
       var people = (m[b[0]] || []).filter(function (p) {
         return !picks.length || picks.indexOf(b[0] + "|" + clean(p[0])) >= 0;
@@ -2159,9 +2459,13 @@ function set_(date, shift, role, name, t1, t2, by) {
         for (var i = 1; i <= m.days; i++) {
           var c = String(codes[i - 1] || "").replace(/\s+/g, "");
           var cell;
-          if (!c) cell = el("div", "mgc none", "\u2014");
-          else if (OFF[c]) cell = el("div", "mgc off", c);
-          else {
+          if (editing) {
+            cell = picker(m, b[0], String(p[0]), i, c);
+          } else if (!c) {
+            cell = el("div", "mgc none", "\u2014");
+          } else if (OFF[c]) {
+            cell = el("div", "mgc off", c);
+          } else {
             cell = el("div", "mgc", c);
             if (KNOWN[c]) {
               cell.style.color = "var(--k-" + c + ")";
@@ -2215,6 +2519,12 @@ function set_(date, shift, role, name, t1, t2, by) {
 
   function start() {
     if (!$("gridView")) return;
+    if (window.__app) {
+      window.__app.gridChanged = function () {
+        var gv = $("gridView");
+        if (gv && gv.style.display !== "none") render();
+      };
+    }
     fillMonths();
     fillPicks();
     $("segDay").addEventListener("click", function () { show("day"); });
