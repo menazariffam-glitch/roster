@@ -275,6 +275,23 @@ body.locked .app-bar,body.locked .wrap{display:none}
   padding:10px 12px;line-height:1.45;resize:vertical}
 #alertText:focus{outline:2px solid var(--accent);outline-offset:1px}
 #alertCompose .rowbtns{margin-top:8px}
+#alertCompose .wholbl{font-size:12px;font-weight:800;color:var(--muted);margin:10px 2px 0}
+#alertRec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#alertRec .rechint{font-size:12px;font-weight:700;color:var(--muted)}
+#alertClip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#alertClip audio{flex:1;min-width:180px;height:40px}
+.playbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;margin-top:8px;padding:0 14px;
+  border-radius:999px;border:1px solid var(--line);background:var(--chipbg);color:var(--text);
+  font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.playbtn:disabled{opacity:.6}
+.alertbar-play{flex:0 0 auto;align-self:center;margin:0 8px;min-height:36px;padding:0 12px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:800;cursor:pointer}
+.alertbar-play:disabled{opacity:.6}
+#alertWho{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+#alertWho .chip{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+#alertWho .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .alert-item{padding:11px 0;border-bottom:1px solid var(--line)}
 .alert-item:last-child{border-bottom:0}
 .alert-item .at{font-size:15.5px;font-weight:700;line-height:1.5;white-space:pre-wrap;word-break:break-word}
@@ -355,6 +372,7 @@ body.locked .app-bar,body.locked .wrap{display:none}
       <span class="abt" id="alertBarText"></span>
       <span class="abm" id="alertBarMeta"></span>
     </button>
+    <button class="alertbar-play" id="alertBarPlay" type="button" style="display:none">Play</button>
     <button class="alertbar-x" id="alertBarHide" type="button" aria-label="Hide this alert">&#215;</button>
   </div>
   <div id="dayView">
@@ -437,12 +455,22 @@ body.locked .app-bar,body.locked .wrap{display:none}
       <h2>Alerts</h2>
       <span class="pill" id="alertsState">...</span>
     </div>
-    <p class="gvhint">Managers post here. Everyone with the app password can read.</p>
+    <p class="gvhint">Managers post here. A post goes to everyone with the app password, or to the people the manager picks.</p>
     <div id="alertCompose" style="display:none">
-      <textarea id="alertText" rows="3" maxlength="500" placeholder="Write an alert for everyone"></textarea>
+      <textarea id="alertText" rows="3" maxlength="500" placeholder="Write an alert"></textarea>
+      <div id="alertRec">
+        <button class="btn" id="alertRecBtn" type="button">Record voice note</button>
+        <span class="rechint" id="alertRecTime">Up to 20 seconds</span>
+      </div>
+      <div id="alertClip" style="display:none">
+        <audio id="alertClipAudio" controls preload="metadata"></audio>
+        <button class="btn" id="alertClipDrop" type="button">Remove</button>
+      </div>
+      <div class="wholbl">Who sees it</div>
+      <div id="alertWho"></div>
       <div class="rowbtns"><button class="btn primary" id="alertPost" type="button">Post alert</button></div>
     </div>
-    <div class="hint" id="alertNote" style="display:none">Only the managers can post. You can read everything here.</div>
+    <div class="hint" id="alertNote" style="display:none">Only the managers can post. You see the alerts sent to everyone.</div>
     <div class="gvmsg" id="alertMsg" style="display:none"></div>
     <div id="alertList"></div>
   </section>
@@ -1167,7 +1195,11 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
  * because the spreadsheet is readable by anyone who has the link.
  * Only the accounts listed in the property grid_editors may change a cell of a
  * month tab; every such change is written to the Edits tab with name and time.
- * The same accounts post to the Alerts feed, which everyone else can read.
+ * The same accounts post to the Alerts feed. A post goes either to everyone who
+ * has the app password or to the accounts the poster picks; a reader sees the
+ * posts sent to everyone plus the ones sent to them. Posts are kept in the
+ * script's own properties, never in the spreadsheet, and only the newest few
+ * are kept so the properties quota is never at risk.
  * Run manage() from the editor to list accounts or to change one.
  */
 var SCHEMA = '3';
@@ -1181,10 +1213,15 @@ var ACCOUNT_COUNT = 10;
 var GRID_EDITORS_KEY = 'grid_editors';
 var EDITS_TAB = 'Edits';
 var EDITS_HEAD = ['Timestamp', 'Account', 'Month', 'Person', 'Day', 'Old code', 'New code'];
-/* the locked feed: only grid_editors may post, anyone with the app password reads */
-var ALERTS_TAB = 'Alerts';
-var ALERTS_HEAD = ['Timestamp', 'Account', 'Text'];
-var ALERT_MAX = 500;
+/* the locked feed: only grid_editors may post. Anyone with the app password reads
+   the posts sent to everyone; a signed-in account also sees the ones sent to it.
+   Posts live in the script's own properties, never in the spreadsheet, newest first
+   and capped, so the properties quota is never at risk. */
+var ALERTS_TAB = 'Alerts';        // only used once, to clear the old readable tab
+var ALERTS_KEY = 'alerts_feed';
+var ALERTS_KEEP = 40;             // newest posts kept
+var ALERTS_CHARS = 8000;          // under the 9 KB limit for one property value
+var ALERT_MAX = 500;              // longest single post
 
 /* ---- edit these two lines, then run manage() to change an account ---- */
 var TODO = 'list';        // 'list' | 'add' | 'set' | 'remove' | 'rename'
@@ -1215,12 +1252,30 @@ function route_(p) {
     if (!dShift) return { ok: false, error: 'bad shift' };
     return { ok: true, rows: list_(dDate, dShift, tabRead_()), open: true };
   }
-  /* read-only: the alerts feed for anyone who has the app password */
-  if (action === 'alerts') return { ok: true, rows: listAlerts_() };
+  /* read-only: the alerts this reader may see. Runs before ensure_() so it never writes.
+     No token means a gate visitor, who sees only the posts sent to everyone. */
+  if (action === 'alerts') {
+    var aName = who_(p.token);
+    return { ok: true, rows: listAlerts_(aName), people: feedPeople_(aName) };
+  }
+  /* read-only: the sound of one alert, and only for a reader who may see that alert */
+  if (action === 'voice') {
+    var vName = who_(p.token);
+    var vRow = findAlert_(clean_(p.id));
+    if (!vRow || !vRow.audio) return { ok: false, error: 'no voice note' };
+    if (!seenBy_(vRow, String(vName || '').toLowerCase())) return { ok: false, error: 'no voice note' };
+    var vBlob = DriveApp.getFileById(vRow.audio.id).getBlob();
+    return {
+      ok: true,
+      mime: vRow.audio.mime || vBlob.getContentType(),
+      secs: vRow.audio.secs || 0,
+      data: Utilities.base64Encode(vBlob.getBytes())
+    };
+  }
   ensure_();
   if (action === 'ping') {
     var sh0 = tab_();
-    return { ok: true, v: 6, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
+    return { ok: true, v: 8, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
   }
   if (action === 'names') {
     var all = accounts_(), out = [];
@@ -1319,6 +1374,7 @@ function dropTokens_(name) {
 
 /* first run of this version: drop the old readable tab, kill old sessions, make 10 accounts */
 function ensure_() {
+  moveAlertsTab_();
   var props = PropertiesService.getScriptProperties();
   if (props.getProperty('schema') === SCHEMA) return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1637,19 +1693,138 @@ function cell_(p, who) {
 }
 
 /* ---------- the alerts feed ---------- */
-function alertsTab_(make) {
+/* A post is text, a voice note, or both. The sound is a private file in the
+   owner's Drive: no sharing is ever set on it, and it is only handed out by the
+   voice action to a reader who may see that post. The feed itself keeps just the
+   file id and length, so the properties store stays small. */
+var ALERT_SECS = 20;              /* longest clip the page records */
+var ALERT_AUDIO = 250000;         /* bytes of sound per clip */
+var ALERT_MIMES = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac', 'audio/3gpp'];
+var AUDIO_FOLDER = 'Shift roster alerts (private)';
+var UPLOAD_PREFIX = 'up_';
+var UPLOAD_MINUTES = 30;
+
+/* the page posts the clip here: a clip is far too big for a query string */
+function doPost(e) {
+  var p = (e && e.parameter) || {};
+  var out;
+  try {
+    out = post_(p);
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function post_(p) {
+  if (String(p.action || '') !== 'upload') return { ok: false, error: 'unknown action' };
+  var who = who_(p.token);
+  if (!who) return { ok: false, error: 'signed out' };
+  if (!isGridEditor_(who)) return { ok: false, error: 'this account cannot post alerts' };
+  var key = String(p.up || '').replace(/[^\w]/g, '');
+  if (key.length < 8) return { ok: false, error: 'bad upload id' };
+  var mime = String(p.mime || '').split(';')[0].toLowerCase();
+  if (ALERT_MIMES.indexOf(mime) < 0) return { ok: false, error: 'that sound type is not supported' };
+  var secs = Math.min(ALERT_SECS, Math.max(0, Math.round(Number(p.secs) || 0)));
+  var raw = String(p.audio || '');
+  var cut = raw.indexOf('base64,');
+  if (cut >= 0) raw = raw.slice(cut + 7);
+  raw = raw.replace(/[^A-Za-z0-9+\/=]/g, '');
+  if (!raw) return { ok: false, error: 'the recording is empty' };
+  var bytes = Utilities.base64Decode(raw);
+  if (bytes.length > ALERT_AUDIO) return { ok: false, error: 'that clip is too long' };
+  var file = audioFolder_().createFile(Utilities.newBlob(bytes, mime, 'alert-' + key + '.' + extFor_(mime)));
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty(UPLOAD_PREFIX + key, JSON.stringify({
+    id: file.getId(), mime: mime, secs: secs, by: who, at: new Date().getTime()
+  }));
+  sweepUploads_(props);
+  return { ok: true, ready: true };
+}
+
+/* the private folder the clips live in. Nothing is ever shared from it. */
+function audioFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = String(props.getProperty('alerts_audio_folder') || '');
+  if (id) {
+    try {
+      return DriveApp.getFolderById(id);
+    } catch (err) {
+      /* the folder was deleted: make a fresh one */
+    }
+  }
+  var folder = DriveApp.createFolder(AUDIO_FOLDER);
+  props.setProperty('alerts_audio_folder', folder.getId());
+  return folder;
+}
+
+function extFor_(mime) {
+  if (mime === 'audio/ogg') return 'ogg';
+  if (mime === 'audio/mp4') return 'm4a';
+  if (mime === 'audio/mpeg') return 'mp3';
+  if (mime === 'audio/aac') return 'aac';
+  if (mime === 'audio/3gpp') return '3gp';
+  return 'webm';
+}
+
+/* uploads that were never posted expire on their own */
+function sweepUploads_(props) {
+  var keys = props.getKeys(), now = new Date().getTime(), i;
+  for (i = 0; i < keys.length; i++) {
+    if (keys[i].indexOf(UPLOAD_PREFIX) !== 0) continue;
+    var info = null;
+    try {
+      info = JSON.parse(String(props.getProperty(keys[i]) || ''));
+    } catch (err) {
+      info = null;
+    }
+    if (!info || !info.id || now - Number(info.at) > UPLOAD_MINUTES * 60000) {
+      if (info && info.id) dropAudio_(info.id);
+      props.deleteProperty(keys[i]);
+    }
+  }
+}
+
+/* a clip that is no longer attached to a post is deleted from Drive */
+function dropAudio_(fileId) {
+  try {
+    DriveApp.getFileById(String(fileId)).setTrashed(true);
+  } catch (err) {
+    /* already gone */
+  }
+}
+
+/* one time: the first build kept posts in an Alerts tab of the spreadsheet, which
+   anyone holding the sheet link can read. Move those posts into the private store
+   and delete the tab. Runs once, then never again. */
+function moveAlertsTab_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('alerts_moved') === '1') return;
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(ALERTS_TAB);
-  if (!sh && make) {
-    sh = ss.insertSheet(ALERTS_TAB);
-    sh.getRange(1, 1, 1, ALERTS_HEAD.length).setValues([ALERTS_HEAD]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
-    sh.setColumnWidth(1, 140);
-    sh.setColumnWidth(2, 130);
-    sh.setColumnWidth(3, 480);
+  if (sh) {
+    var last = sh.getLastRow();
+    if (last >= 2) {
+      var vals = sh.getRange(2, 1, last - 1, 3).getValues();
+      var before = readFeed_(), feed = before.slice();
+      for (var i = vals.length - 1; i >= 0; i--) {
+        var text = alertText_(vals[i][2]);
+        if (!text) continue;
+        feed.push({
+          id: 'm' + (i + 1),
+          at: clean_(vals[i][0]),
+          by: clean_(vals[i][1]) || 'Manager',
+          to: 'all',
+          text: text,
+          audio: null
+        });
+      }
+      saveFeed_(feed, before);
+    }
+    ss.deleteSheet(sh);
   }
-  return sh || null;
+  props.setProperty('alerts_moved', '1');
 }
 
 /* line breaks stay, runs of spaces do not */
@@ -1662,34 +1837,193 @@ function alertText_(v) {
     .replace(/\s+$/, '');
 }
 
-/* the newest 100 posts, newest first */
-function listAlerts_() {
-  var sh = alertsTab_(false);
-  if (!sh) return [];
-  var last = sh.getLastRow();
-  if (last < 2) return [];
-  var start = Math.max(2, last - 99);
-  var vals = sh.getRange(start, 1, last - start + 1, ALERTS_HEAD.length).getValues();
+/* the private feed, newest first */
+function readFeed_() {
+  var raw = String(PropertiesService.getScriptProperties().getProperty(ALERTS_KEY) || '');
+  if (!raw) return [];
+  var rows;
+  try {
+    rows = JSON.parse(raw);
+  } catch (err) {
+    return [];
+  }
+  if (!rows || !rows.length) return [];
   var out = [];
-  for (var i = vals.length - 1; i >= 0; i--) {
-    var text = alertText_(vals[i][2]);
-    if (!text) continue;
-    out.push({ at: clean_(vals[i][0]), by: clean_(vals[i][1]), text: text });
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r) continue;
+    var text = alertText_(r.text);
+    var audio = null;
+    if (r.audio && r.audio.id) {
+      audio = { id: String(r.audio.id), mime: String(r.audio.mime || ''), secs: Number(r.audio.secs) || 0 };
+    }
+    if (!text && !audio) continue;
+    out.push({
+      id: String(r.id || ''),
+      at: clean_(r.at),
+      by: clean_(r.by) || 'Manager',
+      to: (r.to && r.to !== 'all' && r.to.length) ? r.to : 'all',
+      text: text,
+      audio: audio
+    });
   }
   return out;
+}
+
+/* bytes a stored value really takes: anything above plain ASCII counts double */
+function feedBytes_(raw) {
+  var n = raw.length, i;
+  for (i = 0; i < raw.length; i++) {
+    if (raw.charCodeAt(i) > 127) n += 2;
+  }
+  return n;
+}
+
+/* newest first, capped by count and by size so the store can never fill up */
+function trimFeed_(list, cap) {
+  var max = cap || ALERTS_KEEP;
+  var out = list.slice(0, max);
+  var raw = JSON.stringify(out);
+  while (out.length > 1 && feedBytes_(raw) > ALERTS_CHARS) {
+    out.pop();
+    raw = JSON.stringify(out);
+  }
+  return out;
+}
+
+function saveFeed_(list, before) {
+  var props = PropertiesService.getScriptProperties();
+  var tries = [ALERTS_KEEP, 12, 4], i, saved = null;
+  for (i = 0; i < tries.length; i++) {
+    try {
+      saved = trimFeed_(list, tries[i]);
+      props.setProperty(ALERTS_KEY, JSON.stringify(saved));
+      break;
+    } catch (err) {
+      saved = null;
+    }
+  }
+  if (!saved) return false;
+  sweepClips_(before || [], saved);
+  return true;
+}
+
+/* clips whose post fell off the feed go too, so the folder cannot grow for ever */
+function sweepClips_(before, after) {
+  var keep = {}, i;
+  for (i = 0; i < after.length; i++) if (after[i].audio) keep[after[i].audio.id] = 1;
+  for (i = 0; i < before.length; i++) {
+    var a = before[i].audio;
+    if (a && a.id && !keep[a.id]) dropAudio_(a.id);
+  }
+}
+
+/* an alert addressed to everyone, to this account, or written by this account */
+function seenBy_(row, low) {
+  var to = row.to;
+  if (!to || to === 'all') return true;
+  if (!low) return false;
+  if (String(row.by || '').toLowerCase() === low) return true;
+  for (var i = 0; i < to.length; i++) {
+    if (String(to[i]).toLowerCase() === low) return true;
+  }
+  return false;
+}
+
+function findAlert_(id) {
+  if (!id) return null;
+  var feed = readFeed_();
+  for (var i = 0; i < feed.length; i++) if (feed[i].id === id) return feed[i];
+  return null;
+}
+
+/* the newest 100 posts this reader may see, newest first */
+function listAlerts_(name) {
+  var feed = readFeed_(), out = [], low = String(name || '').toLowerCase();
+  for (var i = 0; i < feed.length && out.length < 100; i++) {
+    var r = feed[i];
+    if (!seenBy_(r, low)) continue;
+    out.push({ id: r.id, at: r.at, by: r.by, to: r.to, text: r.text, audio: r.audio });
+  }
+  return out;
+}
+
+/* who a poster may pick from: only the managers get the list */
+function feedPeople_(name) {
+  if (!name || !isGridEditor_(name)) return [];
+  var rows = accounts_(), out = [];
+  for (var i = 0; i < rows.length; i++) out.push(rows[i].name);
+  return out;
+}
+
+/* 'all', or the named accounts that really exist. null means a name we do not have. */
+function audience_(v) {
+  var raw = String(v === null || v === undefined ? '' : v);
+  if (!raw || raw === 'all') return 'all';
+  var want = raw.split(','), rows = accounts_(), out = [], i, j;
+  for (i = 0; i < want.length; i++) {
+    var name = clean_(want[i]).toLowerCase();
+    if (!name) continue;
+    for (j = 0; j < rows.length; j++) {
+      if (rows[j].name.toLowerCase() === name) {
+        if (out.indexOf(rows[j].name) < 0) out.push(rows[j].name);
+        break;
+      }
+    }
+    if (j >= rows.length) return null;
+  }
+  return out.length ? out : 'all';
+}
+
+/* the clip the page uploaded a moment ago; the post keeps only its file id */
+function takeAudio_(token, who) {
+  var key = String(token || '').replace(/[^\w]/g, '');
+  if (!key) return { audio: null };
+  var props = PropertiesService.getScriptProperties();
+  var info = null;
+  try {
+    info = JSON.parse(String(props.getProperty(UPLOAD_PREFIX + key) || ''));
+  } catch (err) {
+    info = null;
+  }
+  if (!info || !info.id) return { error: 'the voice note did not arrive, try again' };
+  if (String(info.by) !== String(who)) return { error: 'that voice note is not yours' };
+  if (new Date().getTime() - Number(info.at) > UPLOAD_MINUTES * 60000) {
+    dropAudio_(info.id);
+    props.deleteProperty(UPLOAD_PREFIX + key);
+    return { error: 'the voice note expired, record it again' };
+  }
+  props.deleteProperty(UPLOAD_PREFIX + key);
+  return { audio: { id: String(info.id), mime: String(info.mime || ''), secs: Number(info.secs) || 0 } };
 }
 
 function alert_(p, who) {
   if (!isGridEditor_(who)) return { ok: false, error: 'this account cannot post alerts' };
   var text = alertText_(p.text);
-  if (!text) return { ok: false, error: 'type the alert first' };
   if (text.length > ALERT_MAX) text = text.slice(0, ALERT_MAX);
-  var sh = alertsTab_(true);
+  var sound = takeAudio_(p.audio_token, who);
+  if (sound.error) return { ok: false, error: sound.error };
+  var audio = sound.audio;
+  if (!text && !audio) return { ok: false, error: 'type the alert or record a voice note first' };
+  var to = audience_(p.to);
+  if (to === null) {
+    if (audio) dropAudio_(audio.id);
+    return { ok: false, error: 'that name is not an account any more, pick again' };
+  }
   var now = new Date();
   var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
   var hhmm = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm');
-  sh.appendRow([stamp, who, text]);
-  return { ok: true, at: hhmm, stamp: stamp, by: who, text: text };
+  var row = {
+    id: 'a' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),
+    at: stamp, by: who, to: to, text: text, audio: audio
+  };
+  var before = readFeed_();
+  var feed = [row].concat(before);
+  if (!saveFeed_(feed, before)) {
+    if (audio) dropAudio_(audio.id);
+    return { ok: false, error: 'the alerts store is full, try again' };
+  }
+  return { ok: true, id: row.id, at: hhmm, stamp: stamp, by: who, to: to, text: text, audio: audio };
 }
 </script>
 <script>
@@ -2324,9 +2658,16 @@ function alert_(p, who) {
       };
       a.alerts = {
         canPost: function () { return !!(S.token && S.grid); },
-        who: function () { return S.name; },
-        list: function () { return api({ action: "alerts" }, true); },
-        post: function (text) { return api({ action: "alert", text: text }); }
+        who: function () { return S.token ? S.name : ""; },
+        token: function () { return S.token || ""; },
+        endpoint: function () { return endpoint(); },
+        list: function () { return api({ action: "alerts" }); },
+        voice: function (id) { return api({ action: "voice", id: id }); },
+        send: function (params) {
+          params = params || {};
+          params.action = "alert";
+          return api(params);
+        }
       };
     }
     if (a && a.setMonths && !a.__assignHooked) {
@@ -2716,14 +3057,18 @@ function alert_(p, who) {
 </script>
 
 <script>
-/* the alerts feed: managers post, everyone with the app password reads,
-   and the newest one rides a red banner above every screen */
+/* the alerts feed: managers post text, a voice note or both, either to everyone
+   with the app password or to the people they pick, and the newest one rides a
+   red banner above every screen */
 (function () {
   "use strict";
   var LS_ROWS = "roster.alerts.v1";
   var LS_HIDE = "roster.alerts.hide.v1";
   var POLL_MS = 60000;
-  var rows = [], err = "", busy = false, timer = null, started = false;
+  var MAX_SECS = 20;
+  var rows = [], people = [], to = [], err = "", busy = false, timer = null, started = false;
+  var rec = null, recChunks = [], recStream = null, recTimer = null, recStart = 0;
+  var clip = null, sounds = {}, player = null;
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -2734,16 +3079,29 @@ function alert_(p, who) {
   }
   function lsGet(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function app() { return window.__app && window.__app.alerts; }
+  function me() { try { var a = app(); return a && a.who ? String(a.who() || "") : ""; } catch (e) { return ""; } }
+  function canPost() { try { var a = app(); return !!(a && a.canPost && a.canPost()); } catch (e) { return false; } }
 
-  function keyOf(r) { return String(r.at) + "|" + String(r.by) + "|" + String(r.text).slice(0, 60); }
+  function keyOf(r) {
+    if (r.id) return String(r.id);
+    return String(r.at) + "|" + String(r.by) + "|" + String(r.text).slice(0, 60);
+  }
 
-  function cache() { lsSet(LS_ROWS, JSON.stringify(rows.slice(0, 100))); }
+  /* the cache belongs to the account that read it, so a different reader never
+     sees rows from someone else's session */
+  function cache() {
+    lsSet(LS_ROWS, JSON.stringify({ who: me(), rows: rows.slice(0, 100) }));
+  }
   function readCache() {
     try {
       var o = JSON.parse(lsGet(LS_ROWS, "[]"));
-      if (o && o.length) { rows = o; return true; }
+      if (o && o.rows && o.rows.length && String(o.who || "") === me()) { rows = o.rows; return true; }
     } catch (e) {}
     return false;
+  }
+  function dropCache() {
+    rows = []; to = []; lsSet(LS_ROWS, "[]"); lsSet(LS_HIDE, "");
   }
 
   function fmtAt(at) {
@@ -2755,6 +3113,32 @@ function alert_(p, who) {
     var sameDay = d.toDateString() === now.toDateString();
     if (sameDay) return m[4] + ":" + m[5];
     return d.getDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()] + ", " + m[4] + ":" + m[5];
+  }
+  function dur(secs) {
+    var n = Math.max(0, Math.round(Number(secs) || 0));
+    return Math.floor(n / 60) + ":" + (n % 60 < 10 ? "0" : "") + (n % 60);
+  }
+
+  /* who a post went to, as the reader sees it */
+  function audOf(r) {
+    var t = r && r.to;
+    if (!t || t === "all" || !t.length) return "everyone";
+    var mine = me().toLowerCase(), names = [], hit = false, i;
+    for (i = 0; i < t.length; i++) {
+      names.push(String(t[i]));
+      if (mine && String(t[i]).toLowerCase() === mine) hit = true;
+    }
+    if (hit && names.length === 1) return "you";
+    return names.join(", ");
+  }
+  function audTag(r) {
+    var a = audOf(r);
+    return a === "everyone" ? "" : " · to " + a;
+  }
+  function title(r) {
+    var t = String((r && r.text) || "");
+    if (t) return t;
+    return r && r.audio ? "Voice note" : "Alert";
   }
 
   function msg(text, kind) {
@@ -2773,15 +3157,54 @@ function alert_(p, who) {
     else { p.textContent = rows.length ? String(rows.length) : "Empty"; p.className = rows.length ? "pill ok" : "pill"; }
   }
 
+  /* one player for the whole screen, so two notes never talk over each other */
+  function playUrl(u) {
+    try {
+      if (!player) player = new Audio();
+      player.pause();
+      player.src = u;
+      player.play();
+    } catch (e) {}
+  }
+
+  function playSound(row, btn) {
+    if (!row || !row.audio) return;
+    if (sounds[row.id]) { playUrl(sounds[row.id]); return; }
+    var a = app();
+    if (!a || !a.voice) return;
+    var was = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "Loading..."; }
+    a.voice(row.id).then(function (o) {
+      var bin = atob(String((o && o.data) || "")), arr = new Uint8Array(bin.length), i;
+      for (i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var u = URL.createObjectURL(new Blob([arr], { type: (o && o.mime) || row.audio.mime || "audio/webm" }));
+      sounds[row.id] = u;
+      playUrl(u);
+    }).catch(function (e) {
+      var t = String((e && e.message) || e);
+      msg(/no voice note/.test(t) ? "That voice note is gone." : "Could not load the voice note.", "err");
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = was || "Play"; }
+    });
+  }
+
   function renderBanner() {
     var bar = $("alertBar");
     if (!bar) return;
     var top = rows[0];
     if (!top || lsGet(LS_HIDE, "") === keyOf(top)) { bar.style.display = "none"; return; }
     bar.style.display = "";
-    var t = $("alertBarText"), m = $("alertBarMeta");
-    if (t) t.textContent = top.text;
-    if (m) m.textContent = "Alert from " + top.by + " · " + fmtAt(top.at);
+    var t = $("alertBarText"), m = $("alertBarMeta"), p = $("alertBarPlay");
+    if (t) t.textContent = title(top);
+    if (m) m.textContent = "Alert from " + top.by + " · " + fmtAt(top.at) + audTag(top);
+    if (p) {
+      p.style.display = top.audio ? "" : "none";
+      p.textContent = "Play";
+      p.onclick = top.audio ? function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        playSound(top, p);
+      } : null;
+    }
   }
 
   function renderList() {
@@ -2794,17 +3217,51 @@ function alert_(p, who) {
     }
     rows.forEach(function (r) {
       var item = el("div", "alert-item");
-      item.appendChild(el("div", "at", r.text));
-      item.appendChild(el("div", "am", r.by + " · " + fmtAt(r.at)));
+      if (String(r.text || "")) item.appendChild(el("div", "at", r.text));
+      if (r.audio) {
+        var b = el("button", "playbtn", "Play voice note · " + dur(r.audio.secs));
+        b.type = "button";
+        b.addEventListener("click", function () { playSound(r, b); });
+        item.appendChild(b);
+      }
+      item.appendChild(el("div", "am", r.by + " · " + fmtAt(r.at) + audTag(r)));
       box.appendChild(item);
     });
   }
 
   function renderCompose() {
-    var can = !!(window.__app && window.__app.alerts && window.__app.alerts.canPost());
-    var box = $("alertCompose"), note = $("alertNote");
+    var can = canPost();
+    var box = $("alertCompose"), note = $("alertNote"), whoBox = $("alertWho");
     if (box) box.style.display = can ? "" : "none";
-    if (note) note.style.display = can ? "none" : "";
+    if (note) {
+      note.style.display = can ? "none" : "";
+      note.textContent = me()
+        ? "Only the managers can post. You see the alerts sent to everyone, plus the ones sent to you."
+        : "Only the managers can post. You see the alerts sent to everyone. Sign in to see the ones sent to you.";
+    }
+    if (!whoBox || !can) return;
+    var list = ["everyone"].concat(people || []);
+    var sig = list.join("|") + "#" + to.join("|");
+    if (whoBox.getAttribute("data-sig") === sig) return;
+    whoBox.setAttribute("data-sig", sig);
+    whoBox.innerHTML = "";
+    list.forEach(function (name, i) {
+      var all = i === 0;
+      var on = all ? to.length === 0 : to.indexOf(name) >= 0;
+      var b = el("button", "chip", all ? "Everyone" : name);
+      b.type = "button";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.addEventListener("click", function () {
+        if (all) to = [];
+        else {
+          var at = to.indexOf(name);
+          if (at >= 0) to.splice(at, 1); else to.push(name);
+        }
+        whoBox.setAttribute("data-sig", "");
+        renderCompose();
+      });
+      whoBox.appendChild(b);
+    });
   }
 
   function render() {
@@ -2815,9 +3272,11 @@ function alert_(p, who) {
   }
 
   function load() {
-    if (!window.__app || !window.__app.alerts) return Promise.resolve(false);
-    return window.__app.alerts.list().then(function (o) {
+    var a = app();
+    if (!a) return Promise.resolve(false);
+    return a.list().then(function (o) {
       rows = (o && o.rows) || [];
+      people = (o && o.people) || [];
       err = "";
       cache();
       render();
@@ -2829,23 +3288,178 @@ function alert_(p, who) {
     });
   }
 
+  /* ---------- recording ---------- */
+  function pickMime() {
+    var list = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    for (var i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+    return "";
+  }
+
+  function resetRecUi() {
+    var b = $("alertRecBtn"), t = $("alertRecTime");
+    if (b) { b.textContent = "Record voice note"; b.className = "btn"; }
+    if (t) t.textContent = "Up to " + MAX_SECS + " seconds";
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+  }
+
+  function stopTracks() {
+    if (recStream) {
+      try { recStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      recStream = null;
+    }
+  }
+
+  function stopRec() {
+    if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) {} }
+    else { resetRecUi(); stopTracks(); }
+  }
+
+  function tickRec() {
+    if (recTimer) clearInterval(recTimer);
+    recTimer = setInterval(function () {
+      var secs = Math.round((Date.now() - recStart) / 1000);
+      var t = $("alertRecTime");
+      if (t) t.textContent = "Recording " + dur(secs) + " · tap to stop";
+      if (secs >= MAX_SECS) stopRec();
+    }, 250);
+  }
+
+  function finishRec() {
+    var secs = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+    var type = (rec && rec.mimeType) || "audio/webm";
+    var blob = new Blob(recChunks, { type: type });
+    rec = null; recChunks = [];
+    stopTracks();
+    resetRecUi();
+    if (!blob.size) { msg("Nothing was recorded. Try again.", "err"); return; }
+    setClip(blob, String(type).split(";")[0], Math.min(MAX_SECS, secs));
+  }
+
+  function setClip(blob, mime, secs) {
+    dropClip(true);
+    clip = { blob: blob, mime: mime, secs: secs, url: URL.createObjectURL(blob) };
+    var box = $("alertClip"), au = $("alertClipAudio");
+    if (au) au.src = clip.url;
+    if (box) box.style.display = "";
+    msg("Voice note ready · " + dur(secs), "");
+  }
+
+  function dropClip(quiet) {
+    if (clip && clip.url) { try { URL.revokeObjectURL(clip.url); } catch (e) {} }
+    clip = null;
+    var box = $("alertClip"), au = $("alertClipAudio");
+    if (au) au.removeAttribute("src");
+    if (box) box.style.display = "none";
+    if (!quiet) msg("", "");
+  }
+
+  function startRec() {
+    if (rec) { stopRec(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      msg("This browser cannot record here. Post it as text instead.", "err");
+      return;
+    }
+    msg("", "");
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      recStream = stream;
+      var mime = pickMime();
+      try {
+        rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 })
+                   : new MediaRecorder(stream);
+      } catch (e) {
+        rec = new MediaRecorder(stream);
+      }
+      recChunks = [];
+      rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) recChunks.push(ev.data); };
+      rec.onstop = finishRec;
+      rec.start();
+      recStart = Date.now();
+      var b = $("alertRecBtn");
+      if (b) { b.textContent = "Stop recording"; b.className = "btn primary"; }
+      tickRec();
+    }).catch(function () {
+      resetRecUi();
+      stopTracks();
+      msg("No microphone. Allow the microphone in the browser, or post it as text.", "err");
+    });
+  }
+
+  /* ---------- posting ---------- */
+  function blobB64(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () {
+        var s = String(r.result || "");
+        var i = s.indexOf("base64,");
+        res(i >= 0 ? s.slice(i + 7) : s);
+      };
+      r.onerror = function () { rej(new Error("could not read the recording")); };
+      r.readAsDataURL(blob);
+    });
+  }
+
+  /* the clip is posted as a form body: a recording is far too big for a query string */
+  function uploadClip(c, up) {
+    var a = app();
+    var ep = a && a.endpoint ? a.endpoint() : "";
+    if (!ep) return Promise.reject(new Error("no endpoint"));
+    return blobB64(c.blob).then(function (b64) {
+      var body = new URLSearchParams();
+      body.set("action", "upload");
+      body.set("token", a.token ? a.token() : "");
+      body.set("up", up);
+      body.set("mime", c.mime);
+      body.set("secs", String(c.secs));
+      body.set("audio", b64);
+      return fetch(ep, { method: "POST", mode: "no-cors", body: body });
+    });
+  }
+
+  function sendAlert(params, up, tries) {
+    return app().send(params).catch(function (e) {
+      var t = String((e && e.message) || e);
+      if (up && /did not arrive/.test(t) && tries < 6) {
+        return new Promise(function (r) { setTimeout(r, 900); })
+          .then(function () { return sendAlert(params, up, tries + 1); });
+      }
+      throw e;
+    });
+  }
+
   function post() {
     var ta = $("alertText"), btn = $("alertPost");
     if (!ta || busy) return;
     var text = String(ta.value || "").replace(/^\s+|\s+$/g, "");
-    if (!text) { msg("Write the alert first.", "err"); return; }
+    if (!text && !clip) { msg("Write the alert or record a voice note first.", "err"); return; }
+    var dest = to.slice();
+    var sound = clip;
+    var up = sound ? "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) : "";
     busy = true;
     if (btn) { btn.disabled = true; btn.textContent = "Posting..."; }
-    msg("Posting...", "");
-    window.__app.alerts.post(text).then(function (o) {
+    msg(sound ? "Sending the voice note..." : "Posting...", "");
+    var start = sound ? uploadClip(sound, up) : Promise.resolve();
+    start.then(function () {
+      var params = { text: text, to: dest.length ? dest.join(",") : "all" };
+      if (up) params.audio_token = up;
+      return sendAlert(params, up, 0);
+    }).then(function (o) {
       busy = false;
       if (btn) { btn.disabled = false; btn.textContent = "Post alert"; }
       ta.value = "";
-      var row = { at: o.stamp || "", by: o.by || "", text: o.text || text };
+      dropClip(true);
+      var row = {
+        id: (o && o.id) || "",
+        at: (o && o.stamp) || "",
+        by: (o && o.by) || me(),
+        to: (o && o.to) || (dest.length ? dest : "all"),
+        text: (o && o.text) || text,
+        audio: (o && o.audio) || null
+      };
       rows.unshift(row);
       cache();
       lsSet(LS_HIDE, "");
-      msg("Posted " + fmtAt(row.at) + " · " + row.by, "");
+      msg("Posted " + fmtAt(row.at) + " · " + row.by + (dest.length ? " · to " + dest.join(", ") : " · to everyone"), "");
       render();
     }).catch(function (e) {
       busy = false;
@@ -2853,6 +3467,7 @@ function alert_(p, who) {
       var t = String((e && e.message) || e);
       if (t === "signed out") msg("Signed out. Sign in again in the Day tab.", "err");
       else if (/cannot post/.test(t)) msg("This account cannot post alerts.", "err");
+      else if (/did not arrive/.test(t)) msg("The voice note did not upload. Try again, or post it as text.", "err");
       else msg("Not posted: " + t, "err");
     });
   }
@@ -2874,7 +3489,8 @@ function alert_(p, who) {
     if (window.__app) {
       window.__app.alertsShown = function () { render(); load(); startTimer(); };
       window.__app.alertsHidden = function () { stopTimer(); };
-      window.__app.alertsChanged = function () { renderCompose(); };
+      /* signing in or out changes what this reader may see */
+      window.__app.alertsChanged = function () { dropCache(); renderCompose(); load(); };
     }
     readCache();
     render();
@@ -2889,6 +3505,10 @@ function alert_(p, who) {
     });
     var btn = $("alertPost");
     if (btn) btn.addEventListener("click", post);
+    var rb = $("alertRecBtn");
+    if (rb) rb.addEventListener("click", startRec);
+    var cd = $("alertClipDrop");
+    if (cd) cd.addEventListener("click", function () { dropClip(); });
     var ta = $("alertText");
     if (ta) ta.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); post(); }
