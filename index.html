@@ -511,8 +511,22 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 #pullTip{display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;
 background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 #filterArea{display:none !important}
-#listsHint{display:none !important}
-#listsArea{display:none !important}
+.amodes{display:flex;gap:8px;margin:2px 0 10px}
+.amodes .modebtn{flex:1 1 0;min-height:42px}
+.amodes .modebtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.amodes .modebtn:disabled{opacity:.55;cursor:default}
+/* the filter view is the names only: the table columns belong to the assignment */
+#assignCard.mode-filter .arow .acode,
+#assignCard.mode-filter .arow .asl,
+#assignCard.mode-filter .arow .asel,
+#assignCard.mode-filter .arow .atbl{display:none}
+#assignCard.mode-filter .arow .anm{flex:1 1 auto}
+.alert-item .adel{margin-top:6px;background:none;border:1px solid var(--line);border-radius:10px;
+  padding:6px 10px;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.lvcal-d.off{color:var(--muted);text-decoration:line-through;opacity:.55;cursor:default}
+.lvcal-kd.off{background:var(--line)}
+.lvclr{margin-inline-start:auto;background:none;border:1px solid var(--line);border-radius:9px;
+  padding:4px 9px;color:var(--muted);font:inherit;font-weight:700;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body class="locked">
@@ -649,6 +663,10 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "No accounts yet.": "مفيش حسابات لسه.",
     "Could not read the team. ": "مش قادر يقرا الفريق. ",
     "Retry": "حاول تاني",
+    "Delete": "احذف",
+    "Clear": "امسح",
+    "Cancel day": "الغي اليوم",
+    "Cancel this day": "الغي اليوم ده",
     "Your session ended. Sign in again.": "الجلسة انتهت، ادخل تاني.",
     "Sign in": "دخول",
     "The team did not answer in time. Pull the page down to try again.": "الفريق مردّش في الوقت. اسحب الصفحة لتحت وحاول تاني.",
@@ -695,6 +713,10 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "Holiday": "أجازة رسمية",
     "Rejected": "مرفوض",
     "Waiting for a manager": "منتظر رد المدير",
+    "Waiting for you": "مستني ردك",
+    "Already off (X)": "أجازة أصلاً (X)",
+    "Already off that day": "اليوم ده أجازة أصلاً",
+    "That day is already off for this person.": "اليوم ده أجازة أصلاً للشخص ده.",
     "No request waiting.": "مفيش طلبات منتظرة.",
     "Accept": "قبول",
     "Reject": "رفض",
@@ -775,6 +797,8 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "accepted": "مقبول",
     "Requesting for": "الطلب باسم",
     "Clear filter": "امسح الفلتر",
+    "Shift filter": "شيفت فلتر",
+    "Assignment": "التوزيع",
     "Linked sheet name": "اسم الورقة المرتبط",
     "Match by name": "بالمطابقة بالاسم",
     "Saved. The link is set.": "تم الحفظ. تم ربط الاسم.",
@@ -1239,6 +1263,10 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
         <div class="ashifts" id="assignShifts"></div>
         <button class="aclear" id="assignClear" type="button" style="display:none">Clear filter</button>
       </div>
+      <div class="amodes" id="assignModes">
+        <button class="btn modebtn" id="modeFilter" type="button" aria-pressed="false">Shift filter</button>
+        <button class="btn modebtn" id="modeAssign" type="button" aria-pressed="false">Assignment</button>
+      </div>
       <div id="assignGroups"></div>
       <div class="adup" id="assignDup" style="display:none"></div>
       <div class="afoot"><span class="hint" id="assignFoot"></span></div>
@@ -1339,7 +1367,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     <div class="lvbal" id="leaveBal" style="display:none"></div>
     <div id="leaveMine"></div>
     <div id="leaveInboxWrap" style="display:none">
-      <div class="lvsec">Waiting for a manager <span class="count" id="leaveWaitCount">0</span></div>
+      <div class="lvsec"><span id="leaveWaitLabel">Waiting for a manager</span> <span class="count" id="leaveWaitCount">0</span></div>
       <div id="leaveInbox"></div>
     </div>
     <div id="leaveApprovedWrap" style="display:none">
@@ -1739,7 +1767,7 @@ function rangeText(months){
 function fmtTime(ts){
   if(!ts) return '';
   var d=new Date(ts), now=new Date();
-  var t=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  var t=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
   if(d.toDateString()===now.toDateString()) return t;
   return d.getDate()+' '+SHORT[d.getMonth()]+', '+t;
 }
@@ -2158,6 +2186,7 @@ var TOKEN_DAYS = 180;
 var ACCOUNT_COUNT = 10;
 /* who may change the month grid: script property grid_editors, names comma separated.
    Everyone else, signed in or not, only reads. */
+var TZ_ = 'Africa/Cairo';
 var GRID_EDITORS_KEY = 'grid_editors';
 var FLOOR_KEY = 'floor_managers';
 /* the one account that may change the month grid: a setting, not a role */
@@ -2409,7 +2438,7 @@ function role_(v) {
 }
 
 function dateKey_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  if (v instanceof Date) return Utilities.formatDate(v, TZ_, 'yyyy-MM-dd');
   return clean_(v);
 }
 
@@ -2664,7 +2693,7 @@ function set_(date, shift, role, name, t1, t2, by) {
     target = i + 2;
     break;
   }
-  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  var stamp = Utilities.formatDate(new Date(), TZ_, 'yyyy-MM-dd HH:mm');
   var v1 = clean_(t1), v2 = clean_(t2);
   if (target && !v1 && !v2) {
     sh.deleteRow(target);
@@ -2925,8 +2954,8 @@ function putCell_(month, name, day, code, role, by) {
   var old = clean_(target.getValue());
   target.setNumberFormat('@').setValue(code);
   var now = new Date();
-  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
-  var hhmm = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm');
+  var stamp = Utilities.formatDate(now, TZ_, 'yyyy-MM-dd HH:mm:ss');
+  var hhmm = Utilities.formatDate(now, TZ_, 'HH:mm');
   edits_(by, month, name, day, old, code, stamp);
   return { ok: true, month: month, name: name, day: day, old: old, code: code, by: by, at: hhmm, stamp: stamp };
 }
@@ -3261,8 +3290,8 @@ function alert_(p, who) {
     return { ok: false, error: 'that name is not an account any more, pick again' };
   }
   var now = new Date();
-  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
-  var hhmm = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm');
+  var stamp = Utilities.formatDate(now, TZ_, 'yyyy-MM-dd HH:mm');
+  var hhmm = Utilities.formatDate(now, TZ_, 'HH:mm');
   var row = {
     id: 'a' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 6),
     at: stamp, by: who, to: to, text: text, audio: audio
@@ -3385,18 +3414,18 @@ function leaveWrote_(v, days) {
 
 /* the one word that sums a request up: pending, approved, rejected or partly */
 function leaveStatus_(days, done) {
-  var ok = 0, no = 0, cx = 0, i;
+  var ok = 0, no = 0, cx = 0, pend = 0, i;
   for (i = 0; i < days.length; i++) {
     if (done[days[i]] === 'ok') ok++;
     else if (done[days[i]] === 'no') no++;
     else if (done[days[i]] === 'cancel') cx++;
+    else pend++;
   }
-  if (!ok && !no && !cx) return 'pending';
-  /* a cancelled day takes the request out of play: the person sees it cancelled,
-     and the scheduler stops seeing it in the queue */
-  if (cx && !ok) return 'cancelled';
-  if (ok && !no) return 'approved';
-  if (!ok && no) return 'rejected';
+  /* a day still waiting keeps the request waiting, whatever happened to the others */
+  if (pend) return (ok || no) ? 'partly' : 'pending';
+  if (ok && !no && !cx) return 'approved';
+  if (cx && !ok && !no) return 'cancelled';
+  if (!ok && no && !cx) return 'rejected';
   return 'partly';
 }
 
@@ -3916,16 +3945,22 @@ function leaveCancel_(p, who) {
   var sched = isScheduler_(who);
   var owner = String(row.name).toLowerCase() === String(who).toLowerCase();
   if (row.status === 'cancelled') return { ok: false, error: 'that request was already cancelled' };
-  if (row.status === 'pending') {
-    if (!owner && !sched) return { ok: false, error: 'that is not your request' };
-  } else {
-    if (!sched) return { ok: false, error: 'an answered request is cancelled by the scheduler' };
+  if (!owner && !sched) return { ok: false, error: 'that is not your request' };
+  /* one day can be cancelled on its own: the rest of the request is left as it was */
+  var want = String(p.days === null || p.days === undefined ? '' : p.days).split(',');
+  var only = {}, oneDay = false, w;
+  for (w = 0; w < want.length; w++) {
+    var dd = String(want[w]).replace(/\s+/g, '');
+    if (!dd) continue;
+    only[dd] = 1;
+    oneDay = true;
   }
   var now = new Date();
   var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
   var cleared = [], kept = [], failed = [];
   for (j = 0; j < row.days.length; j++) {
     var d = row.days[j];
+    if (oneDay && !only[d]) continue;
     if (row.done[d] === 'ok') {
       /* an accepted day goes back: clear the V this request wrote, once */
       if (row.wrote[d] === '1') {
@@ -3944,7 +3979,7 @@ function leaveCancel_(p, who) {
     }
   }
   row.status = leaveStatus_(row.days, row.done);
-  if (row.status !== 'cancelled' && !cleared.length && !kept.length) row.status = 'cancelled';
+  if (!oneDay && row.status !== 'cancelled' && !cleared.length && !kept.length) row.status = 'cancelled';
   row.by = who;
   row.decided = stamp;
   rows[at] = row;
@@ -4004,7 +4039,7 @@ function me_(who) {
   var today = todayKey_();
   for (j = 0; j < rows.length; j++) {
     var r = rows[j];
-    var mine = String(r.name).toLowerCase() === low || String(r.person || '').toLowerCase() === plow;
+    var mine = String(r.person || r.name).toLowerCase() === plow;
     if (!mine) continue;
     if (r.status === 'pending') waiting++;
     if (r.status === 'approved' || r.status === 'partly') accepted++;
@@ -4018,7 +4053,7 @@ function me_(who) {
   var mineRows = [];
   for (j = 0; j < rows.length; j++) {
     var rr = rows[j];
-    if (String(rr.name).toLowerCase() === low || String(rr.person || '').toLowerCase() === plow) mineRows.push(leaveView_(rr));
+    if (String(rr.person || rr.name).toLowerCase() === plow) mineRows.push(leaveView_(rr));
   }
   mineRows.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
   out.mine = mineRows;
@@ -4666,11 +4701,43 @@ function afterImport_() {
           if (st.shift === s.code) return;
           var keepY = window.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
           st.shift = s.code;
+          if (!st.mode) st.mode = "";
           render();
           window.scrollTo(0, keepY);
         });
         chips.appendChild(b);
       });
+    }
+    var oldHint = $("listsHint");
+    if (oldHint) oldHint.style.display = "none";
+    /* a code is picked first, then one of the two views opens: the names on that
+       code, or the assignment tables for it */
+    var mf = $("modeFilter"), ma = $("modeAssign");
+    if (mf && ma) {
+      mf.disabled = !st.shift;
+      ma.disabled = !st.shift;
+      mf.setAttribute("aria-pressed", st.mode === "filter" ? "true" : "false");
+      ma.setAttribute("aria-pressed", st.mode === "assign" ? "true" : "false");
+      var acard = $("assignCard");
+      if (acard) {
+        acard.className = "card" + (st.mode === "filter" ? " mode-filter" : (st.mode === "assign" ? " mode-assign" : ""));
+      }
+      mf.onclick = function () {
+        var s2 = store();
+        if (!s2.shift) return;
+        var y2 = window.scrollY || 0;
+        s2.mode = "filter";
+        render();
+        window.scrollTo(0, y2);
+      };
+      ma.onclick = function () {
+        var s3 = store();
+        if (!s3.shift) return;
+        var y3 = window.scrollY || 0;
+        s3.mode = "assign";
+        render();
+        window.scrollTo(0, y3);
+      };
     }
     /* the way back to no code picked: only there while a code is picked, and it
        redraws the same screen it lives on */
@@ -4680,6 +4747,7 @@ function afterImport_() {
       cf.onclick = function () {
         var keepY2 = window.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
         st.shift = "";
+        st.mode = "";
         render();
         window.scrollTo(0, keepY2);
       };
@@ -5182,6 +5250,7 @@ function afterImport_() {
         },
         writeNow: function () { return api({ action: "leavewrite" }); },
         cancel: function (id) { return api({ action: "leavecancel", id: id }); },
+        cancelDay: function (id, day) { return api({ action: "leavecancel", id: id, days: day }); },
         account: function () { return api({ action: "me" }); }
       };
     }
@@ -5967,12 +6036,33 @@ function afterImport_() {
     });
   }
 
+  var barTimer = null;
+
+  /* the alerts he cleared on this device stay cleared, the others keep theirs */
+  var LS_DEL = "roster.alert.deleted.v1";
+  function deletedKeys() {
+    try { return JSON.parse(lsGet(LS_DEL, "[]")) || []; } catch (e) { return []; }
+  }
+  function deleteKey(k) {
+    var a = deletedKeys();
+    if (a.indexOf(k) < 0) a.push(k);
+    lsSet(LS_DEL, JSON.stringify(a));
+  }
+
   function renderBanner() {
     var bar = $("alertBar");
     if (!bar) return;
     var top = rows[0];
     if (!top || lsGet(LS_HIDE, "") === keyOf(top)) { bar.style.display = "none"; return; }
     bar.style.display = "";
+    /* it shows once on the first screen, then steps aside on its own and stays
+       in the Alerts tab */
+    if (barTimer) clearTimeout(barTimer);
+    barTimer = setTimeout(function () {
+      var b2 = $("alertBar");
+      if (b2) b2.style.display = "none";
+      lsSet(LS_HIDE, keyOf(top));
+    }, 12000);
     var t = $("alertBarText"), m = $("alertBarMeta"), p = $("alertBarPlay");
     if (t) t.textContent = title(top);
     if (m) m.textContent = "Alert from " + top.by + " · " + fmtAt(top.at) + audTag(top);
@@ -5995,6 +6085,7 @@ function afterImport_() {
       return;
     }
     rows.forEach(function (r) {
+      if (deletedKeys().indexOf(keyOf(r)) >= 0) return;
       var item = el("div", "alert-item");
       if (String(r.text || "")) item.appendChild(el("div", "at", r.text));
       if (r.audio) {
@@ -6004,6 +6095,19 @@ function afterImport_() {
         item.appendChild(b);
       }
       item.appendChild(el("div", "am", r.by + " · " + fmtAt(r.at) + audTag(r)));
+      /* each alert can be cleared from the list too */
+      var del = el("button", "adel", "Delete");
+      del.type = "button";
+      del.setAttribute("aria-label", "Delete this alert");
+      del.addEventListener("click", function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        deleteKey(keyOf(r));
+        lsSet(LS_HIDE, keyOf(r));
+        var b3 = $("alertBar");
+        if (b3) b3.style.display = "none";
+        renderList();
+      });
+      item.appendChild(del);
       box.appendChild(item);
     });
   }
@@ -6819,6 +6923,17 @@ function afterImport_() {
   function show(node, on) { if (node) node.style.display = on ? "" : "none"; }
   function app() { return window.__app || {}; }
   function api() { return (window.__app && window.__app.leave) || null; }
+
+  /* after a day is cancelled, the card is drawn again from the server */
+  function refreshOwn() {
+    try {
+      var pnl = document.getElementById("acctPanel");
+      if (window.__app && window.__app.openAccount && pnl && pnl.style.display !== "none") {
+        window.__app.openAccount();
+      }
+    } catch (e) {}
+    try { if (window.__app && window.__app.leave && window.__app.leave.loadPending) window.__app.leave.loadPending(); } catch (e2) {}
+  }
   function signed() { var a = api(); return !!(a && a.token && a.token()); }
   function isManager() { var a = app(); return !!(a.team && a.team.can && a.team.can()); }  function me() { var a = api(); return a && a.who ? a.who() : ""; }
 
@@ -6881,7 +6996,11 @@ function afterImport_() {
       x.setAttribute("aria-label", "Remove " + dayText(d));
       x.addEventListener("click", function () {
         picked = picked.filter(function (v) { return v !== d; });
-        paintChips();
+        if (sel && !sel.dataset.wired) {
+        sel.dataset.wired = "1";
+        sel.addEventListener("change", function () { try { paintCal(); } catch (eW) {} });
+      }
+      paintChips();
       });
       chip.appendChild(x);
       box.appendChild(chip);
@@ -6970,7 +7089,33 @@ function afterImport_() {
     });
   }
 
+  /* the days that person already has off: an X in the month sheet */
+  function offDays(y, mo, person) {
+    try { window.__offDays = offDays; } catch (eD) {}
+    var out = {};
+    var months = (window.__app && window.__app.months) ? window.__app.months() : [];
+    var want = String(person || "").toLowerCase();
+    if (!want) return out;
+    var mm = null, i;
+    for (i = 0; i < months.length; i++) {
+      if (months[i] && months[i].y === y && months[i].m === mo) { mm = months[i]; break; }
+    }
+    if (!mm) return out;
+    ["sup", "deal"].forEach(function (grp) {
+      (mm[grp] || []).forEach(function (row) {
+        if (!row || String(row[0]).toLowerCase() !== want) return;
+        var codes = String(row[1] || "").split(",");
+        for (var d = 1; d <= codes.length; d++) {
+          var c = String(codes[d - 1] || "").replace(/\s+/g, "").toUpperCase();
+          if (c === "X") out[y + "-" + p2(mo) + "-" + p2(d)] = 1;
+        }
+      });
+    });
+    return out;
+  }
+
   function paintCal() {
+    try { window.__paintCal = paintCal; } catch (eP) {}
     var g = $("calGrid"), wk = $("calWeek"), lab = $("calMonth"), key = $("calKey");
     if (!g) return;
     if (!calY) { var n0 = new Date(); calY = n0.getFullYear(); calM = n0.getMonth() + 1; }
@@ -6984,6 +7129,7 @@ function afterImport_() {
     var first = new Date(calY, calM - 1, 1).getDay();
     var days = new Date(calY, calM, 0).getDate();
     var today = todayKey();
+    var calOff = offDays(calY, calM, chosenPerson());
     for (var i = 0; i < first; i++) g.appendChild(el("span", "lvcal-x", ""));
     for (var d = 1; d <= days; d++) {
       var k = calY + "-" + p2(calM) + "-" + p2(d);
@@ -6995,8 +7141,10 @@ function afterImport_() {
       if (k === today) b.classList.add("today");
       if (k < today) { b.classList.add("past"); b.disabled = true; }
       if (calBusy[k]) { b.classList.add("busy"); b.title = calBusy[k]; b.disabled = true; }
+      /* an X in the sheet is already a day off: it cannot be asked for */
+      if (calOff[k]) { b.classList.add("off"); b.title = "Already off that day"; b.disabled = true; }
       if (picked.indexOf(k) >= 0) b.classList.add("on");
-      b.addEventListener("click", function () { toggleDay(this.dataset.day); });
+      if (!calOff[k]) b.addEventListener("click", function () { toggleDay(this.dataset.day); });
       g.appendChild(b);
     }
     if (key) {
@@ -7006,6 +7154,10 @@ function afterImport_() {
       if (Object.keys(calBusy).length) {
         key.appendChild(el("span", "lvcal-kd busy", ""));
         key.appendChild(el("span", "", "Already yours"));
+      }
+      if (Object.keys(calOff).length) {
+        key.appendChild(el("span", "lvcal-kd off", ""));
+        key.appendChild(el("span", "", "Already off (X)"));
       }
     }
   }
@@ -7020,6 +7172,7 @@ function afterImport_() {
       paintChips();
       return;
     }
+    if (calOff[k]) { msg("That day is already off for this person.", "err"); return; }
     if (calBusy[k]) { msg("That day is already yours.", "err"); return; }
     if (picked.length >= MAX_DAYS) { msg("A request can hold up to " + MAX_DAYS + " days.", "err"); return; }
     picked.push(k);
@@ -7163,6 +7316,19 @@ function afterImport_() {
     return el("span", "pill warn", "Waiting");
   }
 
+  /* a cancelled day can be taken off the card; it is only hidden here, the sheet
+     and the balance are untouched */
+  var LS_CLR = "roster.leave.cleared.v1";
+  function clearedDays() {
+    try { return JSON.parse(window.localStorage.getItem(LS_CLR) || "[]") || []; } catch (e) { return []; }
+  }
+  function isCleared(k) { return clearedDays().indexOf(k) >= 0; }
+  function clearDay(k) {
+    var a = clearedDays();
+    if (a.indexOf(k) < 0) a.push(k);
+    try { window.localStorage.setItem(LS_CLR, JSON.stringify(a)); } catch (e) {}
+  }
+
   function reqRow(r, opts) {
     opts = opts || {};
     var row = el("div", "lvrow");
@@ -7179,7 +7345,9 @@ function afterImport_() {
     } else {
       head.appendChild(el("span", "lvname plain", who));
     }
-    head.appendChild(statusPill(r.status));
+    /* the days carry their own status: the name row says it only where the days
+       are plain tick boxes (the manager's queue) */
+    if (opts.actions) head.appendChild(statusPill(r.status));
     row.appendChild(head);
     var list = el("div", "lvdays");
     if (opts.actions) list.id = "lvday_" + r.id;
@@ -7195,8 +7363,43 @@ function afterImport_() {
         cb.value = d;
         line.appendChild(cb);
       }
+      var dk = r.id + "|" + d;
+      if (!opts.actions && isCleared(dk)) continue;
       line.appendChild(el("span", "lvdayd", dayText(d)));
       if (!opts.actions) line.appendChild(dayMark(r, d));
+      /* a day still waiting or already given can be cancelled on its own */
+      if (!opts.actions && r.done && (r.done[d] === "ok" || !r.done[d]) && r.status !== "cancelled") {
+        var cd = el("button", "lvclr", "Cancel day");
+        cd.type = "button";
+        cd.setAttribute("aria-label", "Cancel this day");
+        cd.addEventListener("click", function () {
+          var day = d, id = r.id, self = this;
+          var a2 = api();
+          if (!a2 || !a2.cancelDay) return;
+          self.disabled = true;
+          a2.cancelDay(id, day).then(function () { refreshOwn(); }).catch(function (e) {
+            self.disabled = false;
+            msg(String((e && e.message) || e), "err");
+          });
+        });
+        line.appendChild(cd);
+      }
+      if (!opts.actions && r.done && (r.done[d] === "cancel" || r.done[d] === "no"
+          || r.status === "cancelled" || r.status === "refused")) {
+        var clr = el("button", "lvclr", "Clear");
+        clr.type = "button";
+        clr.setAttribute("aria-label", "Clear this cancelled day");
+        clr.addEventListener("click", function () {
+          clearDay(dk);
+          /* this button's own line, not the last one the loop built */
+          var ln = this.parentNode;
+          if (ln && ln.parentNode) ln.parentNode.removeChild(ln);
+          var left = 0;
+          for (var q = 0; q < list.children.length; q++) if (list.children[q].style.display !== "none") left++;
+          if (!left) row.style.display = "none";
+        });
+        line.appendChild(clr);
+      }
       list.appendChild(line);
     }
     row.appendChild(list);
@@ -7223,17 +7426,7 @@ function afterImport_() {
       }
     }
     row.appendChild(meta);
-    if (!opts.actions) {
-      if (r.status === "pending" && String(r.name || "").toLowerCase() === String(me() || "").toLowerCase()) {
-        var own = el("div", "rowbtns");
-        var cx = el("button", "btn", "Cancel request");
-        cx.type = "button";
-        cx.addEventListener("click", function () { cancelReq(r, false); });
-        own.appendChild(cx);
-        row.appendChild(own);
-      }
-      return row;
-    }
+    if (!opts.actions) return row;
     var cf = confirmReq && confirmReq.id === r.id ? confirmReq : null;
     if (cf) {
       var warn = el("div", "lvwarn");
@@ -7393,8 +7586,8 @@ function afterImport_() {
     up.forEach(function (u) { chipBox.appendChild(el("span", "lvchip", dayText(u.date))); });
     if (up.length) box.appendChild(chipBox);
     box.appendChild(acctRow("Last sign-in", o.last ? whenText(o.last) : "First sign-in on this device"));
-    /* the scheduler answers requests here, with the same tick per day */
-    if (o.scheduler) {
+    /* the employees' requests are answered on the Leave tab, not on this page */
+    if (false && o.scheduler) {
       box.appendChild(el("div", "lvsec", "Waiting for you"));
       var qbox = el("div", "acctqueue");
       box.appendChild(qbox);
@@ -7439,17 +7632,34 @@ function afterImport_() {
     var p = $("acctPanel"), box = $("acctBody");
     if (!p) return;
     p.style.display = "";
-    if (box) {
+    /* what the page already holds goes on screen first, then the account is read
+       again in the background: opening the card never waits on the sheet */
+    var CACHE = "roster.acct.cache.v1";
+    var held = null;
+    try { held = JSON.parse(window.localStorage.getItem(CACHE) || "null"); } catch (eC) { held = null; }
+    if (held && held.ok && box) paintAcct(held);
+    else if (box) {
       box.innerHTML = "";
       box.appendChild(el("div", "hint", "Reading your account..."));
     }
     a.account().then(function (o) {
       /* the queue and the counts need the latest list too */
       return a.loadPending().then(function () { return o; }).catch(function () { return o; });
-    }).then(paintAcct).catch(function (e) {
+    }).then(function (o) {
+      try { window.localStorage.setItem(CACHE, JSON.stringify(o || {})); } catch (eS2) {}
+      paintAcct(o);
+    }).catch(function (e) {
       if (!box) return;
-      box.innerHTML = "";
-      box.appendChild(el("div", "hint", "Could not read your account: " + String((e && e.message) || e)));
+      /* a failed read keeps whatever is on screen and says so */
+      var t = String((e && e.message) || e);
+      if (!(held && held.ok)) {
+        box.innerHTML = "";
+        box.appendChild(el("div", "hint", /timeout|timed out/i.test(t)
+          ? "Your account did not answer in time. Pull the page down to try again."
+          : ("Could not read your account: " + t)));
+      } else {
+        box.appendChild(el("div", "hint", "Showing what was last read."));
+      }
     });
   }
 
@@ -7471,8 +7681,13 @@ function afterImport_() {
     /* the Leave tab asks for leave: the name, the calendar, the reason, the button.
        The requests, the answers and the balance live in the account panel. */
     show($("leaveMine"), false);
-    show($("leaveInboxWrap"), false);
-    show($("leaveApprovedWrap"), false);
+    /* a manager answers the employees' requests here, on the Leave tab; an
+       employee only ever sees their own, on their own page */
+    var sched0 = !!(data && data.scheduler);
+    var wl = $("leaveWaitLabel");
+    if (wl) wl.textContent = sched0 ? "Waiting for you" : "Waiting for a manager";
+    show($("leaveInboxWrap"), sched0);
+    show($("leaveApprovedWrap"), sched0);
     show($("leaveBal"), false);
     if (!on) { pill("Sign in", "warn"); return; }
     var sched = !!(data && data.scheduler);
@@ -7555,6 +7770,8 @@ function afterImport_() {
     var aov = $("acctPanel");
     if (aov) aov.addEventListener("click", function (e) { if (e.target === aov) closeAcct(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAcct(); });
+    var whoSel = $("leaveWho");
+    if (whoSel) whoSel.addEventListener("change", function () { try { paintCal(); } catch (eW2) {} });
     var prev = $("calPrev");
     if (prev) prev.addEventListener("click", function () { calShift(-1); });
     var next = $("calNext");
