@@ -490,11 +490,20 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 .acctl2{font-weight:800}
 .acctm{color:var(--muted);font-size:13px}
 .acctdays{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
-.acctmine .lvrow,.acctqueue .lvrow{border-top:1px solid var(--line);padding-top:8px}
+.acctmine .lvrow,.acctqueue .lvrow,.acctappr .lvrow{border-top:1px solid var(--line);padding-top:8px}
 .lvwho-line{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border:1px solid var(--line);
   border-radius:12px;background:var(--card);margin-bottom:10px}
 .lvwho-l{color:var(--muted);font-size:13px;font-weight:700}
 .lvwho-n{font-weight:800;font-size:16px}
+.acctedit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:var(--chipbg)}
+.acctedit .field{margin-bottom:8px}
+#teamList select{width:100%;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+#teamList .lvset{align-items:flex-end;flex-wrap:wrap}
+#teamList .lvset .field.linkfield{flex:1 1 100%;margin-top:6px}
+.btn.danger,.mini.danger{border-color:#b3261e;color:#b3261e}
+.btn.danger{background:#b3261e;color:#fff}
+#pullTip{display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;
+background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 </style>
 </head>
 <body class="locked">
@@ -744,6 +753,7 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     "Your requests": "طلباتك",
     "Waiting for you": "مستني ردك",
     "No request waiting.": "مفيش طلب منتظر.",
+    "No leave given yet.": "مفيش أجازات اتقبلت لسه.",
     "Upcoming leave": "أجازات جاية",
     "No upcoming leave.": "مفيش أجازات جاية.",
     "Last sign-in": "آخر دخول",
@@ -751,6 +761,21 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
     "waiting": "منتظر",
     "accepted": "مقبول",
     "Requesting for": "الطلب باسم",
+    "Linked sheet name": "اسم الورقة المرتبط",
+    "Match by name": "بالمطابقة بالاسم",
+    "Saved. The link is set.": "تم الحفظ. تم ربط الاسم.",
+    "Saved. Matching by name again.": "تم الحفظ. رجع المطابقة بالاسم.",
+    "Sheet name": "اسم الورقة",
+    "Delete": "احذف",
+    "Cancel": "إلغاء",
+    "Matches the account name": "مطابق لاسم الحساب",
+    "Edit": "تعديل",
+    "Account name": "اسم الحساب",
+    "New password": "كلمة مرور جديدة",
+    "Leave it blank to keep the password": "سيبه فاضي لو مش عايز تغيّر كلمة المرور",
+    "Save changes": "احفظ التغييرات",
+    "Nothing to change.": "مفيش حاجة تتغير.",
+    "Type the account name.": "اكتب اسم الحساب.",
     "File for": "الطلب لـ",
     "Myself": "نفسي",
     "filed by": "اتطلب بواسطة",
@@ -1310,7 +1335,6 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
       <h2>Team</h2>
       <span class="pill" id="teamState">...</span>
     </div>
-    <p class="gvhint">Manager: everything except the month grid. Floor manager: sets Table 1 and Table 2 on the Day screen. User: reads only. One account changes the month grid, and leave days a year is set on each account below.</p>
     <div class="gvmsg" id="teamMsg" style="display:none"></div>
     <div class="lvset" id="teamFind">
       <label class="field"><span>Search by name or employee number</span><input id="teamSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Name or number"></label>
@@ -2273,6 +2297,33 @@ function route_(p) {
       galock.releaseLock();
     }
   }
+  if (action === 'acctedit') {
+    var aelock = LockService.getScriptLock();
+    if (!aelock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return setAccount_(p, who);
+    } finally {
+      aelock.releaseLock();
+    }
+  }
+  if (action === 'acctlink') {
+    var allock = LockService.getScriptLock();
+    if (!allock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return setLink_(p, who);
+    } finally {
+      allock.releaseLock();
+    }
+  }
+  if (action === 'acctdel') {
+    var adlock = LockService.getScriptLock();
+    if (!adlock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return delAccount_(p, who);
+    } finally {
+      adlock.releaseLock();
+    }
+  }
   if (action === 'leave') return leaveList_(who);
   if (action === 'leavecancel') {
     var lclock = LockService.getScriptLock();
@@ -2470,7 +2521,9 @@ function login_(name, pass) {
   if (!nm || !pw) return { ok: false, error: 'type your name and password' };
   var rows = accounts_(), hit = null;
   for (var i = 0; i < rows.length; i++) {
-    if (rows[i].name.toLowerCase() === nm.toLowerCase() && rows[i].pass === fp_(rows[i].name, pw)) { hit = rows[i]; break; }
+    if (rows[i].name.toLowerCase() !== nm.toLowerCase()) continue;
+    var hsalt = String(PropertiesService.getScriptProperties().getProperty('hsalt_' + rows[i].name) || rows[i].name);
+    if (rows[i].pass === fp_(hsalt, pw)) { hit = rows[i]; break; }
   }
   if (!hit) return { ok: false, error: 'wrong name or password' };
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
@@ -2688,10 +2741,12 @@ function team_(who) {
     out.push({
       name: rows[i].name, role: r, manager: r === 'manager',
       days: leaveEnt_(rows[i].name), emp: empOf_(rows[i].name),
+      link: sheetLink_(rows[i].name), person: personOf_(rows[i].name) || rows[i].name,
       gridAcct: r === 'manager' && rows[i].name === gridAccount_()
     });
   }
-  return { ok: true, me: who, people: out, year: thisYear_(), gridAccount: gridAccount_() };
+  return { ok: true, me: who, people: out, year: thisYear_(), gridAccount: gridAccount_(),
+    sheetNames: sheetNames_() };
 }
 
 /* pick the one account that changes the month grid. Managers only. */
@@ -3476,9 +3531,10 @@ function leaveList_(who) {
     }
   }
   var rows = readLeave_(), low = String(who).toLowerCase();
+  var meP = String(personOf_(who) || who).toLowerCase();
   var mine = [], wait = [];
   for (var i = 0; i < rows.length; i++) {
-    if (String(rows[i].name).toLowerCase() === low) mine.push(leaveView_(rows[i]));
+    if (String(rows[i].name).toLowerCase() === low || String(rows[i].person || '').toLowerCase() === meP) mine.push(leaveView_(rows[i]));
     if (rows[i].status === 'pending') wait.push(leaveView_(rows[i]));
   }
   wait.sort(function (a, b) {
@@ -3772,6 +3828,8 @@ function leaveYears_(name, entName) {
 /* one person's balance: a manager may read anyone's, a user their own */
 function leaveBal_(p, who) {
   var person = clean_(p.person) || clean_(p.name) || who;
+  /* the account's own balance follows its link; another person's is asked for by name */
+  if (String(person).toLowerCase() === String(who).toLowerCase()) person = personOf_(who) || person;
   var rows = readLeave_(), low = String(person).toLowerCase(), own = false, i;
   for (i = 0; i < rows.length; i++) {
     if (String(rows[i].name).toLowerCase() !== String(who).toLowerCase()) continue;
@@ -3878,8 +3936,9 @@ function leaveCancel_(p, who) {
    their name in the month sheet, employee number, role, section, and the leave
    balance for every year that has anything, from the same numbers the Leave tab uses */
 function me_(who) {
+  var meP = personOf_(who) || who;
   var out = {
-    ok: true, name: who, person: who, emp: empOf_(who), role: roleOf_(who),
+    ok: true, name: who, person: meP, linked: !!sheetLink_(who), emp: empOf_(meP), role: roleOf_(who),
     grid: isGridEditor_(who), floor: isFloorManager_(who), scheduler: isScheduler_(who),
     section: '', years: []
   };
@@ -3894,9 +3953,9 @@ function me_(who) {
     var nm = String(shs[i].getName());
     if (!/(\d{4})\s*$/.test(nm)) continue;
     var grid = shs[i].getDataRange().getValues();
-    var hits = nameRows_(grid, who, '');
+    var hits = nameRows_(grid, meP, '');
     if (hits.length !== 1) continue;
-    out.person = clean_(grid[hits[0]][0]) || who;
+    if (!out.linked) out.person = clean_(grid[hits[0]][0]) || who;
     out.section = blockAt_(grid, hits[0]);
   }
   var years = leaveYears_(out.person, who), j;
@@ -3955,6 +4014,11 @@ function me_(who) {
 /* the name this account uses in the month sheets: the newest tab that has a row
    for it. A request is always filed for this name, whatever the page sends. */
 function personOf_(who) {
+  var link = sheetLink_(who);
+  if (link) {
+    var linked = realPerson_(link);
+    return linked || link;
+  }
   var shs = [];
   try {
     shs = SpreadsheetApp.getActiveSpreadsheet().getSheets();
@@ -4112,6 +4176,179 @@ function importAccounts_(p, who) {
   }
   return { ok: true, made: made, skipped: skipped, refused: refused, rows: out };
 }
+
+/* v18: editing an account from the Team tab. Rename and/or set a new password.
+   The password is stored as a fingerprint, never echoed, and every session of the
+   old name ends. Deleting is not here yet. */
+function setAccount_(p, who) {
+  if (!isGridEditor_(who)) return { ok: false, error: 'only a manager can change an account' };
+  var name = clean_(p.name);
+  var rows = accounts_(), hit = null, i;
+  for (i = 0; i < rows.length; i++) {
+    if (rows[i].name.toLowerCase() === name.toLowerCase()) { hit = rows[i]; break; }
+  }
+  if (!hit) return { ok: false, error: 'there is no account called ' + (name || '(none)') };
+  var real = hit.name;
+  var newName = clean_(p.newname);
+  var pass = String(p.pass === null || p.pass === undefined ? '' : p.pass);
+  if (!newName && !pass) return { ok: false, error: 'nothing to change' };
+  if (pass && pass.length < 6) return { ok: false, error: 'the password is shorter than 6' };
+  var props = PropertiesService.getScriptProperties();
+  var out = { ok: true, name: real, renamed: false, pass: false };
+
+  if (newName && newName !== real) {
+    if (newName.indexOf(',') >= 0) return { ok: false, error: 'the name cannot have a comma in it' };
+    if (newName.length > 40) return { ok: false, error: 'that name is too long' };
+    for (i = 0; i < rows.length; i++) {
+      if (rows[i].name.toLowerCase() === newName.toLowerCase()) {
+        return { ok: false, error: 'there is already an account called ' + newName };
+      }
+    }
+    /* the account, its employee number and its leave days move with the name */
+    props.setProperty('acct_' + newName, hit.pass);
+    var emp = String(props.getProperty(EMP_PREFIX + real) || '');
+    if (emp) {
+      props.setProperty(EMP_PREFIX + newName, emp);
+      props.deleteProperty(EMP_PREFIX + real);
+    }
+    var caps = entMap_(), hadCap = false, capVal = null;
+    for (var k in caps) {
+      if (!caps.hasOwnProperty(k)) continue;
+      if (String(k).toLowerCase() === real.toLowerCase()) { hadCap = true; capVal = caps[k]; delete caps[k]; }
+    }
+    if (hadCap) {
+      caps[newName] = capVal;
+      props.setProperty(LEAVE_ENT_KEY, JSON.stringify(caps));
+    }
+    /* the role lists and the grid account follow the rename */
+    var mlow = gridEditors_().slice(), flow = floorManagers_().slice();
+    var keepM = [], keepF = [], j;
+    for (j = 0; j < mlow.length; j++) keepM.push(String(mlow[j]).toLowerCase() === real.toLowerCase() ? newName : mlow[j]);
+    for (j = 0; j < flow.length; j++) keepF.push(String(flow[j]).toLowerCase() === real.toLowerCase() ? newName : flow[j]);
+    props.setProperty(GRID_EDITORS_KEY, keepM.join(', '));
+    props.setProperty(FLOOR_KEY, keepF.join(', '));
+    if (String(gridAccount_() || '').toLowerCase() === real.toLowerCase()) {
+      props.setProperty(GRID_ACCOUNT_KEY, newName);
+    }
+    /* the leave store remembers the account name, not the sheet name */
+    var lrows = readLeave_(), changed = false;
+    for (j = 0; j < lrows.length; j++) {
+      if (String(lrows[j].name).toLowerCase() === real.toLowerCase()) {
+        lrows[j].name = newName;
+        changed = true;
+      }
+    }
+    if (changed) saveLeave_(lrows);
+    /* the password hash is salted with the name it was made with: keep that salt
+       so the same password still works under the new name */
+    var salt = String(props.getProperty('hsalt_' + real) || real);
+    props.setProperty('hsalt_' + newName, salt);
+    props.deleteProperty('hsalt_' + real);
+    /* the linked sheet name belongs to the account, so it moves with the rename */
+    var lk = String(props.getProperty('link_' + real) || '');
+    if (lk) { props.setProperty('link_' + newName, lk); props.deleteProperty('link_' + real); }
+    /* the old name stops working, and its sessions end */
+    dropTokens_(real);
+    props.deleteProperty('acct_' + real);
+    out.name = newName;
+    out.renamed = true;
+  }
+
+  if (pass) {
+    props.setProperty('acct_' + out.name, fp_(out.name, pass));
+    props.setProperty('hsalt_' + out.name, out.name);
+    dropTokens_(out.name);
+    out.pass = true;
+  }
+  if (!out.renamed && !out.pass) return { ok: false, error: 'nothing to change' };
+  return out;
+}
+
+/* ---------------------------------------------------------------- linked sheet name
+   An account and a name in the month sheets are not always spelled the same. The
+   link is a setting per account: the linked name is what the app reads for that
+   person's details, balance, requests and the V on their row. With no link the
+   account keeps matching by its own name, as it did before. */
+var LINK_PREFIX = 'link_';
+
+function sheetLink_(name) {
+  var nm = realName_(name) || String(name || '');
+  if (!nm) return '';
+  return clean_(String(PropertiesService.getScriptProperties().getProperty(LINK_PREFIX + nm) || ''));
+}
+
+/* every name written in the month sheets, for the picker on the Team tab */
+function sheetNames_() {
+  var shs = [], out = [], seen = {}, i, r;
+  try { shs = SpreadsheetApp.getActiveSpreadsheet().getSheets(); } catch (err) { shs = []; }
+  for (i = 0; i < shs.length; i++) {
+    if (!/(\d{4})\s*$/.test(String(shs[i].getName()))) continue;
+    var grid = shs[i].getDataRange().getValues();
+    for (r = 0; r < grid.length; r++) {
+      var n = clean_(grid[r] && grid[r][0]);
+      if (!n || seen[n.toLowerCase()]) continue;
+      seen[n.toLowerCase()] = 1;
+      out.push(n);
+    }
+  }
+  out.sort(function (a, b) { return String(a).toLowerCase() < String(b).toLowerCase() ? -1 : 1; });
+  return out;
+}
+
+/* link one account to one sheet name, or clear the link. Managers only. */
+function setLink_(p, who) {
+  if (!isGridEditor_(who)) return { ok: false, error: 'only a manager can change this' };
+  var nm = realName_(clean_(p.name));
+  if (!nm) return { ok: false, error: 'there is no account called ' + (clean_(p.name) || '(none)') };
+  var props = PropertiesService.getScriptProperties();
+  var want = clean_(p.sheet);
+  if (!want) {
+    props.deleteProperty(LINK_PREFIX + nm);
+    return { ok: true, name: nm, link: '', person: personOf_(nm) || nm };
+  }
+  var real = realPerson_(want);
+  if (!real) return { ok: false, error: 'there is no one called ' + want + ' in the month sheets' };
+  props.setProperty(LINK_PREFIX + nm, real);
+  return { ok: true, name: nm, link: real, person: personOf_(nm) || nm };
+}
+
+/* delete one account. The account in the current session cannot be deleted, and
+   the last manager cannot be deleted, so the app is never left with nobody who
+   can manage accounts. Everything the account owned goes with it. */
+function delAccount_(p, who) {
+  if (!isGridEditor_(who)) return { ok: false, error: 'only a manager can delete an account' };
+  var nm = realName_(clean_(p.name));
+  if (!nm) return { ok: false, error: 'there is no account called ' + (clean_(p.name) || '(none)') };
+  var low = nm.toLowerCase();
+  if (low === String(who).toLowerCase()) {
+    return { ok: false, error: 'the account you are signed in with cannot be deleted' };
+  }
+  var mgrs = gridEditors_(), others = [], i;
+  for (i = 0; i < mgrs.length; i++) if (mgrs[i] !== low) others.push(mgrs[i]);
+  if (mgrs.indexOf(low) >= 0 && !others.length) {
+    return { ok: false, error: 'the last manager cannot be deleted' };
+  }
+  var props = PropertiesService.getScriptProperties();
+  if (String(gridAccount_()).toLowerCase() === low) props.deleteProperty(GRID_ACCOUNT_KEY);
+  props.deleteProperty('acct_' + nm);
+  props.deleteProperty(EMP_PREFIX + nm);
+  props.deleteProperty('hsalt_' + nm);
+  props.deleteProperty(LINK_PREFIX + nm);
+  props.deleteProperty('lastin_' + nm);
+  props.deleteProperty('prevlogin_' + nm);
+  dropTokens_(nm);
+  var map = entMap_(), k;
+  for (k in map) {
+    if (map.hasOwnProperty(k) && String(k).toLowerCase() === low) delete map[k];
+  }
+  props.setProperty(LEAVE_ENT_KEY, JSON.stringify(map));
+  var fl = floorManagers_(), mOut = [], fOut = [], j;
+  for (j = 0; j < mgrs.length; j++) if (mgrs[j] !== low) mOut.push(mgrs[j]);
+  for (j = 0; j < fl.length; j++) if (fl[j] !== low) fOut.push(fl[j]);
+  props.setProperty(GRID_EDITORS_KEY, mOut.join(','));
+  props.setProperty(FLOOR_KEY, fOut.join(','));
+  return { ok: true, name: nm, owner: gridAccount_(), managers: gridEditors_() };
+}
 </script>
 <script>
 (function () {
@@ -4138,6 +4375,9 @@ function importAccounts_(p, who) {
   var V = { date: "", shift: "", rows: {}, status: "idle", err: "", loadedKey: "" };
   var roFoot = false;
   var S = { token: "", name: "", grid: false, floor: false, edit: false, owner: "" };
+  /* the signed-in name, for the screens that live in their own scope */
+  window.__app = window.__app || {};
+  window.__app.meName = function () { return String(S.name || ""); };
   /* the leave requests still waiting, kept here so the Month screen can mark them */
   var pendingLeave = [];
   var approvedLeave = [];
@@ -4289,6 +4529,14 @@ function importAccounts_(p, who) {
     if (!cur) return;
     var date = cur.m.y + "-" + pad(cur.m.m) + "-" + pad(cur.d);
     var list = dayList(cur.m, cur.d);
+    /* only the people on shift that day: off, leave, sick, holiday and a blank
+       cell are hidden, and the counts follow the same list */
+    list = list.filter(function (p) {
+      var c = String(p.code || "").replace(/\s+/g, "").toUpperCase();
+      if (!c) return false;
+      if (c === "X" || c === "V" || c === "S" || c === "H") return false;
+      return true;
+    });
     var shifts = shiftsOf(list);
     var st = store();
     if (date !== st.date) { st.date = date; st.rows = {}; st.loadedKey = ""; st.shift = ""; }
@@ -4748,6 +4996,15 @@ function importAccounts_(p, who) {
         list: function () { return api({ action: "team" }); },
         set: function (name, role) { return api({ action: "role", name: name, role: role }); },
         setLeaveDays: function (name, n) { return api({ action: "leaveset", name: name, days: n }); },
+        edit: function (name, newname, pass) {
+          return api({ action: "acctedit", name: name, newname: newname || "", pass: pass || "" });
+        },
+        link: function (name, sheet) {
+          return api({ action: "acctlink", name: name, sheet: sheet || "" });
+        },
+        del: function (name) {
+          return api({ action: "acctdel", name: name });
+        },
         refresh: function () {
           return api({ action: "whoami" }).then(function (o) {
             setRights(o.grid, o.floor, o.edit, o.owner);
@@ -5299,6 +5556,58 @@ function importAccounts_(p, who) {
     }
   }
 
+  /* pull the page down to refresh: the same tab is redrawn from the server, and
+     the tab he is on and the picks he made stay as they are */
+  var curTab = "day";
+
+  function refreshTab() {
+    var tip = $("pullTip");
+    if (tip) { tip.style.display = "block"; tip.textContent = "Refreshing…"; }
+    var done = function () {
+      if (tip) tip.style.display = "none";
+    };
+    try { show(curTab); } catch (e) { done(); return; }
+    setTimeout(done, 900);
+  }
+
+  function wirePull() {
+    var y0 = null, pulling = false, busy = false;
+    function tipOn(on) {
+      var tip = $("pullTip");
+      if (!tip) {
+        tip = document.createElement("div");
+        tip.id = "pullTip";
+        tip.textContent = "Pull to refresh";
+        document.body.appendChild(tip);
+      }
+      tip.style.display = on ? "block" : "none";
+    }
+    document.addEventListener("touchstart", function (e) {
+      if (busy || e.touches.length !== 1) { y0 = null; return; }
+      var sc = document.scrollingElement || document.documentElement;
+      var top = window.scrollY || (sc && sc.scrollTop) || 0;
+      y0 = top <= 0 ? e.touches[0].clientY : null;
+      pulling = false;
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (y0 === null || busy) return;
+      if (e.touches[0].clientY - y0 > 70 && !pulling) { pulling = true; tipOn(true); }
+    }, { passive: true });
+    document.addEventListener("touchend", function () {
+      if (y0 === null) return;
+      var go = pulling;
+      y0 = null;
+      pulling = false;
+      if (!go) { tipOn(false); return; }
+      busy = true;
+      tipOn(true);
+      setTimeout(function () {
+        refreshTab();
+        setTimeout(function () { busy = false; tipOn(false); }, 1000);
+      }, 60);
+    }, { passive: true });
+  }
+
   function show(which) {
     var dv = $("dayView"), gv = $("gridView"), av = $("alertsView"), tv = $("teamView"), lv = $("leaveView");
     if (!dv || !gv || !av) return;
@@ -5306,6 +5615,7 @@ function importAccounts_(p, who) {
       var T = window.__app && window.__app.team;
       if (!T || !T.can || !T.can()) which = "day";
     }
+    curTab = which;
     dv.style.display = which === "day" ? "" : "none";
     gv.style.display = which === "grid" ? "" : "none";
     av.style.display = which === "alerts" ? "" : "none";
@@ -5357,6 +5667,8 @@ function importAccounts_(p, who) {
     fillMonths();
     fillPicks();
     if (window.__app) window.__app.show = show;
+    if (window.__app) window.__app.refresh = refreshTab;
+    wirePull();
     $("segDay").addEventListener("click", function () { show("day"); });
     $("segGrid").addEventListener("click", function () { show("grid"); });
     if ($("segAlerts")) $("segAlerts").addEventListener("click", function () { show("alerts"); });
@@ -5888,7 +6200,7 @@ function importAccounts_(p, who) {
     ["floor", "Floor manager"],
     ["user", "User"]
   ];
-  var people = [], err = "", busy = false, started = false;
+  var people = [], err = "", busy = false, started = false, sheetNames = [];
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) {
@@ -5993,6 +6305,34 @@ function importAccounts_(p, who) {
       sv.type = "button";
       sv.addEventListener("click", function () { saveEnt(p.name, inp); });
       lv.appendChild(sv);
+      var ed = el("button", "mini", "Edit");
+      ed.type = "button";
+      ed.addEventListener("click", function () { editRow(row, p); });
+      lv.appendChild(ed);
+      if (String(p.name) !== String((window.__app && window.__app.meName) ? window.__app.meName() : "")) {
+        var db = el("button", "mini danger", "Delete");
+        db.type = "button";
+        db.addEventListener("click", function () { delRow(row, p); });
+        lv.appendChild(db);
+      }
+      var lf = el("label", "field linkfield");
+      lf.appendChild(el("span", "", "Linked sheet name"));
+      var sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Sheet name for " + p.name);
+      var o0 = document.createElement("option");
+      o0.value = "";
+      o0.textContent = "Match by name";
+      sel.appendChild(o0);
+      (sheetNames || []).forEach(function (n) {
+        var op = document.createElement("option");
+        op.value = n;
+        op.textContent = n;
+        sel.appendChild(op);
+      });
+      if (p.link) sel.value = p.link;
+      sel.addEventListener("change", function () { setLink(p, sel); });
+      lf.appendChild(sel);
+      lv.appendChild(lf);
       row.appendChild(lv);
       if (p.role === "manager") {
         var gl = el("div", "gridline");
@@ -6010,10 +6350,108 @@ function importAccounts_(p, who) {
     });
   }
 
+  /* delete an account, with a confirm step that names it. The account in the
+     current session has no delete button, and the server refuses it too. */
+  function delRow(row, p) {
+    if ($("delBox_" + p.name.replace(/\s+/g, "_"))) return;
+    var box = el("div", "acctedit acctdel");
+    box.id = "delBox_" + p.name.replace(/\s+/g, "_");
+    box.appendChild(el("div", "hint", "Delete " + p.name + "? The account, its password and its leave days go. This cannot be undone."));
+    var btns = el("div", "rowbtns");
+    var yes = el("button", "btn danger", "Yes, delete " + p.name);
+    yes.type = "button";
+    yes.addEventListener("click", function () {
+      yes.disabled = true;
+      app().team.del(p.name).then(function (o) {
+        msg("Deleted " + o.name + ".", "");
+        return load();
+      }).catch(function (e) {
+        yes.disabled = false;
+        msg(String((e && e.message) || e), "err");
+      });
+    });
+    var no = el("button", "btn", "Cancel");
+    no.type = "button";
+    no.addEventListener("click", function () { row.removeChild(box); });
+    btns.appendChild(yes);
+    btns.appendChild(no);
+    box.appendChild(btns);
+    row.appendChild(box);
+  }
+
+  /* the sheet name an account reads: the account name and the sheet row are not
+     always spelled the same, and the link is what the app reads for that person */
+  function setLink(p, sel) {
+    sel.disabled = true;
+    app().team.link(p.name, sel.value).then(function (o) {
+      sel.disabled = false;
+      msg(sel.value ? "Saved. The link is set." : "Saved. Matching by name again.", "");
+      return load();
+    }).catch(function (e) {
+      sel.disabled = false;
+      sel.value = p.link || "";
+      msg(String((e && e.message) || e), "err");
+    });
+  }
+
+  /* rename an account and set a new password: the name and the password are the
+     only things that can change here, and the password is never shown again */
+  function editRow(row, p) {
+    if ($("editBox_" + p.name.replace(/\s+/g, "_"))) return;
+    var box = el("div", "acctedit");
+    box.id = "editBox_" + p.name.replace(/\s+/g, "_");
+    var nf = el("label", "field");
+    nf.appendChild(el("span", "", "Account name"));
+    var ni = document.createElement("input");
+    ni.type = "text";
+    ni.value = p.name;
+    ni.setAttribute("aria-label", "Account name for " + p.name);
+    nf.appendChild(ni);
+    box.appendChild(nf);
+    var pf = el("label", "field");
+    pf.appendChild(el("span", "", "New password"));
+    var pi = document.createElement("input");
+    pi.type = "password";
+    pi.autocomplete = "new-password";
+    pi.placeholder = "Leave it blank to keep the password";
+    pi.setAttribute("aria-label", "New password for " + p.name);
+    pf.appendChild(pi);
+    box.appendChild(pf);
+    var btns = el("div", "rowbtns");
+    var okb = el("button", "btn primary", "Save changes");
+    okb.type = "button";
+    okb.addEventListener("click", function () {
+      var newName = ni.value.replace(/^\s+|\s+$/g, "");
+      var pass = pi.value;
+      if (!newName) { msg("Type the account name.", "err"); return; }
+      if (newName === p.name && !pass) { msg("Nothing to change.", ""); return; }
+      okb.disabled = true;
+      app().team.edit(p.name, newName === p.name ? "" : newName, pass).then(function (o) {
+        okb.disabled = false;
+        var nm = String(o.name || "");
+        var dot = /\.$/.test(nm) ? " " : ". ";
+        msg(pass ? ("Saved. " + (o.renamed ? "The account is now " + nm + dot : "") + "The new password works from now on.")
+          : ("Saved. The account is now " + nm + dot.replace(/ $/, "")), "");
+        return load();
+      }).catch(function (e) {
+        okb.disabled = false;
+        msg(String((e && e.message) || e), "err");
+      });
+    });
+    var cb = el("button", "btn", "Cancel");
+    cb.type = "button";
+    cb.addEventListener("click", function () { row.removeChild(box); });
+    btns.appendChild(okb);
+    btns.appendChild(cb);
+    box.appendChild(btns);
+    row.appendChild(box);
+  }
+
   function load() {
     if (!can()) { people = []; render(); pill(); sync(); return Promise.resolve(); }
     return app().team.list().then(function (o) {
       people = (o && o.people) || [];
+      sheetNames = (o && o.sheetNames) || [];
       err = "";
       render();
       pill();
@@ -6784,6 +7222,7 @@ function importAccounts_(p, who) {
     }
     var shown = o.person && o.person !== o.name ? o.name + " (" + o.person + ")" : o.name;
     box.appendChild(acctRow("Name", shown));
+    box.appendChild(acctRow("Sheet name", o.linked ? o.person : "Matches the account name"));
     box.appendChild(acctRow("Employee number", o.emp));
     box.appendChild(acctRow("Role", o.role === "manager" ? "Manager" : (o.role === "floor" ? "Floor manager" : "User")));
     box.appendChild(acctRow("Department", o.section));
@@ -6819,6 +7258,35 @@ function importAccounts_(p, who) {
       var waitList = (window.__app && window.__app.leave && window.__app.leave.pending) ? window.__app.leave.pending() : [];
       if (!waitList.length) qbox.appendChild(el("div", "hint", "No request waiting."));
       waitList.forEach(function (r) { qbox.appendChild(reqRow(r, { name: true, actions: true })); });
+      /* the leave already given, so the scheduler can cancel it when work needs it */
+      box.appendChild(el("div", "lvsec", "Approved leave"));
+      var abox = el("div", "acctappr");
+      box.appendChild(abox);
+      var given = [];
+      try { given = (window.__app && window.__app.leave && window.__app.leave.approved) ? window.__app.leave.approved() : []; } catch (e3) { given = []; }
+      if (!given.length) abox.appendChild(el("div", "hint", "No leave given yet."));
+      given.forEach(function (r) {
+        var arow = el("div", "lvrow");
+        var ahead = el("div", "lvhead");
+        ahead.appendChild(el("span", "lvname plain", r.person || r.name));
+        ahead.appendChild(el("span", "pill ok", "Approved"));
+        arow.appendChild(ahead);
+        var alist = el("div", "lvdays");
+        (r.days || []).forEach(function (d) {
+          var line = el("div", "lvday");
+          line.appendChild(el("span", "lvdayd", dayText(d)));
+          line.appendChild(el("span", "pill ok", (r.wrote && r.wrote[d] === "1") ? "In the sheet" : "V pending"));
+          alist.appendChild(line);
+        });
+        arow.appendChild(alist);
+        var abtns = el("div", "rowbtns");
+        var acx = el("button", "btn", "Cancel the leave");
+        acx.type = "button";
+        acx.addEventListener("click", function () { cancelReq(r, true); });
+        abtns.appendChild(acx);
+        arow.appendChild(abtns);
+        abox.appendChild(arow);
+      });
     }
   }
 
