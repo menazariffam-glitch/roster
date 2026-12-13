@@ -256,6 +256,29 @@ body.locked .app-bar,body.locked .wrap{display:none}
   background-image:none;background-color:var(--chipbg);color:var(--text)}
 #gridView .mgc.sel:disabled{opacity:.45}
 #gridView .mgc.sel:focus{outline:2px solid var(--accent);outline-offset:-2px}
+/* ---- the alerts feed and its banner ---- */
+.alertbar{display:flex;align-items:stretch;gap:0;background:var(--k-21);color:#fff;border-radius:14px;
+  margin:0 0 10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.alertbar-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left;
+  background:transparent;border:0;color:#fff;font-family:inherit;padding:10px 12px;cursor:pointer}
+.alertbar-main .abt{font-size:14.5px;font-weight:800;line-height:1.35;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.alertbar-main .abm{font-size:11.5px;font-weight:800;opacity:.85}
+.alertbar-x{flex:0 0 44px;background:transparent;border:0;border-left:1px solid rgba(255,255,255,.3);
+  color:#fff;font-size:20px;line-height:1;cursor:pointer;font-family:inherit}
+.alertbar-x:active{opacity:.7}
+#alertsView .gvhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#alertsView .gvhead h2{margin:0;flex:1;font-size:18px}
+#alertCompose{margin:2px 0 10px}
+#alertText{width:100%;min-height:84px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);
+  background:var(--chipbg);color:var(--text);font-family:inherit;font-size:15px;font-weight:600;
+  padding:10px 12px;line-height:1.45;resize:vertical}
+#alertText:focus{outline:2px solid var(--accent);outline-offset:1px}
+#alertCompose .rowbtns{margin-top:8px}
+.alert-item{padding:11px 0;border-bottom:1px solid var(--line)}
+.alert-item:last-child{border-bottom:0}
+.alert-item .at{font-size:15.5px;font-weight:700;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.alert-item .am{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:5px}
 .mgblock+.mgblock{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .mgbh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--muted);margin:0 2px 6px}
 .mgbh .count{font-size:12px;min-width:24px;padding:1px 8px}
@@ -325,6 +348,14 @@ body.locked .app-bar,body.locked .wrap{display:none}
   <div class="seg" id="viewSeg" role="tablist" aria-label="View">
     <button id="segDay" type="button" role="tab" aria-pressed="true">Day</button>
     <button id="segGrid" type="button" role="tab" aria-pressed="false">Month</button>
+    <button id="segAlerts" type="button" role="tab" aria-pressed="false">Alerts</button>
+  </div>
+  <div id="alertBar" class="alertbar" style="display:none">
+    <button class="alertbar-main" id="alertBarOpen" type="button">
+      <span class="abt" id="alertBarText"></span>
+      <span class="abm" id="alertBarMeta"></span>
+    </button>
+    <button class="alertbar-x" id="alertBarHide" type="button" aria-label="Hide this alert">&#215;</button>
   </div>
   <div id="dayView">
   <div class="pickers">
@@ -399,6 +430,21 @@ body.locked .app-bar,body.locked .wrap{display:none}
     </div>
     <div class="gvmsg" id="gridMsg" style="display:none"></div>
     <div id="gridBody"></div>
+  </section>
+
+  <section class="card" id="alertsView" style="display:none">
+    <div class="gvhead">
+      <h2>Alerts</h2>
+      <span class="pill" id="alertsState">...</span>
+    </div>
+    <p class="gvhint">Managers post here. Everyone with the app password can read.</p>
+    <div id="alertCompose" style="display:none">
+      <textarea id="alertText" rows="3" maxlength="500" placeholder="Write an alert for everyone"></textarea>
+      <div class="rowbtns"><button class="btn primary" id="alertPost" type="button">Post alert</button></div>
+    </div>
+    <div class="hint" id="alertNote" style="display:none">Only the managers can post. You can read everything here.</div>
+    <div class="gvmsg" id="alertMsg" style="display:none"></div>
+    <div id="alertList"></div>
   </section>
 
   <div class="card" id="setupCard" style="display:none">
@@ -1121,6 +1167,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
  * because the spreadsheet is readable by anyone who has the link.
  * Only the accounts listed in the property grid_editors may change a cell of a
  * month tab; every such change is written to the Edits tab with name and time.
+ * The same accounts post to the Alerts feed, which everyone else can read.
  * Run manage() from the editor to list accounts or to change one.
  */
 var SCHEMA = '3';
@@ -1134,6 +1181,10 @@ var ACCOUNT_COUNT = 10;
 var GRID_EDITORS_KEY = 'grid_editors';
 var EDITS_TAB = 'Edits';
 var EDITS_HEAD = ['Timestamp', 'Account', 'Month', 'Person', 'Day', 'Old code', 'New code'];
+/* the locked feed: only grid_editors may post, anyone with the app password reads */
+var ALERTS_TAB = 'Alerts';
+var ALERTS_HEAD = ['Timestamp', 'Account', 'Text'];
+var ALERT_MAX = 500;
 
 /* ---- edit these two lines, then run manage() to change an account ---- */
 var TODO = 'list';        // 'list' | 'add' | 'set' | 'remove' | 'rename'
@@ -1164,10 +1215,12 @@ function route_(p) {
     if (!dShift) return { ok: false, error: 'bad shift' };
     return { ok: true, rows: list_(dDate, dShift, tabRead_()), open: true };
   }
+  /* read-only: the alerts feed for anyone who has the app password */
+  if (action === 'alerts') return { ok: true, rows: listAlerts_() };
   ensure_();
   if (action === 'ping') {
     var sh0 = tab_();
-    return { ok: true, v: 5, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
+    return { ok: true, v: 6, tab: sh0.getName(), rows: Math.max(0, sh0.getLastRow() - 1) };
   }
   if (action === 'names') {
     var all = accounts_(), out = [];
@@ -1181,6 +1234,15 @@ function route_(p) {
   if (!active_(who)) return { ok: false, error: 'signed out' };
 
   if (action === 'whoami') return { ok: true, name: who, grid: isGridEditor_(who) };
+  if (action === 'alert') {
+    var alock = LockService.getScriptLock();
+    if (!alock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return alert_(p, who);
+    } finally {
+      alock.releaseLock();
+    }
+  }
   if (action === 'cell') {
     var clock = LockService.getScriptLock();
     if (!clock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
@@ -1573,6 +1635,62 @@ function cell_(p, who) {
   edits_(who, month, name, day, old, code, stamp);
   return { ok: true, month: month, name: name, day: day, old: old, code: code, by: who, at: hhmm, stamp: stamp, grid: true };
 }
+
+/* ---------- the alerts feed ---------- */
+function alertsTab_(make) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(ALERTS_TAB);
+  if (!sh && make) {
+    sh = ss.insertSheet(ALERTS_TAB);
+    sh.getRange(1, 1, 1, ALERTS_HEAD.length).setValues([ALERTS_HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
+    sh.setColumnWidth(1, 140);
+    sh.setColumnWidth(2, 130);
+    sh.setColumnWidth(3, 480);
+  }
+  return sh || null;
+}
+
+/* line breaks stay, runs of spaces do not */
+function alertText_(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\s+/, '')
+    .replace(/\s+$/, '');
+}
+
+/* the newest 100 posts, newest first */
+function listAlerts_() {
+  var sh = alertsTab_(false);
+  if (!sh) return [];
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var start = Math.max(2, last - 99);
+  var vals = sh.getRange(start, 1, last - start + 1, ALERTS_HEAD.length).getValues();
+  var out = [];
+  for (var i = vals.length - 1; i >= 0; i--) {
+    var text = alertText_(vals[i][2]);
+    if (!text) continue;
+    out.push({ at: clean_(vals[i][0]), by: clean_(vals[i][1]), text: text });
+  }
+  return out;
+}
+
+function alert_(p, who) {
+  if (!isGridEditor_(who)) return { ok: false, error: 'this account cannot post alerts' };
+  var text = alertText_(p.text);
+  if (!text) return { ok: false, error: 'type the alert first' };
+  if (text.length > ALERT_MAX) text = text.slice(0, ALERT_MAX);
+  var sh = alertsTab_(true);
+  var now = new Date();
+  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  var hhmm = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm');
+  sh.appendRow([stamp, who, text]);
+  return { ok: true, at: hhmm, stamp: stamp, by: who, text: text };
+}
 </script>
 <script>
 (function () {
@@ -1633,13 +1751,18 @@ function cell_(p, who) {
     S.token = t || ""; S.name = n || ""; S.grid = !!grid;
     lsSet(LS_SESSION, S.token ? JSON.stringify({ token: S.token, name: S.name, grid: S.grid }) : "");
   }
+  function notifySession() {
+    var a = window.__app || {};
+    if (a.gridChanged) { try { a.gridChanged(); } catch (e) {} }
+    if (a.alertsChanged) { try { a.alertsChanged(); } catch (e) {} }
+  }
   /* the sheet says who may change the grid; the Month screen follows it */
   function setGrid(v) {
     v = !!v;
     if (S.grid === v) return;
     S.grid = v;
     if (S.token) saveSession(S.token, S.name, S.grid);
-    if (window.__app && window.__app.gridChanged) { try { window.__app.gridChanged(); } catch (e) {} }
+    notifySession();
   }
   function clearSession() { saveSession("", ""); A.rows = {}; A.loadedKey = ""; V.loadedKey = ""; }
 
@@ -2094,6 +2217,7 @@ function cell_(p, who) {
       if (msg) msg.textContent = "";
       A.rows = {}; A.loadedKey = ""; A.err = "";
       render();
+      notifySession();
     }).catch(function (e) {
       if (btn) btn.disabled = false;
       if (msg) {
@@ -2187,7 +2311,7 @@ function cell_(p, who) {
       clearSession();
       foot("");
       render();
-      if (window.__app && window.__app.gridChanged) { try { window.__app.gridChanged(); } catch (e) {} }
+      notifySession();
     });
     var a = window.__app;
     if (a) {
@@ -2197,6 +2321,12 @@ function cell_(p, who) {
         save: function (month, name, day, code, role) {
           return api({ action: "cell", month: month, name: name, day: day, code: code, role: role });
         }
+      };
+      a.alerts = {
+        canPost: function () { return !!(S.token && S.grid); },
+        who: function () { return S.name; },
+        list: function () { return api({ action: "alerts" }, true); },
+        post: function (text) { return api({ action: "alert", text: text }); }
       };
     }
     if (a && a.setMonths && !a.__assignHooked) {
@@ -2499,22 +2629,26 @@ function cell_(p, who) {
   }
 
   function show(which) {
-    var isGrid = which === "grid";
-    var dv = $("dayView"), gv = $("gridView");
-    if (!dv || !gv) return;
-    dv.style.display = isGrid ? "none" : "";
-    gv.style.display = isGrid ? "" : "none";
-    $("segDay").setAttribute("aria-pressed", isGrid ? "false" : "true");
-    $("segGrid").setAttribute("aria-pressed", isGrid ? "true" : "false");
-    if (isGrid) {
+    var dv = $("dayView"), gv = $("gridView"), av = $("alertsView");
+    if (!dv || !gv || !av) return;
+    dv.style.display = which === "day" ? "" : "none";
+    gv.style.display = which === "grid" ? "" : "none";
+    av.style.display = which === "alerts" ? "" : "none";
+    $("segDay").setAttribute("aria-pressed", which === "day" ? "true" : "false");
+    $("segGrid").setAttribute("aria-pressed", which === "grid" ? "true" : "false");
+    if ($("segAlerts")) $("segAlerts").setAttribute("aria-pressed", which === "alerts" ? "true" : "false");
+    if (which === "grid") {
       var ms = $("monthSel");
       if (!touched && ms && ms.value !== "") {
         cur = parseInt(ms.value, 10) || 0;
         if ($("gridMonth")) $("gridMonth").value = String(cur);
       }
       render();
-      window.scrollTo(0, 0);
     }
+    var A = window.__app || {};
+    if (which === "alerts") { if (A.alertsShown) { try { A.alertsShown(); } catch (e) {} } }
+    else if (A.alertsHidden) { try { A.alertsHidden(); } catch (e) {} }
+    window.scrollTo(0, 0);
   }
 
   function start() {
@@ -2527,8 +2661,10 @@ function cell_(p, who) {
     }
     fillMonths();
     fillPicks();
+    if (window.__app) window.__app.show = show;
     $("segDay").addEventListener("click", function () { show("day"); });
     $("segGrid").addEventListener("click", function () { show("grid"); });
+    if ($("segAlerts")) $("segAlerts").addEventListener("click", function () { show("alerts"); });
     $("gridMonth").addEventListener("change", function () {
       cur = parseInt(this.value, 10) || 0;
       touched = true;
@@ -2576,6 +2712,196 @@ function cell_(p, who) {
       if(c) c.style.display="";
     }
   }catch(e){}
+})();
+</script>
+
+<script>
+/* the alerts feed: managers post, everyone with the app password reads,
+   and the newest one rides a red banner above every screen */
+(function () {
+  "use strict";
+  var LS_ROWS = "roster.alerts.v1";
+  var LS_HIDE = "roster.alerts.hide.v1";
+  var POLL_MS = 60000;
+  var rows = [], err = "", busy = false, timer = null, started = false;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined && txt !== null) e.textContent = txt;
+    return e;
+  }
+  function lsGet(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function keyOf(r) { return String(r.at) + "|" + String(r.by) + "|" + String(r.text).slice(0, 60); }
+
+  function cache() { lsSet(LS_ROWS, JSON.stringify(rows.slice(0, 100))); }
+  function readCache() {
+    try {
+      var o = JSON.parse(lsGet(LS_ROWS, "[]"));
+      if (o && o.length) { rows = o; return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  function fmtAt(at) {
+    var s = String(at || "");
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return s;
+    var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var now = new Date();
+    var sameDay = d.toDateString() === now.toDateString();
+    if (sameDay) return m[4] + ":" + m[5];
+    return d.getDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()] + ", " + m[4] + ":" + m[5];
+  }
+
+  function msg(text, kind) {
+    var box = $("alertMsg");
+    if (!box) return;
+    box.textContent = text || "";
+    box.className = "gvmsg" + (kind === "err" ? " err" : "");
+    box.style.display = text ? "" : "none";
+  }
+
+  function statePill() {
+    var p = $("alertsState");
+    if (!p) return;
+    p.className = "pill";
+    if (err) { p.textContent = "Offline"; p.className = "pill err"; }
+    else { p.textContent = rows.length ? String(rows.length) : "Empty"; p.className = rows.length ? "pill ok" : "pill"; }
+  }
+
+  function renderBanner() {
+    var bar = $("alertBar");
+    if (!bar) return;
+    var top = rows[0];
+    if (!top || lsGet(LS_HIDE, "") === keyOf(top)) { bar.style.display = "none"; return; }
+    bar.style.display = "";
+    var t = $("alertBarText"), m = $("alertBarMeta");
+    if (t) t.textContent = top.text;
+    if (m) m.textContent = "Alert from " + top.by + " · " + fmtAt(top.at);
+  }
+
+  function renderList() {
+    var box = $("alertList");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!rows.length) {
+      box.appendChild(el("div", "empty", err ? "Could not read the alerts right now." : "No alerts yet."));
+      return;
+    }
+    rows.forEach(function (r) {
+      var item = el("div", "alert-item");
+      item.appendChild(el("div", "at", r.text));
+      item.appendChild(el("div", "am", r.by + " · " + fmtAt(r.at)));
+      box.appendChild(item);
+    });
+  }
+
+  function renderCompose() {
+    var can = !!(window.__app && window.__app.alerts && window.__app.alerts.canPost());
+    var box = $("alertCompose"), note = $("alertNote");
+    if (box) box.style.display = can ? "" : "none";
+    if (note) note.style.display = can ? "none" : "";
+  }
+
+  function render() {
+    renderBanner();
+    renderList();
+    renderCompose();
+    statePill();
+  }
+
+  function load() {
+    if (!window.__app || !window.__app.alerts) return Promise.resolve(false);
+    return window.__app.alerts.list().then(function (o) {
+      rows = (o && o.rows) || [];
+      err = "";
+      cache();
+      render();
+      return true;
+    }).catch(function (e) {
+      err = String((e && e.message) || e);
+      render();
+      return false;
+    });
+  }
+
+  function post() {
+    var ta = $("alertText"), btn = $("alertPost");
+    if (!ta || busy) return;
+    var text = String(ta.value || "").replace(/^\s+|\s+$/g, "");
+    if (!text) { msg("Write the alert first.", "err"); return; }
+    busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Posting..."; }
+    msg("Posting...", "");
+    window.__app.alerts.post(text).then(function (o) {
+      busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Post alert"; }
+      ta.value = "";
+      var row = { at: o.stamp || "", by: o.by || "", text: o.text || text };
+      rows.unshift(row);
+      cache();
+      lsSet(LS_HIDE, "");
+      msg("Posted " + fmtAt(row.at) + " · " + row.by, "");
+      render();
+    }).catch(function (e) {
+      busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Post alert"; }
+      var t = String((e && e.message) || e);
+      if (t === "signed out") msg("Signed out. Sign in again in the Day tab.", "err");
+      else if (/cannot post/.test(t)) msg("This account cannot post alerts.", "err");
+      else msg("Not posted: " + t, "err");
+    });
+  }
+
+  function startTimer() {
+    if (timer) return;
+    timer = setInterval(function () {
+      if (document.hidden) return;
+      var v = $("alertsView");
+      if (v && v.style.display !== "none") load();
+    }, POLL_MS);
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function start() {
+    if (!$("alertsView")) return;
+    if (started) return;
+    started = true;
+    if (window.__app) {
+      window.__app.alertsShown = function () { render(); load(); startTimer(); };
+      window.__app.alertsHidden = function () { stopTimer(); };
+      window.__app.alertsChanged = function () { renderCompose(); };
+    }
+    readCache();
+    render();
+    var open = $("alertBarOpen");
+    if (open) open.addEventListener("click", function () {
+      if (window.__app && window.__app.show) window.__app.show("alerts");
+    });
+    var hide = $("alertBarHide");
+    if (hide) hide.addEventListener("click", function () {
+      if (rows[0]) lsSet(LS_HIDE, keyOf(rows[0]));
+      renderBanner();
+    });
+    var btn = $("alertPost");
+    if (btn) btn.addEventListener("click", post);
+    var ta = $("alertText");
+    if (ta) ta.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); post(); }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      load();
+    });
+    load();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();
 </script>
 </body>
