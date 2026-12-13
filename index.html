@@ -242,10 +242,16 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .atbl.on{color:var(--accent);font-weight:800}
 .atbl.dup{border-color:var(--k-21);background:var(--k-21b);color:var(--k-21);box-shadow:0 0 0 2px var(--k-21b)}
 /* ---- the month grid ---- */
-.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:10px 0 12px}
-.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);
-  font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg{display:flex;flex-wrap:nowrap;gap:7px;background:none;border:0;border-radius:0;padding:0;margin:12px 0 14px}
+.seg button{flex:1 1 0;min-width:0;min-height:46px;padding:0 5px;border:1px solid var(--line);border-radius:13px;
+  background:var(--card);color:var(--muted);white-space:nowrap;overflow:hidden;
+  font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:0;cursor:pointer;
+  box-shadow:0 1px 2px rgba(16,24,40,.07);transition:background .12s ease,box-shadow .12s ease,transform .08s ease}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
+  font-weight:900;box-shadow:0 5px 12px rgba(16,24,40,.22);transform:translateY(-1px)}
+.seg button:active{transform:translateY(1px)}
+html[lang="ar"] .seg button{font-size:12.5px}
+@media (max-width:360px){ .seg{gap:5px} .seg button{font-size:12.5px} html[lang="ar"] .seg button{font-size:11.5px} }
 #gridView{padding:10px}
 #gridView .gvhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 #gridView .gvhead h2{margin:0;flex:1;font-size:18px}
@@ -516,7 +522,6 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
 .amodes .modebtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
 .amodes .modebtn:disabled{opacity:.55;cursor:default}
 /* the filter view is the names only: the table columns belong to the assignment */
-#assignCard.mode-filter .arow .acode,
 #assignCard.mode-filter .arow .asl,
 #assignCard.mode-filter .arow .asel,
 #assignCard.mode-filter .arow .atbl{display:none}
@@ -4645,6 +4650,34 @@ function afterImport_() {
     WORK.forEach(function (c) { if (ALWAYS.indexOf(c) >= 0 || cnt[c]) out.push({ code: c, n: cnt[c] || 0 }); });
     return out;
   }
+  /* the assignment view belongs to the people the table names for this day:
+     anyone else only sees the shift filter */
+  function hasTableCode(nm, stt) {
+    var map = S.token ? A.rows : V.rows, pre = stt.date + "|";
+    var low = String(nm || "").toLowerCase();
+    if (!low) return false;
+    for (var kk in map) {
+      if (!map.hasOwnProperty(kk) || kk.indexOf(pre) !== 0) continue;
+      var pr = kk.split("|");
+      if (String(pr[3] || "").toLowerCase() !== low) continue;
+      var rr = map[kk] || {};
+      if (String(rr.t1 || "").replace(/\s+/g, "") || String(rr.t2 || "").replace(/\s+/g, "")) return true;
+    }
+    return false;
+  }
+  /* redrawn on every render and again when the saved rows arrive */
+  function syncAssignModes() {
+    var ma = $("modeAssign"), mf = $("modeFilter"), ac = $("assignCard");
+    if (!ma || !mf) return;
+    var ep = endpoint(), on = !!(ep && S.token), st = store();
+    var may = !!(on && (S.grid || S.floor)) || (on && hasTableCode(S.name, st));
+    ma.style.display = may ? "" : "none";
+    if (!may && st.mode === "assign") {
+      st.mode = "";
+      ma.setAttribute("aria-pressed", "false");
+      if (ac) ac.className = "card";
+    }
+  }
   /* ---------- render ---------- */
   function render() {
     var card = $("assignCard");
@@ -4670,11 +4703,14 @@ function afterImport_() {
     });
     var shifts = shiftsOf(list);
     var st = store();
-    if (date !== st.date) { st.date = date; st.rows = {}; st.loadedKey = ""; st.shift = ""; }
+    if (date !== st.date) { st.date = date; st.rows = {}; st.loadedKey = ""; st.shift = ""; st.shifts = []; }
     /* nothing is listed until a shift chip is tapped */
-    var known = false;
-    shifts.forEach(function (s) { if (s.code === st.shift) known = true; });
-    if (!known) st.shift = "";
+    /* more than one code can be picked: the list is the union of them */
+    if (!st.shifts || !st.shifts.length) st.shifts = st.shift ? [st.shift] : [];
+    var live = [];
+    shifts.forEach(function (s) { if (st.shifts.indexOf(s.code) >= 0) live.push(s.code); });
+    st.shifts = live;
+    st.shift = live.length ? live[0] : "";
     var me = $("assignMe");
     if (me) me.textContent = "";
     /* who is signed in sits at the top of the app, on every tab */
@@ -4694,14 +4730,16 @@ function afterImport_() {
       shifts.forEach(function (s) {
         var b = el("button", "ashift");
         b.type = "button";
-        b.setAttribute("aria-pressed", s.code === st.shift ? "true" : "false");
+        b.setAttribute("aria-pressed", st.shifts.indexOf(s.code) >= 0 ? "true" : "false");
         b.appendChild(el("span", "", s.code));
         b.appendChild(el("span", "c", String(s.n)));
         b.addEventListener("click", function () {
-          if (st.shift === s.code) return;
           var keepY = window.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
-          st.shift = s.code;
-          if (!st.mode) st.mode = "";
+          var at = st.shifts.indexOf(s.code);
+          if (at >= 0) st.shifts.splice(at, 1);
+          else st.shifts.push(s.code);
+          st.shift = st.shifts.length ? st.shifts[0] : "";
+          if (!st.shifts.length) st.mode = "";
           render();
           window.scrollTo(0, keepY);
         });
@@ -4714,8 +4752,9 @@ function afterImport_() {
        code, or the assignment tables for it */
     var mf = $("modeFilter"), ma = $("modeAssign");
     if (mf && ma) {
-      mf.disabled = !st.shift;
-      ma.disabled = !st.shift;
+      mf.disabled = !st.shifts.length;
+      ma.disabled = !st.shifts.length;
+      syncAssignModes();
       mf.setAttribute("aria-pressed", st.mode === "filter" ? "true" : "false");
       ma.setAttribute("aria-pressed", st.mode === "assign" ? "true" : "false");
       var acard = $("assignCard");
@@ -4724,7 +4763,7 @@ function afterImport_() {
       }
       mf.onclick = function () {
         var s2 = store();
-        if (!s2.shift) return;
+        if (!s2.shifts || !s2.shifts.length) return;
         var y2 = window.scrollY || 0;
         s2.mode = "filter";
         render();
@@ -4732,7 +4771,7 @@ function afterImport_() {
       };
       ma.onclick = function () {
         var s3 = store();
-        if (!s3.shift) return;
+        if (!s3.shifts || !s3.shifts.length) return;
         var y3 = window.scrollY || 0;
         s3.mode = "assign";
         render();
@@ -4743,10 +4782,11 @@ function afterImport_() {
        redraws the same screen it lives on */
     var cf = $("assignClear");
     if (cf) {
-      cf.style.display = st.shift ? "" : "none";
+      cf.style.display = st.shifts.length ? "" : "none";
       cf.onclick = function () {
         var keepY2 = window.scrollY || (document.scrollingElement && document.scrollingElement.scrollTop) || 0;
         st.shift = "";
+        st.shifts = [];
         st.mode = "";
         render();
         window.scrollTo(0, keepY2);
@@ -4756,13 +4796,13 @@ function afterImport_() {
     var groups = $("assignGroups");
     groups.innerHTML = "";
     var total = 0;
-    if (!st.shift) {
+    if (!st.shifts.length) {
       var wait = el("div", "empty", "Pick a shift code to see the names");
       wait.style.textAlign = "center";
       groups.appendChild(wait);
     }
     ROLES.forEach(function (r) {
-      var people = list.filter(function (p) { return p.role === r[1] && p.code === st.shift; });
+      var people = list.filter(function (p) { return p.role === r[1] && st.shifts.indexOf(p.code) >= 0; });
       if (!people.length) return;
       total += people.length;
       var g = el("div", "agrp");
@@ -4813,9 +4853,9 @@ function afterImport_() {
       });
       groups.appendChild(g);
     });
-    if (st.shift && !total) groups.appendChild(el("div", "empty", "No one is on this shift."));
+    if (st.shifts.length && !total) groups.appendChild(el("div", "empty", "No one is on this shift."));
     var cnt = $("assignCount");
-    if (cnt) { cnt.textContent = String(total); cnt.style.display = st.shift ? "" : "none"; }
+    if (cnt) { cnt.textContent = String(total); cnt.style.display = st.shifts.length ? "" : "none"; }
     fillCells();
     var ft = $("assignFoot");
     if (ft) {
@@ -4971,6 +5011,7 @@ function afterImport_() {
       });
       A.status = "ready";
       A.loadedKey = wantKey;
+      syncAssignModes();
       if (typeof o.grid === "boolean") setGrid(o.grid);
       if (wantKey !== A.date + "|" + A.shift) return;
       fillCells();
@@ -5745,10 +5786,16 @@ function afterImport_() {
   function refreshTab() {
     var tip = $("pullTip");
     if (tip) { tip.style.display = "block"; tip.textContent = "Refreshing…"; }
-    var done = function () {
-      if (tip) tip.style.display = "none";
-    };
-    try { show(curTab); } catch (e) { done(); return; }
+    var done = function () { if (tip) tip.style.display = "none"; };
+    var A = window.__app || {};
+    /* the tab is not re-entered: only its data is read again, so the codes, the
+       open view, the picks and the tab itself stay exactly as they were */
+    try {
+      if (curTab === "team") { if (A.team && A.team.refresh) A.team.refresh(); }
+      else if (curTab === "leave") { if (A.leave && A.leave.load) A.leave.load(); }
+      else if (curTab === "alerts") { if (A.alertsShown) A.alertsShown(); }
+      else { if (typeof render === "function") render(); }
+    } catch (e) { done(); return; }
     setTimeout(done, 900);
   }
 
@@ -6002,7 +6049,11 @@ function afterImport_() {
     if (!p) return;
     p.className = "pill";
     if (err) { p.textContent = "Offline"; p.className = "pill err"; }
-    else { p.textContent = rows.length ? String(rows.length) : "Empty"; p.className = rows.length ? "pill ok" : "pill"; }
+    else {
+      var n = visible().length;
+      p.textContent = n ? String(n) : "Empty";
+      p.className = n ? "pill ok" : "pill";
+    }
   }
 
   /* one player for the whole screen, so two notes never talk over each other */
@@ -6049,10 +6100,17 @@ function afterImport_() {
     lsSet(LS_DEL, JSON.stringify(a));
   }
 
+  /* what he actually sees in the list: the ones he cleared are gone from the
+     list, the count and the banner alike */
+  function visible() {
+    var del = deletedKeys();
+    return rows.filter(function (r) { return del.indexOf(keyOf(r)) < 0; });
+  }
+
   function renderBanner() {
     var bar = $("alertBar");
     if (!bar) return;
-    var top = rows[0];
+    var top = visible()[0];
     if (!top || lsGet(LS_HIDE, "") === keyOf(top)) { bar.style.display = "none"; return; }
     bar.style.display = "";
     /* it shows once on the first screen, then steps aside on its own and stays
@@ -6080,11 +6138,12 @@ function afterImport_() {
     var box = $("alertList");
     if (!box) return;
     box.innerHTML = "";
-    if (!rows.length) {
+    var list = visible();
+    if (!list.length) {
       box.appendChild(el("div", "empty", err ? "Could not read the alerts right now." : "No alerts yet."));
       return;
     }
-    rows.forEach(function (r) {
+    list.forEach(function (r) {
       if (deletedKeys().indexOf(keyOf(r)) >= 0) return;
       var item = el("div", "alert-item");
       if (String(r.text || "")) item.appendChild(el("div", "at", r.text));
@@ -6106,6 +6165,7 @@ function afterImport_() {
         var b3 = $("alertBar");
         if (b3) b3.style.display = "none";
         renderList();
+        statePill();
       });
       item.appendChild(del);
       box.appendChild(item);
@@ -7055,7 +7115,7 @@ function afterImport_() {
   }
 
   /* ---------- the month calendar: tap the days, tap again to take one back ---------- */
-  var calY = 0, calM = 0, calBusy = {};
+  var calY = 0, calM = 0, calBusy = {}, calOff = {};
   var CAL_WD = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
   function p2(n) { return (n < 10 ? "0" : "") + n; }
 
@@ -7129,7 +7189,7 @@ function afterImport_() {
     var first = new Date(calY, calM - 1, 1).getDay();
     var days = new Date(calY, calM, 0).getDate();
     var today = todayKey();
-    var calOff = offDays(calY, calM, chosenPerson());
+    calOff = offDays(calY, calM, chosenPerson());
     for (var i = 0; i < first; i++) g.appendChild(el("span", "lvcal-x", ""));
     for (var d = 1; d <= days; d++) {
       var k = calY + "-" + p2(calM) + "-" + p2(d);
