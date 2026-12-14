@@ -1815,7 +1815,7 @@ function parseGrid(grid,y,mo){
     if(!dr) return;
     var maxDay=Math.min(dr.maxDay, daysInMonth(y,mo));
     var people=[], row2=dr.row+1, guard=0;
-    while(row2<grid.length&&guard++<400){
+    while(row2<grid.length&&guard++<MONTH_ROWS){
       var row3=grid[row2], name=cellText(row3&&row3[0]), low=name.toLowerCase();
       if(!name){ if(people.length) break; row2++; continue; }
       if(HEADERS[low]||WEEKDAYS[low]){ row2++; continue; }
@@ -1876,6 +1876,10 @@ function jsonp(url,timeoutMs){
     document.head.appendChild(s);
   });
 }
+/* a month tab is read to this row. It used to be 91, which silently cut off
+   everyone past the 88th person in the tab */
+var MONTH_ROWS = 2000;
+
 function gviz(tab,range){
   return "https://docs.google.com/spreadsheets/d/"+SHEET_ID+
     "/gviz/tq?tqx=out:json&headers=0&sheet="+encodeURIComponent(tab)+"&range="+encodeURIComponent(range);
@@ -1925,7 +1929,7 @@ function probeTab(c){
   });
 }
 function fetchTab(c){
-  return jsonp(gviz(c.label,'A1:AF91'),20000).then(function(obj){
+  return jsonp(gviz(c.label,'A1:AF' + MONTH_ROWS),20000).then(function(obj){
     var parsed=parseGrid(tableToGrid(obj.table),c.y,c.m);
     if(!parsed) return null;
     return {y:c.y,m:c.m,label:c.label,days:parsed.days,sup:parsed.sup,deal:parsed.deal};
@@ -2224,8 +2228,13 @@ var ALERT_MAX = 500;              // longest single post
 
 /* ---- leave requests, also kept in the script's own properties ---- */
 var LEAVE_KEY = 'leave_requests';
-var LEAVE_KEEP = 200;             // newest requests kept
+var LEAVE_KEEP = 4000;            // newest requests kept: a year at six a day is 2,190
 var LEAVE_CHARS = 8000;           // under the 9 KB limit for one property value
+/* one property value holds about 8 KB, and a year of requests needs far more,
+   so the list is split over numbered values and joined again on the way in */
+var LEAVE_PART = 'leave_part_';
+var LEAVE_PARTS_MAX = 60;         // 60 x 7 KB: room for a year and then some
+var LEAVE_TOTAL_CHARS = 400000;   // well inside the 500 KB the properties allow
 var LEAVE_MAX_DAYS = 31;          // days one request may hold
 var LEAVE_NOTE = 300;             // longest note on a request
 var LEAVE_CODE = 'V';             // what an accepted request writes into the month tab
@@ -2691,11 +2700,27 @@ function rows_(sh) {
   return sh.getRange(2, 1, last - 1, HEADER.length).getValues();
 }
 
+/* the rows of one date, and where they sit in the tab. Reading the whole tab
+   for one day was the cost of opening the Day screen: with 6,975 written codes
+   that is 55,800 cells every time. Column A says where the date's rows are, and
+   only that block is read. */
+function dateBlock_(sh, date) {
+  var last = sh.getLastRow();
+  if (last < 2) return { first: 0, rows: [] };
+  var col = sh.getRange(2, 1, last - 1, 1).getValues();
+  var hits = [], i;
+  for (i = 0; i < col.length; i++) if (dateKey_(col[i][0]) === date) hits.push(i);
+  if (!hits.length) return { first: 0, rows: [] };
+  var from = hits[0], to = hits[hits.length - 1];
+  var out = sh.getRange(from + 2, 1, to - from + 1, HEADER.length).getValues();
+  return { first: from + 2, rows: out };
+}
+
 function list_(date, shift, sh) {
   var out = [];
   sh = sh || tab_();
   if (!sh) return out;
-  var rows = rows_(sh);
+  var rows = dateBlock_(sh, date).rows;
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     if (dateKey_(r[0]) !== date) continue;
@@ -2717,7 +2742,8 @@ function set_(date, shift, role, name, t1, t2, by) {
   if (!rl) throw new Error('bad role');
   if (!nm) throw new Error('bad name');
   var sh = tab_();
-  var rows = rows_(sh);
+  var block = dateBlock_(sh, date);
+  var rows = block.rows;
   var target = 0;
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
@@ -2725,7 +2751,7 @@ function set_(date, shift, role, name, t1, t2, by) {
     if (clean_(r[1]) !== shift) continue;
     if (clean_(r[2]).toLowerCase() !== rl.toLowerCase()) continue;
     if (clean_(r[3]).toLowerCase() !== nm.toLowerCase()) continue;
-    target = i + 2;
+    target = i + block.first;
     break;
   }
   var stamp = Utilities.formatDate(new Date(), TZ_, 'yyyy-MM-dd HH:mm');
@@ -2820,13 +2846,35 @@ function roleOf_(name) {
 function team_(who) {
   if (!isGridEditor_(who)) return { ok: false, error: 'only the managers can see this' };
   var rows = accounts_(), out = [];
-  for (var i = 0; i < rows.length; i++) {
-    var r = roleOf_(rows[i].name);
+  /* everything the screen needs is read once, then each account is answered
+     from these maps: asking the properties per account made this the slowest
+     call in the app (627 ms for 301 accounts) */
+  var props = PropertiesService.getScriptProperties();
+  var ge = gridEditors_(), fm = floorManagers_(), ent = entMap_();
+  var sheetList = sheetNames_(), sheetBy = {}, si;
+  for (si = 0; si < sheetList.length; si++) sheetBy[String(sheetList[si]).toLowerCase()] = sheetList[si];
+  var grid = gridAccount_();
+  var i;
+  for (i = 0; i < rows.length; i++) {
+    var nm = rows[i].name, low = nm.toLowerCase();
+    var r = ge.indexOf(low) >= 0 ? 'manager' : (fm.indexOf(low) >= 0 ? 'floor' : 'user');
+    var link = clean_(String(props.getProperty(LINK_PREFIX + nm) || ''));
+    var person = '';
+    if (link) person = sheetBy[link.toLowerCase()] || link;
+    else person = sheetBy[low] || '';
+    var days = LEAVE_ENT_DEFAULT, k;
+    for (k in ent) {
+      if (!ent.hasOwnProperty(k)) continue;
+      if (String(k).toLowerCase() !== low) continue;
+      var n = parseInt(ent[k], 10);
+      if (isFinite(n) && n >= 0 && n <= 366) days = n;
+      break;
+    }
     out.push({
-      name: rows[i].name, role: r, manager: r === 'manager',
-      days: leaveEnt_(rows[i].name), emp: empOf_(rows[i].name),
-      link: sheetLink_(rows[i].name), person: personOf_(rows[i].name) || rows[i].name,
-      gridAcct: r === 'manager' && rows[i].name === gridAccount_()
+      name: nm, role: r, manager: r === 'manager',
+      days: days, emp: String(props.getProperty(EMP_PREFIX + nm) || ''),
+      link: link, person: person || nm,
+      gridAcct: r === 'manager' && nm === grid
     });
   }
   return { ok: true, me: who, people: out, year: thisYear_(), gridAccount: gridAccount_(),
@@ -3495,14 +3543,44 @@ function leaveStatus_(days, done) {
   return 'partly';
 }
 
+/* one request as a short array: a year of them has to fit in the properties,
+   and the long form costs about three times the room */
+function leavePack_(r) {
+  var a = [
+    String(r.id || ''), String(r.name || ''), String(r.person || ''),
+    (r.days || []).join(','), String(r.note || ''), String(r.at || ''), Number(r.ts) || 0,
+    JSON.stringify(r.done || {}), JSON.stringify(r.wrote || {}),
+    String(r.filed || ''), String(r.by || ''), String(r.decided || '')
+  ];
+  while (a.length > 4 && (a[a.length - 1] === '' || a[a.length - 1] === 0 || a[a.length - 1] === '{}')) a.pop();
+  return a;
+}
+function leaveUnpack_(a) {
+  function obj(v) {
+    try { return JSON.parse(String(v || '{}')) || {}; } catch (e) { return {}; }
+  }
+  return {
+    id: String(a[0] || ''), name: String(a[1] || ''), person: String(a[2] || ''),
+    days: String(a[3] || ''), note: String(a[4] || ''), at: String(a[5] || ''),
+    ts: Number(a[6]) || 0, done: obj(a[7]), wrote: obj(a[8]),
+    filed: String(a[9] || ''), by: String(a[10] || ''), decided: String(a[11] || '')
+  };
+}
+
 function readLeave_() {
-  var raw = String(PropertiesService.getScriptProperties().getProperty(LEAVE_KEY) || '');
+  var raw = readLeaveRaw_();
   if (!raw) return [];
   var rows;
   try {
     rows = JSON.parse(raw);
   } catch (err) {
     return [];
+  }
+  /* a request is either the short array (this build) or the long object */
+  if (rows && rows.length && rows[0] && rows[0].constructor === Array) {
+    var packed = rows;
+    rows = [];
+    for (var q = 0; q < packed.length; q++) rows.push(leaveUnpack_(packed[q]));
   }
   if (!rows || !rows.length) return [];
   var out = [];
@@ -3546,22 +3624,49 @@ function leaveView_(r) {
   };
 }
 
+/* the stored list, joined back from its parts. An older build kept it in one
+   value, which is still read when no part is there */
+function readLeaveRaw_() {
+  var props = PropertiesService.getScriptProperties();
+  var parts = [], i;
+  for (i = 1; i <= LEAVE_PARTS_MAX; i++) {
+    var p = props.getProperty(LEAVE_PART + i);
+    if (p === null || p === undefined) break;
+    parts.push(p);
+  }
+  if (parts.length) return parts.join('');
+  return String(props.getProperty(LEAVE_KEY) || '');
+}
+
+function writeLeaveRaw_(raw) {
+  var props = PropertiesService.getScriptProperties();
+  var size = 7000, chunks = [], i;
+  for (i = 0; i < raw.length; i += size) chunks.push(raw.slice(i, i + size));
+  if (chunks.length > LEAVE_PARTS_MAX) return false;
+  for (i = 0; i < chunks.length; i++) props.setProperty(LEAVE_PART + (i + 1), chunks[i]);
+  /* a shorter list leaves old parts behind: clear them */
+  for (i = chunks.length + 1; i <= LEAVE_PARTS_MAX; i++) {
+    if (props.getProperty(LEAVE_PART + i) === null) break;
+    props.deleteProperty(LEAVE_PART + i);
+  }
+  props.setProperty(LEAVE_KEY, '');
+  return true;
+}
+
 /* newest first, capped by count and by size so the store can never fill up */
 function saveLeave_(list) {
-  var props = PropertiesService.getScriptProperties();
-  var tries = [LEAVE_KEEP, 60, 20], i;
+  var tries = [LEAVE_KEEP, 1500, 400, 60, 20], i;
   for (i = 0; i < tries.length; i++) {
-    var out = list.slice(0, tries[i]);
+    var out = list.slice(0, tries[i]).map(leavePack_);
     var raw = JSON.stringify(out);
-    while (out.length > 1 && feedBytes_(raw) > LEAVE_CHARS) {
+    while (out.length > 1 && feedBytes_(raw) > LEAVE_TOTAL_CHARS) {
       out.pop();
       raw = JSON.stringify(out);
     }
     try {
-      props.setProperty(LEAVE_KEY, raw);
-      return true;
+      if (writeLeaveRaw_(raw)) return true;
     } catch (err) {
-      /* too big for one property: try again with fewer */
+      /* the properties refused the write: try again with fewer */
     }
   }
   return false;
@@ -5533,21 +5638,32 @@ function afterImport_() {
     box.className = "gvmsg" + (kind === "err" ? " err" : "");
     box.style.display = text ? "" : "none";
   }
+  /* the codes a cell may hold. Building it walks the whole month, so it is
+     built once per month and reused by every cell: with 300 people that is
+     9,300 cells asking for one list instead of 9,300 lists of 9,300 codes */
+  var __codeList = null, __codeKey = "";
   function codesFor(m, code) {
-    var seen = {}, out = [];
-    function add(c) {
-      c = String(c === null || c === undefined ? "" : c).replace(/\s+/g, "");
-      if (!c || seen[c]) return;
-      seen[c] = 1; out.push(c);
-    }
-    CODES.forEach(add);
-    BLOCKS.forEach(function (b) {
-      (m[b[0]] || []).forEach(function (p) {
-        String(p[1] || "").split(",").forEach(add);
+    var key = m.y + "-" + m.m + "-" + m.days + "-" + (m.sup ? m.sup.length : 0) + "-" + (m.deal ? m.deal.length : 0);
+    if (__codeKey !== key || !__codeList) {
+      var seen = {}, out = [];
+      function add(c) {
+        c = String(c === null || c === undefined ? "" : c).replace(/\s+/g, "");
+        if (!c || seen[c]) return;
+        seen[c] = 1; out.push(c);
+      }
+      CODES.forEach(add);
+      BLOCKS.forEach(function (b) {
+        (m[b[0]] || []).forEach(function (p) {
+          String(p[1] || "").split(",").forEach(add);
+        });
       });
-    });
-    add(code);
-    return out;
+      __codeList = out;
+      __codeKey = key;
+    }
+    var list = __codeList;
+    var mine = String(code === null || code === undefined ? "" : code).replace(/\s+/g, "");
+    if (!mine || list.indexOf(mine) >= 0) return list;
+    return list.concat([mine]);
   }
   function paint(cell, c) {
     cell.style.color = ""; cell.style.background = ""; cell.style.opacity = "";
