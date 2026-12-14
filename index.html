@@ -250,6 +250,8 @@ body.locked .app-bar,body.locked .wrap{display:none}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
   font-weight:900;box-shadow:0 5px 12px rgba(16,24,40,.22);transform:translateY(-1px)}
 .seg button:active{transform:translateY(1px)}
+.lvmore{width:100%;margin:4px 0 6px;min-height:44px}
+#acctMsg{margin:2px 0 8px}
 html[lang="ar"] .seg button{font-size:12.5px}
 @media (max-width:360px){ .seg{gap:5px} .seg button{font-size:12.5px} html[lang="ar"] .seg button{font-size:11.5px} }
 #gridView{padding:10px}
@@ -346,7 +348,10 @@ html[lang="ar"] .seg button{font-size:12.5px}
 .mgblock+.mgblock{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .mgbh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--muted);margin:0 2px 6px}
 .mgbh .count{font-size:12px;min-width:24px;padding:1px 8px}
-.mgscroll{overflow:auto;max-height:min(60vh,520px);-webkit-overflow-scrolling:touch}
+.mgscroll{overflow:auto;max-height:min(60vh,520px);-webkit-overflow-scrolling:touch;
+  scroll-snap-type:y mandatory;scroll-padding-top:44px}
+.mggrid>.mgc.nm:not(.hd){scroll-snap-align:start}
+.mgc.hd small{overflow:visible}
 .mggrid{display:grid;gap:3px;width:max-content}
 .mgc{height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
   font-size:13px;font-weight:800;background:var(--chipbg);line-height:1.1;overflow:hidden}
@@ -359,6 +364,8 @@ html[lang="ar"] .seg button{font-size:12.5px}
   line-height:34px;padding:0 8px;font-size:13.5px;font-weight:700;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;border-inline-end:1px solid var(--line);border-radius:0}
 .mgc.nm.hd{line-height:34px;font-size:11px;font-weight:800;color:var(--muted);z-index:5}
+html[dir="rtl"] .mgc.nm{left:auto;right:0}
+html[dir="rtl"] .mgc.nm.hd{left:auto;right:0}
 .mgc.off{color:var(--muted);font-size:11px;font-weight:700;background:transparent}
 .mgc.none{color:var(--muted);opacity:.35;background:transparent}
 .adup{font-size:13px;font-weight:800;line-height:1.6;color:var(--k-21);background:var(--k-21b);
@@ -445,7 +452,8 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 .mgc.hd.lvhd{background:#fde9c8;color:#8a4b00}
 .mgbadge{position:absolute;top:1px;right:2px;font-size:9px;font-weight:800;line-height:1;
   padding:1px 3px;border-radius:6px;background:#d97706;color:#fff}
-.mgc.hd{position:relative}
+.mgc.hd{position:sticky;top:0;height:auto;min-height:44px;padding:3px 0 4px;
+  overflow:visible;box-shadow:0 0 0 3px var(--card),0 2px 0 var(--line)}
 .mgc.lvok{outline:2px dashed #d97706;outline-offset:-2px;background:#fff4e0}
 .mgc.mgmark{font-weight:800}
 .mgc.mgv{color:#7a3d00;background:#ffd9a0}
@@ -1185,6 +1193,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
 <div id="acctPanel" class="acctov" style="display:none">
   <div class="acctcard" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
     <div class="accth"><span id="acctTitle">Account</span><button class="mini" id="acctClose" type="button">Close</button></div>
+    <div id="acctMsg" class="gvmsg" style="display:none"></div>
     <div id="acctBody"></div>
   </div>
 </div>
@@ -1376,8 +1385,11 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
       <div id="leaveInbox"></div>
     </div>
     <div id="leaveApprovedWrap" style="display:none">
-      <div class="lvsec">Approved leave <span class="count" id="leaveApprovedCount">0</span></div>
-      <div id="leaveApproved"></div>
+      <button class="btn lvmore" id="leaveApprovedBtn" type="button" aria-expanded="false">Show the accepted leave</button>
+      <div id="leaveApprovedBody" style="display:none">
+        <div class="lvsec">Accepted <span class="count" id="leaveApprovedCount">0</span></div>
+        <div id="leaveApproved"></div>
+      </div>
     </div>
   </section>
 
@@ -2311,6 +2323,15 @@ function route_(p) {
       alock.releaseLock();
     }
   }
+  if (action === 'alertdel') {
+    var adlock = LockService.getScriptLock();
+    if (!adlock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return alertDel_(p, who);
+    } finally {
+      adlock.releaseLock();
+    }
+  }
   if (action === 'team') return team_(who);
   if (action === 'role' || action === 'manager') {
     var glock = LockService.getScriptLock();
@@ -2379,6 +2400,15 @@ function route_(p) {
     }
   }
   if (action === 'leave') return leaveList_(who);
+  if (action === 'leavehide') {
+    var lhl = LockService.getScriptLock();
+    if (!lhl.tryLock(25000)) return { ok: false, error: 'busy, try again' };
+    try {
+      return leaveHide_(p, who);
+    } finally {
+      lhl.releaseLock();
+    }
+  }
   if (action === 'leavecancel') {
     var lclock = LockService.getScriptLock();
     if (!lclock.tryLock(25000)) return { ok: false, error: 'busy, try again' };
@@ -3121,6 +3151,21 @@ function alertText_(v) {
     .replace(/\s+$/, '');
 }
 
+/* one time, one shape: a short Cairo stamp whatever the stored value looks like */
+function alertAt_(v) {
+  if (v === null || v === undefined || v === '') return '';
+  var s = String(v).replace(/\s+/g, ' ').replace(/^ | $/g, '');
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) return s.slice(0, 16);
+  var d = null;
+  if (v instanceof Date) d = v;
+  else {
+    var t = Date.parse(s);
+    if (!isNaN(t)) d = new Date(t);
+  }
+  if (!d) return s;
+  return Utilities.formatDate(d, TZ_, 'yyyy-MM-dd HH:mm');
+}
+
 /* the private feed, newest first */
 function readFeed_() {
   var raw = String(PropertiesService.getScriptProperties().getProperty(ALERTS_KEY) || '');
@@ -3144,7 +3189,7 @@ function readFeed_() {
     if (!text && !audio) continue;
     out.push({
       id: String(r.id || ''),
-      at: clean_(r.at),
+      at: alertAt_(r.at),
       by: clean_(r.by) || 'Manager',
       to: (r.to && r.to !== 'all' && r.to.length) ? r.to : 'all',
       text: text,
@@ -3308,6 +3353,22 @@ function alert_(p, who) {
     return { ok: false, error: 'the alerts store is full, try again' };
   }
   return { ok: true, id: row.id, at: hhmm, stamp: stamp, by: who, to: to, text: text, audio: audio };
+}
+
+/* a manager takes an alert down for good: it leaves the feed, so it is gone for
+   every reader and never comes back on the next open */
+function alertDel_(p, who) {
+  if (!isGridEditor_(who)) return { ok: false, error: 'this account cannot delete alerts' };
+  var id = clean_(p.id);
+  if (!id) return { ok: false, error: 'bad alert' };
+  var before = readFeed_(), out = [], hit = false, i;
+  for (i = 0; i < before.length; i++) {
+    if (String(before[i].id) === id) { hit = true; continue; }
+    out.push(before[i]);
+  }
+  if (!hit) return { ok: true, removed: 0, left: before.length };
+  if (!saveFeed_(out, before)) return { ok: false, error: 'the alerts store is full, try again' };
+  return { ok: true, removed: 1, left: out.length };
 }
 
 /* ---------- leave requests ----------
@@ -3576,6 +3637,37 @@ function isScheduler_(name) {
 /* the Leave screen: my own requests, and for the scheduler the ones still waiting.
    Priority means the oldest request first: by the moment it was sent, and for
    two sent in the same millisecond, by the order they were stored. */
+/* the days a person cleared off his own card. They stay cleared on every
+   device and after every refresh, so a card he tidied never fills up again */
+var LEAVE_HIDE_KEY = 'leave_hidden';
+var LEAVE_HIDE_MAX = 400;
+function leaveHidden_(who) {
+  var raw = String(PropertiesService.getScriptProperties().getProperty(LEAVE_HIDE_KEY) || '');
+  if (!raw) return [];
+  var all;
+  try { all = JSON.parse(raw); } catch (err) { return []; }
+  var mine = all && all[String(who || '').toLowerCase()];
+  return (mine && mine.length) ? mine.slice(0) : [];
+}
+function leaveHide_(p, who) {
+  var keys = String(p.keys === null || p.keys === undefined ? '' : p.keys).split(',');
+  var props = PropertiesService.getScriptProperties();
+  var all = {};
+  try { all = JSON.parse(String(props.getProperty(LEAVE_HIDE_KEY) || '{}')) || {}; } catch (err) { all = {}; }
+  var low = String(who || '').toLowerCase();
+  var mine = (all[low] && all[low].length) ? all[low].slice(0) : [];
+  for (var i = 0; i < keys.length; i++) {
+    var k = String(keys[i]).replace(/^\s+|\s+$/g, '');
+    if (k && mine.indexOf(k) < 0) mine.push(k);
+  }
+  while (mine.length > LEAVE_HIDE_MAX) mine.shift();
+  all[low] = mine;
+  var raw = JSON.stringify(all);
+  if (feedBytes_(raw) > 8000) return { ok: false, error: 'the cleared list is full, try again' };
+  props.setProperty(LEAVE_HIDE_KEY, raw);
+  return { ok: true, hidden: mine };
+}
+
 function leaveList_(who) {
   if (isScheduler_(who)) {
     /* an accepted day whose month tab has appeared since is written now */
@@ -3612,7 +3704,8 @@ function leaveList_(who) {
   }
   return {
     ok: true, me: who, manager: sched, scheduler: sched, entitlement: leaveEnt_(who),
-    year: thisYear_(), mine: mine, pending: sched ? wait : [], approved: appr
+    year: thisYear_(), mine: mine, pending: sched ? wait : [], approved: appr,
+    hidden: leaveHidden_(who)
   };
 }
 
@@ -3663,7 +3756,7 @@ function leaveAsk_(p, who) {
     note: alertText_(p.note).slice(0, LEAVE_NOTE),
     done: {},
     wrote: {},
-    at: Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'),
+    at: Utilities.formatDate(now, TZ_, 'yyyy-MM-dd HH:mm'),
     ts: now.getTime(),
     filed: String(person).toLowerCase() === String(who).toLowerCase() ? '' : who,
     by: '',
@@ -3961,20 +4054,22 @@ function leaveCancel_(p, who) {
     oneDay = true;
   }
   var now = new Date();
-  var stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  var stamp = Utilities.formatDate(now, TZ_, 'yyyy-MM-dd HH:mm');
   var cleared = [], kept = [], failed = [];
   for (j = 0; j < row.days.length; j++) {
     var d = row.days[j];
     if (oneDay && !only[d]) continue;
+    if (row.done[d] === 'cancel') continue;
     if (row.done[d] === 'ok') {
-      /* an accepted day goes back: clear the V this request wrote, once */
-      if (row.wrote[d] === '1') {
-        var label = MONTH_SHORT[parseInt(d.slice(5, 7), 10) - 1] + ' ' + d.slice(0, 4);
-        if (SpreadsheetApp.getActiveSpreadsheet().getSheetByName(label)) {
-          var res = putCell_(label, row.person || row.name, parseInt(d.slice(8, 10), 10), '', '', who);
-          if (res.ok) { cleared.push(d); delete row.wrote[d]; }
-          else failed.push({ date: d, why: res.error });
-        }
+      /* an accepted day goes back: the V is cleared from its month tab, and the
+         day is cancelled whether or not the sheet took the change */
+      var label = MONTH_SHORT[parseInt(d.slice(5, 7), 10) - 1] + ' ' + d.slice(0, 4);
+      if (SpreadsheetApp.getActiveSpreadsheet().getSheetByName(label)) {
+        var res = putCell_(label, row.person || row.name, parseInt(d.slice(8, 10), 10), '', '', who);
+        if (res.ok) { cleared.push(d); delete row.wrote[d]; }
+        else failed.push({ date: d, why: res.error });
+      } else {
+        delete row.wrote[d];
       }
       row.done[d] = 'cancel';
     } else if (row.done[d] === 'no') {
@@ -4666,11 +4761,15 @@ function afterImport_() {
     return false;
   }
   /* redrawn on every render and again when the saved rows arrive */
+  function mayAssignFor() {
+    var ep = endpoint(), on = !!(ep && S.token);
+    return !!(on && (S.grid || S.floor)) || (on && hasTableCode(S.name, store()));
+  }
   function syncAssignModes() {
     var ma = $("modeAssign"), mf = $("modeFilter"), ac = $("assignCard");
     if (!ma || !mf) return;
-    var ep = endpoint(), on = !!(ep && S.token), st = store();
-    var may = !!(on && (S.grid || S.floor)) || (on && hasTableCode(S.name, st));
+    var st = store();
+    var may = mayAssignFor();
     ma.style.display = may ? "" : "none";
     if (!may && st.mode === "assign") {
       st.mode = "";
@@ -4755,6 +4854,9 @@ function afterImport_() {
       mf.disabled = !st.shifts.length;
       ma.disabled = !st.shifts.length;
       syncAssignModes();
+      /* without a table code of his own the names list is the only view: a code
+         never opens the assignment tables for him */
+      if (st.shifts.length && !mayAssignFor()) st.mode = "filter";
       mf.setAttribute("aria-pressed", st.mode === "filter" ? "true" : "false");
       ma.setAttribute("aria-pressed", st.mode === "assign" ? "true" : "false");
       var acard = $("assignCard");
@@ -5251,6 +5353,7 @@ function afterImport_() {
         token: function () { return S.token || ""; },
         endpoint: function () { return endpoint(); },
         list: function () { return api({ action: "alerts" }); },
+        del: function (id) { return api({ action: "alertdel", id: id }); },
         voice: function (id) { return api({ action: "voice", id: id }); },
         send: function (params) {
           params = params || {};
@@ -5292,6 +5395,7 @@ function afterImport_() {
         writeNow: function () { return api({ action: "leavewrite" }); },
         cancel: function (id) { return api({ action: "leavecancel", id: id }); },
         cancelDay: function (id, day) { return api({ action: "leavecancel", id: id, days: day }); },
+        hide: function (keys) { return api({ action: "leavehide", keys: keys }); },
         account: function () { return api({ action: "me" }); }
       };
     }
@@ -5630,8 +5734,11 @@ function afterImport_() {
 
   /* the waiting requests, so the manager sees them while building the month */
   function paintPending(m) {
+    /* the manager answers leave requests on the Leave tab only: the month keeps
+       the grid and nothing else */
     var box = $("gridLeave");
-    if (!box) return;
+    if (box) { box.innerHTML = ""; box.style.display = "none"; }
+    return;
     var a = window.__app || {};
     var list = (a.leave && a.leave.pending) ? a.leave.pending() : [];
     box.innerHTML = "";
@@ -5845,6 +5952,7 @@ function afterImport_() {
       if (!T || !T.can || !T.can()) which = "day";
     }
     curTab = which;
+    try { localStorage.setItem("roster.tab.v1", which); } catch (eT) {}
     dv.style.display = which === "day" ? "" : "none";
     gv.style.display = which === "grid" ? "" : "none";
     av.style.display = which === "alerts" ? "" : "none";
@@ -5897,6 +6005,11 @@ function afterImport_() {
     fillPicks();
     if (window.__app) window.__app.show = show;
     if (window.__app) window.__app.refresh = refreshTab;
+    /* a refresh comes back to the tab he was working in */
+    try {
+      var wantTab = localStorage.getItem("roster.tab.v1") || "";
+      if (wantTab && wantTab !== "day") setTimeout(function () { try { show(wantTab); } catch (eTB) {} }, 700);
+    } catch (eTB2) {}
     wirePull();
     $("segDay").addEventListener("click", function () { show("day"); });
     $("segGrid").addEventListener("click", function () { show("grid"); });
@@ -6001,9 +6114,16 @@ function afterImport_() {
 
   function fmtAt(at) {
     var s = String(at || "");
+    if (!s) return "";
     var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-    if (!m) return s;
-    var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var d = null;
+    if (m) d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    else {
+      /* an older alert stored the whole date as a machine string */
+      var t0 = Date.parse(s);
+      if (!isNaN(t0)) d = new Date(t0);
+    }
+    if (!d) return s;
     var now = new Date();
     var sameDay = d.toDateString() === now.toDateString();
     if (sameDay) return m[4] + ":" + m[5];
@@ -6154,20 +6274,35 @@ function afterImport_() {
         item.appendChild(b);
       }
       item.appendChild(el("div", "am", r.by + " · " + fmtAt(r.at) + audTag(r)));
-      /* each alert can be cleared from the list too */
-      var del = el("button", "adel", "Delete");
-      del.type = "button";
-      del.setAttribute("aria-label", "Delete this alert");
-      del.addEventListener("click", function (ev) {
-        if (ev && ev.stopPropagation) ev.stopPropagation();
-        deleteKey(keyOf(r));
-        lsSet(LS_HIDE, keyOf(r));
-        var b3 = $("alertBar");
-        if (b3) b3.style.display = "none";
-        renderList();
-        statePill();
-      });
-      item.appendChild(del);
+      /* taking an alert down is the managers' work: it leaves the feed for good */
+      if (canPost()) {
+        var del = el("button", "adel", "Delete");
+        del.type = "button";
+        del.setAttribute("aria-label", "Delete this alert");
+        del.addEventListener("click", function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          del.disabled = true;
+          var k2 = keyOf(r);
+          var gone = function () {
+            deleteKey(k2);
+            lsSet(LS_HIDE, k2);
+            var b3 = $("alertBar");
+            if (b3) b3.style.display = "none";
+            for (var i2 = 0; i2 < rows.length; i2++) {
+              if (keyOf(rows[i2]) === k2) { rows.splice(i2, 1); break; }
+            }
+            cache();
+            render();
+          };
+          var a3 = app();
+          if (!a3 || !a3.del) { gone(); return; }
+          a3.del(k2).then(gone).catch(function () {
+            del.disabled = false;
+            msg("Could not delete that alert.", "err");
+          });
+        });
+        item.appendChild(del);
+      }
       box.appendChild(item);
     });
   }
@@ -6997,6 +7132,15 @@ function afterImport_() {
   function signed() { var a = api(); return !!(a && a.token && a.token()); }
   function isManager() { var a = app(); return !!(a.team && a.team.can && a.team.can()); }  function me() { var a = api(); return a && a.who ? a.who() : ""; }
 
+  /* the panel says what happened where the button he pressed lives */
+  function acctMsg(text, kind) {
+    var box = $("acctMsg");
+    if (!box) return;
+    box.textContent = text || "";
+    box.className = "gvmsg" + (kind === "err" ? " err" : "");
+    box.style.display = text ? "" : "none";
+  }
+
   function msg(text, kind) {
     var box = $("leaveMsg");
     if (!box) return;
@@ -7088,7 +7232,10 @@ function afterImport_() {
       myPerson = (o && (o.person || o.name)) || me();
       myPeople = (o && o.people) || [];
       if (box) box.textContent = myPerson;
-      if (sel && myPeople.length) {
+      var sigW = myPeople.join("|");
+      if (sel && myPeople.length && sel.getAttribute("data-sig") !== sigW && document.activeElement !== sel) {
+        sel.setAttribute("data-sig", sigW);
+        var keepW = sel.value;
         sel.innerHTML = "";
         var mine = document.createElement("option");
         mine.value = "";
@@ -7101,6 +7248,7 @@ function afterImport_() {
           op.textContent = n;
           sel.appendChild(op);
         });
+        if (keepW) sel.value = keepW;
         if (pick) pick.style.display = "";
         if (line) line.style.display = "none";
       }
@@ -7382,11 +7530,24 @@ function afterImport_() {
   function clearedDays() {
     try { return JSON.parse(window.localStorage.getItem(LS_CLR) || "[]") || []; } catch (e) { return []; }
   }
-  function isCleared(k) { return clearedDays().indexOf(k) >= 0; }
+  /* the server keeps the list too, so a cleared day never comes back on a
+     refresh or on another device */
+  var hiddenKeys = [];
+  function isCleared(k) { return hiddenKeys.indexOf(k) >= 0 || clearedDays().indexOf(k) >= 0; }
+  /* a request he cleared day by day has nothing left to show */
+  function allCleared(r) {
+    var ds = (r && r.days) || [];
+    if (!ds.length) return false;
+    for (var i = 0; i < ds.length; i++) if (!isCleared(r.id + "|" + ds[i])) return false;
+    return true;
+  }
   function clearDay(k) {
+    if (hiddenKeys.indexOf(k) < 0) hiddenKeys.push(k);
     var a = clearedDays();
     if (a.indexOf(k) < 0) a.push(k);
     try { window.localStorage.setItem(LS_CLR, JSON.stringify(a)); } catch (e) {}
+    var a2 = api();
+    if (a2 && a2.hide) { try { a2.hide(k).catch(function () {}); } catch (e2) {} }
   }
 
   function reqRow(r, opts) {
@@ -7432,14 +7593,35 @@ function afterImport_() {
         var cd = el("button", "lvclr", "Cancel day");
         cd.type = "button";
         cd.setAttribute("aria-label", "Cancel this day");
+        cd.setAttribute("data-day", d);
         cd.addEventListener("click", function () {
-          var day = d, id = r.id, self = this;
+          var day = this.getAttribute("data-day"), id = r.id, self = this;
           var a2 = api();
-          if (!a2 || !a2.cancelDay) return;
+          if (!a2 || !a2.cancelDay) {
+            acctMsg("This page cannot cancel a day yet. Reload it and try again.", "err");
+            return;
+          }
           self.disabled = true;
-          a2.cancelDay(id, day).then(function () { refreshOwn(); }).catch(function (e) {
+          self.textContent = "Cancelling...";
+          acctMsg("", "");
+          a2.cancelDay(id, day).then(function (o) {
+            var rq = (o && o.request) || null;
+            if (rq && rq.done) r.done = rq.done;
+            if (rq && rq.status) r.status = rq.status;
+            if (r.done && !r.done[day]) r.done[day] = "cancel";
+            var bad = (o && o.failed) || [];
+            if (bad.length) {
+              acctMsg("Cancelled " + dayText(day) + ", but the V in the sheet could not be cleared. Clear it by hand.", "err");
+            } else {
+              acctMsg("Cancelled " + dayText(day) + ".", "");
+            }
+            refreshOwn();
+          }).catch(function (e) {
             self.disabled = false;
-            msg(String((e && e.message) || e), "err");
+            self.textContent = "Cancel day";
+            var t2 = String((e && e.message) || e);
+            acctMsg(t2.charAt(0).toUpperCase() + t2.slice(1), "err");
+            msg(t2, "err");
           });
         });
         line.appendChild(cd);
@@ -7449,8 +7631,9 @@ function afterImport_() {
         var clr = el("button", "lvclr", "Clear");
         clr.type = "button";
         clr.setAttribute("aria-label", "Clear this cancelled day");
+        clr.setAttribute("data-day", dk);
         clr.addEventListener("click", function () {
-          clearDay(dk);
+          clearDay(this.getAttribute("data-day"));
           /* this button's own line, not the last one the loop built */
           var ln = this.parentNode;
           if (ln && ln.parentNode) ln.parentNode.removeChild(ln);
@@ -7626,7 +7809,10 @@ function afterImport_() {
     var mineList = o.mine || [];
     if (mineList.length) {
       var mineBox = el("div", "acctmine");
-      mineList.forEach(function (r) { mineBox.appendChild(reqRow(r, {})); });
+      mineList.forEach(function (r) {
+        if (allCleared(r)) return;
+        mineBox.appendChild(reqRow(r, {}));
+      });
       box.appendChild(mineBox);
     }
     box.appendChild(el("div", "lvsec", "Leave balance"));
@@ -7735,6 +7921,61 @@ function afterImport_() {
   }
 
   /* ---------- the whole screen ---------- */
+  /* the manager's queue lives on the Leave tab: the waiting requests with accept
+     and reject on each day, and the accepted leave behind a button */
+  function paintQueue(sched) {
+    var box = $("leaveInbox"), cnt = $("leaveWaitCount");
+    var wait = (window.__app && window.__app.leave && window.__app.leave.pending)
+      ? (window.__app.leave.pending() || []) : [];
+    if (cnt) cnt.textContent = String(wait.length);
+    if (box) {
+      box.innerHTML = "";
+      if (sched && !wait.length) box.appendChild(el("div", "hint", "No request waiting."));
+      if (sched) wait.forEach(function (r) { box.appendChild(reqRow(r, { name: true, actions: true })); });
+    }
+    var abox = $("leaveApproved"), acnt = $("leaveApprovedCount"), btn = $("leaveApprovedBtn");
+    var given = (window.__app && window.__app.leave && window.__app.leave.approved)
+      ? (window.__app.leave.approved() || []) : [];
+    if (acnt) acnt.textContent = String(given.length);
+    if (btn) {
+      btn.textContent = (given.length === 1 ? "Show the accepted day (" + given.length + ")"
+        : "Show the accepted leave (" + given.length + ")");
+    }
+    if (!abox) return;
+    abox.innerHTML = "";
+    if (sched && !given.length) abox.appendChild(el("div", "hint", "No leave given yet."));
+    if (!sched) return;
+    given.forEach(function (r) {
+      var row = el("div", "lvrow");
+      var head = el("div", "lvhead");
+      head.appendChild(el("span", "lvname plain", r.person || r.name));
+      head.appendChild(el("span", "pill ok", "Approved"));
+      row.appendChild(head);
+      var list = el("div", "lvdays");
+      (r.days || []).forEach(function (d) {
+        var line = el("div", "lvday");
+        line.appendChild(el("span", "lvdayd", dayText(d)));
+        line.appendChild(el("span", "pill ok", (r.wrote && r.wrote[d] === "1") ? "In the sheet" : "V pending"));
+        var cx = el("button", "lvclr", "Cancel day");
+        cx.type = "button";
+        cx.setAttribute("aria-label", "Cancel this day");
+        cx.addEventListener("click", function () {
+          var self = this, a2 = api();
+          if (!a2 || !a2.cancelDay) return;
+          self.disabled = true;
+          a2.cancelDay(r.id, d).then(function () { return load(); }).catch(function (e) {
+            self.disabled = false;
+            msg(String((e && e.message) || e), "err");
+          });
+        });
+        line.appendChild(cx);
+        list.appendChild(line);
+      });
+      row.appendChild(list);
+      abox.appendChild(row);
+    });
+  }
+
   function render() {
     var on = signed();
     show($("leaveForm"), on);
@@ -7748,6 +7989,7 @@ function afterImport_() {
     if (wl) wl.textContent = sched0 ? "Waiting for you" : "Waiting for a manager";
     show($("leaveInboxWrap"), sched0);
     show($("leaveApprovedWrap"), sched0);
+    try { paintQueue(sched0); } catch (eQ) {}
     show($("leaveBal"), false);
     if (!on) { pill("Sign in", "warn"); return; }
     var sched = !!(data && data.scheduler);
@@ -7762,6 +8004,7 @@ function afterImport_() {
     if (!a || !signed()) { data = null; render(); return Promise.resolve(); }
     return a.list().then(function (o) {
       data = o || null;
+      hiddenKeys = (o && o.hidden) || [];
       if (window.__app && window.__app.leave && window.__app.leave.cache) {
         window.__app.leave.cache(o || {});
       }
@@ -7832,6 +8075,13 @@ function afterImport_() {
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAcct(); });
     var whoSel = $("leaveWho");
     if (whoSel) whoSel.addEventListener("change", function () { try { paintCal(); } catch (eW2) {} });
+    var apBtn = $("leaveApprovedBtn");
+    if (apBtn) apBtn.addEventListener("click", function () {
+      var body = $("leaveApprovedBody");
+      var open = this.getAttribute("aria-expanded") === "true";
+      this.setAttribute("aria-expanded", open ? "false" : "true");
+      if (body) body.style.display = open ? "none" : "";
+    });
     var prev = $("calPrev");
     if (prev) prev.addEventListener("click", function () { calShift(-1); });
     var next = $("calNext");
