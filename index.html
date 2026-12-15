@@ -8379,7 +8379,9 @@ function afterImport_() {
 
   /* ---------- the page keeps itself current, quietly ---------- */
   /* every 20 seconds, while the tab is visible and the person is not busy: one
-     read, and the screen is only touched when the lists actually changed */
+     read, and the screen is only touched when the lists actually changed. A day
+     whose names are open is refreshed too, since that panel is what the person
+     is reading */
   var AUTO_MS = 20000, autoTimer = null, autoBusy = false;
   function leaveSig(o) {
     var f = function (r) {
@@ -8393,7 +8395,6 @@ function afterImport_() {
   function autoHold() {
     if (busy || autoBusy) return true;        /* an action is in flight */
     if (confirmReq) return true;              /* a confirmation is on screen */
-    if (calOpen) return true;                 /* a day's names are open */
     if (picked && picked.length) return true; /* days are being chosen */
     var ids = ["leaveNote", "leaveDay"], i, n;
     for (i = 0; i < ids.length; i++) {
