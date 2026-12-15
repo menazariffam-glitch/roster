@@ -454,6 +454,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   .sheetWrap{align-items:center}
   .sheet{max-height:92%;border-radius:18px;margin:0 20px}
 }
+#scrDrill[data-drill="color"] .dbody{justify-content:safe center;gap:10px}
+/* colour blocks: the answer buttons are the colours themselves, no words */
+.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opt.cbtn{position:relative;overflow:hidden}
+.opt.cbtn .mk{font-style:normal;font-size:24px;font-weight:800;line-height:1;color:#fff;opacity:0;
+  text-shadow:0 1px 4px rgba(0,0,0,.55);transition:opacity .12s}
+.opt.cbtn.ok .mk::before{content:'\2713'}
+.opt.cbtn.no .mk::before{content:'\2717'}
+.opt.cbtn.ok .mk,.opt.cbtn.no .mk{opacity:1}
+.opt.cbtn.c-red{background:linear-gradient(180deg,#C0281F,#8C1712);border-color:#D24236;color:#fff}
+.opt.cbtn.c-black{background:linear-gradient(180deg,#2A333D,#0D1318);border-color:#485868;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 1px 2px rgba(0,0,0,.5);color:#fff}
+.opt.cbtn.c-green{background:linear-gradient(180deg,#12703F,#08421F);border-color:#1E8B51;color:#fff}
+.opt.cbtn.ok{border-color:#4FD08C;box-shadow:0 0 0 3px rgba(79,208,140,.85),0 0 0 7px rgba(79,208,140,.16)}
+.opt.cbtn.no{border-color:#E0544C;box-shadow:0 0 0 3px rgba(224,84,76,.85),0 0 0 7px rgba(224,84,76,.14)}
+.opt.cbtn.pick{box-shadow:0 0 0 3px rgba(227,197,114,.72)}
+.opt.cbtn .z{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;font-weight:800;
+  letter-spacing:.14em;color:rgba(255,255,255,.62)}
+@media (orientation:portrait){.opts.c3 .opt.cbtn{height:86px}}
+@media (orientation:landscape) and (max-height:560px){.opts.c3 .opt.cbtn{height:56px}}
 </style>
 </head>
 <body>
@@ -1897,8 +1917,12 @@ if (typeof module !== 'undefined') module.exports = CT;
     }
     if (S.drill === 'color') {
       $('qcard').innerHTML = '<div class="qk">What colour is it?</div><div class="numbadge">' + q.number + '</div>';
-      $('opts').innerHTML = '<button class="opt" data-v="red">Red</button><button class="opt" data-v="black">Black</button>' +
-        '<button class="opt" data-v="green" style="grid-column:span 2">Green <small>ZERO</small></button>';
+      /* the buttons are the colours themselves, so no words sit on them */
+      $('opts').className = 'opts c3';
+      $('opts').innerHTML =
+        '<button class="opt cbtn c-red" data-v="red" aria-label="Red"><i class="mk"></i></button>' +
+        '<button class="opt cbtn c-black" data-v="black" aria-label="Black"><i class="mk"></i></button>' +
+        '<button class="opt cbtn c-green" data-v="green" aria-label="Green, zero"><i class="mk"></i><span class="z">0</span></button>';
       bindOpts();
       return;
     }
@@ -2139,8 +2163,8 @@ if (typeof module !== 'undefined') module.exports = CT;
     $('scrDrill').classList.add('answered');
     renderFeedback(ok, val);
     renderBar();
-    /* a correct neighbour answer moves straight on to a new number */
-    if (q.drill === 'neighbour') {
+    /* a correct neighbour answer, and a correct colour, move straight on to a new number */
+    if (q.drill === 'neighbour' || (q.drill === 'color' && ok)) {
       setTimeout(function () {
         if (S.phase === 'answered' && S.screen === 'scrDrill' && S.q === q) next();
       }, 950);
