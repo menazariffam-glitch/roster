@@ -474,7 +474,8 @@ html[dir="rtl"] .lvd,html[dir="rtl"] .lvset{direction:rtl}
 .lvcal-w,.lvcal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .lvcal-wd{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:2px 0}
 .lvcal-x{display:block}
-.lvcal-d{position:relative;padding:8px 0;border-radius:10px;border:1px solid var(--line);
+.lvcal-d{position:relative;padding:4px 0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;line-height:1.1;border-radius:10px;border:1px solid var(--line);
   background:var(--chipbg);color:var(--text);font-weight:800;font-size:15px;cursor:pointer}
 .lvcal-d.past{opacity:.35;cursor:default}
 .lvcal-d.today{border-color:var(--accent)}
@@ -537,6 +538,24 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
 .alert-item .adel{margin-top:6px;background:none;border:1px solid var(--line);border-radius:10px;
   padding:6px 10px;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .lvcal-d.off{color:var(--muted);text-decoration:line-through;opacity:.55;cursor:default}
+.lvcal-d.full{background:#fde8e6;color:#a3281c;border:1px dashed #c98a84;cursor:default}
+.lvcal-d.open{outline:2px solid var(--accent);outline-offset:-2px}
+.lvcal-n{font-size:15px;font-weight:800}
+.lvcal-c{display:flex;gap:3px;font-size:9.5px;font-weight:800;line-height:1;opacity:.85}
+.lvcal-cc.full{color:#a3281c;opacity:1}
+.lvcal.ro .lvcal-d{opacity:.5;cursor:default}
+.lvcal-kd.full{background:#fde8e6;border:1px dashed #c98a84}
+/* a day of the leave notice: the counts, and the names behind a tap */
+.lvdayrow{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;width:100%;padding:5px 0;
+  background:transparent;border:0;font-family:inherit;font-size:13px;color:inherit;text-align:start;cursor:pointer}
+.lvdayrow:active{opacity:.7}
+.lvnames{padding:1px 0 6px 10px;margin:0 0 4px 2px;border-left:2px solid rgba(0,0,0,.10)}
+html[dir="rtl"] .lvnames{padding:1px 10px 6px 0;margin:0 2px 4px 0;border-left:0;border-right:2px solid rgba(0,0,0,.10)}
+.lvnames-r{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:12.5px;padding:1px 0}
+.lvnames-l{font-weight:800}
+.lvnames-a,.lvnames-p{display:inline-flex;gap:4px;align-items:baseline}
+.lvnames-a{color:#8a4b00;font-weight:700}
+.lvnames-w{font-weight:700;opacity:.75}
 .lvcal-kd.off{background:var(--line)}
 .lvclr{margin-inline-start:auto;background:none;border:1px solid var(--line);border-radius:9px;
   padding:4px 9px;color:var(--muted);font:inherit;font-weight:700;font-size:12px;cursor:pointer}
@@ -587,6 +606,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "Month": "الشهر",
     "Alerts": "التنبيهات",
     "Leave": "الإجازات",
+    "Vacation": "الإجازات",
     "Team": "الفريق",
     "Toggle dark mode": "تبديل الوضع الليلي",
     "Language": "اللغة",
@@ -844,6 +864,17 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     "Sun": "الأحد", "Mon": "الاتنين", "Tue": "الثلاثا", "Wed": "الأربع",
     "Thu": "الخميس", "Fri": "الجمعة", "Sat": "السبت",
     "Leave already approved": "أجازات اتقبلت خلاص",
+    "Approved": "مقبول",
+    "available": "متاح",
+    "View only. Booking is open for": "شوف بس. الحجز مفتوح لـ",
+    "This month is view only": "الشهر ده للعرض بس",
+    "Full": "مكتمل",
+    "Section full": "القسم مكتمل",
+    "S = Supervisors, D = Dealers": "S = مشرفين، D = ديلرز",
+    "Add this day": "أضف اليوم ده",
+    "Nobody booked that day": "مفيش حد حاجز اليوم ده",
+    "Remove this day": "شيل اليوم ده",
+    "This section is full that day": "القسم ده مكتمل في اليوم ده",
     "Approved, waiting for that month's tab": "اتقبل، ومستني تاب الشهر",
     "Write the waiting V": "اكتب الـ V المستني",
     "A day with someone on leave shows V in the grid, and the V is written in the sheet once that month tab exists.": "اليوم اللي فيه حد في أجازة بيظهر V في الجدول، والـ V بيتكتب في الشيت أول ما تاب الشهر يبقى موجود.",
@@ -1245,7 +1276,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
     <button id="segDay" type="button" role="tab" aria-pressed="true">Day</button>
     <button id="segGrid" type="button" role="tab" aria-pressed="false">Month</button>
     <button id="segAlerts" type="button" role="tab" aria-pressed="false">Alerts</button>
-    <button id="segLeave" type="button" role="tab" aria-pressed="false">Leave</button>
+    <button id="segLeave" type="button" role="tab" aria-pressed="false">Vacation</button>
     <button id="segTeam" type="button" role="tab" aria-pressed="false" style="display:none">Team</button>
   </div>
   <div id="alertBar" class="alertbar" style="display:none">
@@ -1323,7 +1354,6 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
       <label class="mgf full"><span>Name</span><select id="gridName" multiple size="4" aria-label="Name"></select></label>
       <button class="mini" id="gridClear" type="button" aria-label="Clear the name filter">Clear</button>
     </div>
-    <div class="lvpend" id="gridLeave" style="display:none"></div>
     <div class="gvmsg" id="gridMsg" style="display:none"></div>
     <div id="gridBody"></div>
   </section>
@@ -1355,10 +1385,10 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
 
   <section class="card" id="leaveView" style="display:none">
     <div class="gvhead">
-      <h2>Leave</h2>
+      <h2>Vacation</h2>
       <span class="pill" id="leaveState">...</span>
     </div>
-    <p class="gvhint">Select the requested leave days</p>
+    <p class="gvhint" id="leaveHint">Select the requested leave days</p>
     <div id="leaveForm" style="display:none">
       <div class="lvwho-line" id="lvWhoLine"><span class="lvwho-l">Requesting for</span><span class="lvwho-n" id="leaveWhoName">—</span></div>
       <label class="field lvwho" id="lvWhoPick" style="display:none"><span>File for</span><select id="leaveWho" aria-label="File for"></select></label>
@@ -1373,6 +1403,7 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
         <div class="lvcal-g" id="calGrid"></div>
         <div class="lvcal-k" id="calKey"></div>
       </div>
+      <div class="lvpend" id="leaveNotice" style="display:none"></div>
       <div class="lvchips" id="leaveChips"></div>
       <textarea id="leaveNote" rows="2" maxlength="300" placeholder="Why (optional)"></textarea>
       <div class="rowbtns"><button class="btn primary" id="leaveSend" type="button">Send request</button></div>
@@ -5488,6 +5519,7 @@ function afterImport_() {
         cache: function (o) {
           pendingLeave = (o && o.pending) || [];
           approvedLeave = (o && o.approved) || [];
+          try { if (window.__paintCal) window.__paintCal(); } catch (eC) {}
         },
         loadPending: function () {
           if (!S.token || !S.edit) { pendingLeave = []; approvedLeave = []; return Promise.resolve(pendingLeave); }
@@ -5783,97 +5815,118 @@ function afterImport_() {
     return { n: n, names: names };
   }
 
-  /* the days of this month with someone on leave, and the days waiting for a
-     month tab of their own, so the manager sees a short day before assigning */
-  function paintApproved(m, appr) {
-    var box = $("gridLeave");
-    if (!box) return;
-    var a = window.__app || {};
-    var canWrite = !!(a.leave && a.leave.writeNow && a.grid && a.grid.canEdit && a.grid.canEdit());
-    var rows = [], d, i;
-    for (d = 1; d <= m.days; d++) {
-      var parts = [], any = 0;
-      BLOCKS.forEach(function (b) {
-        var people = (m[b[0]] || []);
-        var c = leaveCount(people, appr, d);
-        if (c.n) any += c.n;
-        parts.push({ label: b[1], n: c.n, names: c.names });
+  /* the most people one section (Supervisors or Dealers) can have off on one
+     day. One number: the notice and the leave calendar both read it */
+  var LEAVE_LIMIT = 3;
+  try { window.__app.leaveLimit = LEAVE_LIMIT; } catch (eL) {}
+
+  /* the days of this month someone is on approved leave: the leave store's own
+     list, plus the V days already written in the month grid, so every account
+     sees the same days and not only the one that answers the requests */
+  function leaveDayMap(m, appr) {
+    var map = {}, k, src = (appr && appr.byPerson) ? appr.byPerson : {};
+    for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) map[k] = src[k];
+    BLOCKS.forEach(function (b) {
+      (m[b[0]] || []).forEach(function (p) {
+        var nm = clean(p[0]);
+        if (!nm) return;
+        var codes = String(p[1] === null || p[1] === undefined ? "" : p[1]).split(",");
+        for (var d = 1; d <= m.days; d++) {
+          if (String(codes[d - 1] || "").replace(/\s+/g, "").toUpperCase() !== "V") continue;
+          var key = nm.toLowerCase() + "|" + d;
+          if (!map[key]) map[key] = { name: nm, wrote: true };
+        }
       });
-      if (any) rows.push({ day: d, parts: parts });
-    }
-    if (!rows.length && !appr.other.length) return;
-    box.style.display = "";
-    box.appendChild(el("div", "lvpend-h", "Leave already approved"));
-    rows.forEach(function (r) {
-      var line = el("div", "lvappr-r");
-      line.appendChild(el("span", "lvappr-d", r.day + " " + MONTH_EN[m.m - 1]));
-      r.parts.forEach(function (p) {
-        var bit = el("span", "lvappr-s" + (p.n ? " on" : ""));
-        bit.appendChild(el("span", "", p.label));
-        bit.appendChild(el("span", "lvappr-n", String(p.n)));
-        if (p.names.length) bit.appendChild(el("span", "lvappr-who", "(" + p.names.join(", ") + ")"));
-        line.appendChild(bit);
-      });
-      box.appendChild(line);
     });
-    if (appr.other.length) {
-      box.appendChild(el("div", "lvpend-h", "Approved, waiting for that month's tab"));
-      appr.other.forEach(function (o) {
-        var line = el("div", "lvappr-r");
-        line.appendChild(el("span", "lvchipV", "V"));
-        line.appendChild(el("span", "lvappr-d", o.name));
-        line.appendChild(el("span", "lvappr-s", o.days.map(function (dd) {
-          return parseInt(dd.slice(8, 10), 10) + " " + MONTH_EN[parseInt(dd.slice(5, 7), 10) - 1] + " " + dd.slice(0, 4);
-        }).join(", ")));
-        box.appendChild(line);
-      });
-      if (canWrite) {
-        var b = el("button", "mini", "Write the waiting V");
-        b.type = "button";
-        b.addEventListener("click", function () {
-          b.disabled = true;
-          a.leave.writeNow().then(function (o) {
-            b.disabled = false;
-            var n = (o && o.written) || 0;
-            msg(n ? ("Wrote " + n + (n === 1 ? " day" : " days") + " as V in the month tab.") : "Nothing to write yet: those month tabs are still not there.", "");
-            return a.leave.loadPending().then(function () { render(); });
-          }).catch(function (e) {
-            b.disabled = false;
-            msg("Not written: " + String((e && e.message) || e), "err");
-          });
-        });
-        box.appendChild(b);
-      }
-    }
-    box.appendChild(el("div", "lvpend-s", "A day with someone on leave shows V in the grid, and the V is written in the sheet once that month tab exists."));
+    return map;
   }
 
-  /* the waiting requests, so the manager sees them while building the month */
-  function paintPending(m) {
-    /* the manager answers leave requests on the Leave tab only: the month keeps
-       the grid and nothing else */
-    var box = $("gridLeave");
-    if (box) { box.innerHTML = ""; box.style.display = "none"; }
-    return;
+  /* the days of this month someone asked for and is still waiting for an answer */
+  function pendingDayMap(m) {
     var a = window.__app || {};
-    var list = (a.leave && a.leave.pending) ? a.leave.pending() : [];
-    box.innerHTML = "";
-    if (!list.length) { box.style.display = "none"; return; }
-    box.style.display = "";
-    box.appendChild(el("div", "lvpend-h", list.length === 1 ? "1 leave request waiting" : list.length + " leave requests waiting"));
+    var list = (a.leave && a.leave.pending) ? (a.leave.pending() || []) : [];
+    var label = monthLabel(m), out = {};
     list.forEach(function (r) {
-      var line = el("div", "lvpend-r");
-      line.appendChild(el("span", "lvpend-n", r.name));
-      line.appendChild(el("span", "lvpend-d", (r.days || []).map(function (d) {
-        var y = String(d).slice(0, 4);
-        var mo = parseInt(String(d).slice(5, 7), 10);
-        var n = parseInt(String(d).slice(8, 10), 10);
-        return n + " " + MONTH_EN[mo - 1] + (y === String(m.y) ? "" : " " + y);
-      }).join(", ")));
-      box.appendChild(line);
+      var who = clean(r.person || r.name || "");
+      if (!who) return;
+      (r.days || []).forEach(function (d) {
+        d = String(d);
+        var lab = MONTH_EN[parseInt(d.slice(5, 7), 10) - 1] + " " + d.slice(0, 4);
+        if (lab !== label) return;
+        out[who.toLowerCase() + "|" + parseInt(d.slice(8, 10), 10)] = who;
+      });
     });
-    box.appendChild(el("div", "lvpend-s", "A day in this month is outlined in the grid below. Answer the request in the Leave tab."));
+    return out;
   }
+
+  /* who is off each day of this month, by section: accepted, and still waiting */
+  function leaveLoad(m, appr) {
+    var seen = leaveDayMap(m, appr), pend = pendingDayMap(m), out = {}, d;
+    for (d = 1; d <= m.days; d++) out[d] = { sup: { ap: [], pd: [] }, deal: { ap: [], pd: [] } };
+    BLOCKS.forEach(function (b) {
+      (m[b[0]] || []).forEach(function (p) {
+        var nm = clean(p[0]);
+        if (!nm) return;
+        for (var dd = 1; dd <= m.days; dd++) {
+          var key = nm.toLowerCase() + "|" + dd;
+          if (seen[key]) out[dd][b[0]].ap.push(nm);
+          else if (pend[key]) out[dd][b[0]].pd.push(nm);
+        }
+      });
+    });
+    return out;
+  }
+  /* the leave calendar asks for the same numbers */
+  window.__app.leaveLoad = function (m) {
+    var appr = { byPerson: {}, other: [] };
+    try { appr = approvedDays(m); } catch (e) { appr = { byPerson: {}, other: [] }; }
+    return leaveLoad(m, appr);
+  };
+
+  /* the names behind a tapped day, one line for each section that has any */
+  function namesLine(label, cell) {
+    var line = el("div", "lvnames-r");
+    line.appendChild(el("span", "lvnames-l", label));
+    if (cell.ap.length) {
+      var ap = el("span", "lvnames-a");
+      ap.appendChild(el("span", "lvnames-w", "Approved"));
+      ap.appendChild(el("span", "", cell.ap.join(", ")));
+      line.appendChild(ap);
+    }
+    if (cell.pd.length) {
+      var pd = el("span", "lvnames-p");
+      pd.appendChild(el("span", "lvnames-w", "Waiting"));
+      pd.appendChild(el("span", "", cell.pd.join(", ")));
+      line.appendChild(pd);
+    }
+    return line;
+  }
+
+  /* the Leave calendar draws one day here when its cell is tapped: the names
+     that hold that day, with the state of each one */
+  window.__app.leaveDay = function (box, m, load, day, action) {
+    if (!box) return;
+    box.innerHTML = "";
+    if (!m || !load || !day) { box.style.display = "none"; return; }
+    var cell = load[day] || { sup: { ap: [], pd: [] }, deal: { ap: [], pd: [] } };
+    var any = cell.sup.ap.length + cell.sup.pd.length + cell.deal.ap.length + cell.deal.pd.length;
+    if (!any && !(action && action.label)) { box.style.display = "none"; return; }
+    box.style.display = "";
+    box.appendChild(el("div", "lvpend-h", day + " " + MONTH_EN[m.m - 1]));
+    if (!any) box.appendChild(el("div", "lvpend-s", "Nobody booked that day"));
+    BLOCKS.forEach(function (b) {
+      var c = cell[b[0]];
+      if (!c.ap.length && !c.pd.length) return;
+      box.appendChild(namesLine(b[1], c));
+    });
+    /* the day is picked here, never by the tap that opens it */
+    if (action && action.label) {
+      var btn = el("button", "btn lvmore", action.label);
+      btn.type = "button";
+      btn.addEventListener("click", function () { if (action.go) action.go(); });
+      box.appendChild(btn);
+    }
+  };
 
   function render() {
     var host = $("gridBody");
@@ -5888,8 +5941,6 @@ function afterImport_() {
     var editing = canEdit();
     var pend = pendingDays(m);
     var appr = approvedDays(m);
-    paintPending(m);
-    paintApproved(m, appr);
     var mbox = $("gridMsg");
     if (editing && !(mbox && mbox.textContent)) {
       msg("Tap a code to change it. Every change is saved in the sheet with your name and the time.", "");
@@ -6138,6 +6189,7 @@ function afterImport_() {
       fillPicks();
       render();
     });
+    /* the Day screen has its own month, and the notice follows it */
     $("gridName").addEventListener("change", function () {
       picks = readPicks();
       var cl = $("gridClear");
@@ -7379,13 +7431,58 @@ function afterImport_() {
   }
 
   /* ---------- the month calendar: tap the days, tap again to take one back ---------- */
-  var calY = 0, calM = 0, calBusy = {}, calOff = {};
+  var calY = 0, calM = 0, calBusy = {}, calOff = {}, calFull = {}, calOpen = "";
+  /* the two sections, with the letter each one shows in a day cell */
+  var CAL_SEC = [["sup", "S"], ["deal", "D"]];
+  /* leave is booked one month ahead: the next calendar month, and nothing else */
+  function bookableMonth() {
+    var n = new Date(), y = n.getFullYear(), m = n.getMonth() + 2;
+    if (m > 12) { m = 1; y++; }
+    return { y: y, m: m };
+  }
+  function canBook() {
+    var b = bookableMonth();
+    return calY === b.y && calM === b.m;
+  }
+  /* the hint and the request controls say which month is the bookable one */
+  function paintBookState(book) {
+    var h = $("leaveHint");
+    if (h) {
+      h.innerHTML = "";
+      if (book) h.appendChild(document.createTextNode("Select the requested leave days"));
+      else {
+        var b = bookableMonth();
+        h.appendChild(el("span", "", "View only. Booking is open for"));
+        h.appendChild(document.createTextNode(" "));
+        h.appendChild(el("span", "", MONTH_EN[b.m - 1] + " " + b.y));
+      }
+    }
+    var chips = $("leaveChips"), note = $("leaveNote"), sendBtn = $("leaveSend");
+    var sendRow = sendBtn ? sendBtn.parentNode : null;
+    if (chips) chips.style.display = book ? "" : "none";
+    if (note) note.style.display = book ? "" : "none";
+    if (sendRow) sendRow.style.display = book ? "" : "none";
+  }
+  /* the most people one section can have off on one day, set in one place */
+  function leaveLimit() { return (window.__app && window.__app.leaveLimit) || 3; }
+  function monthAt(y, mo) {
+    var ms = (window.__app && window.__app.months) ? window.__app.months() : [];
+    for (var i = 0; i < ms.length; i++) if (ms[i] && ms[i].y === y && ms[i].m === mo) return ms[i];
+    return null;
+  }
+  function sectionOf(person, mm) {
+    var low = String(person || "").toLowerCase(), i;
+    if (!mm || !low) return "";
+    for (i = 0; i < (mm.sup || []).length; i++) if (String(mm.sup[i][0]).toLowerCase() === low) return "sup";
+    for (i = 0; i < (mm.deal || []).length; i++) if (String(mm.deal[i][0]).toLowerCase() === low) return "deal";
+    return "";
+  }
   var CAL_WD = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
   function p2(n) { return (n < 10 ? "0" : "") + n; }
 
   function calStart() {
-    var n = new Date();
-    if (!calY) { calY = n.getFullYear(); calM = n.getMonth() + 1; }
+    /* the calendar opens on the month that can be booked */
+    if (!calY) { var b = bookableMonth(); calY = b.y; calM = b.m; }
     paintCal();
   }
 
@@ -7449,6 +7546,42 @@ function afterImport_() {
       CAL_WD.forEach(function (w) { wk.appendChild(el("span", "lvcal-wd", w)); });
     }
     calTaken();
+    /* what each section already holds that day: accepted plus still waiting */
+    calFull = {};
+    var load = {}, secC = "";
+    var mmC = monthAt(calY, calM);
+    try {
+      if (mmC && window.__app.leaveLoad) load = window.__app.leaveLoad(mmC) || {};
+      secC = sectionOf(chosenPerson(), mmC);
+    } catch (eLD) { load = {}; secC = ""; }
+    var book = canBook();
+    if (g) { if (book) g.classList.remove("ro"); else g.classList.add("ro"); }
+    paintBookState(book);
+    /* the day opened under the calendar belongs to the month on show */
+    var openDay = 0;
+    if (calOpen && mmC) {
+      var oy = parseInt(calOpen.slice(0, 4), 10), om = parseInt(calOpen.slice(5, 7), 10);
+      if (oy === mmC.y && om === mmC.m) openDay = parseInt(calOpen.slice(8, 10), 10);
+    }
+    if (!openDay) calOpen = "";
+    try {
+      if (window.__app.leaveDay) {
+        var action = null;
+        if (openDay) {
+          var ok = calY + "-" + p2(calM) + "-" + p2(openDay);
+          var canAdd = book && !calOff[ok] && !calBusy[ok] && !calFull[ok] && ok >= todayKey();
+          if (canAdd) {
+            action = {
+              label: picked.indexOf(ok) >= 0 ? "Remove this day" : "Add this day",
+              go: (function (kk) {
+                return function () { toggleDay(kk); };
+              })(ok)
+            };
+          }
+        }
+        window.__app.leaveDay($("leaveNotice"), mmC, load, openDay, action);
+      }
+    } catch (eLN) {}
     g.innerHTML = "";
     var first = new Date(calY, calM - 1, 1).getDay();
     var days = new Date(calY, calM, 0).getDate();
@@ -7460,15 +7593,41 @@ function afterImport_() {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "lvcal-d";
-      b.textContent = String(d);
       b.dataset.day = k;
+      b.appendChild(el("span", "lvcal-n", String(d)));
+      /* the small count of the people booked that day, one per section */
+      var cell = load[d] || { sup: { ap: [], pd: [] }, deal: { ap: [], pd: [] } };
+      var hasBook = false, line = el("span", "lvcal-c");
+      CAL_SEC.forEach(function (bb) {
+        var c = cell[bb[0]] || { ap: [], pd: [] };
+        var n = c.ap.length + c.pd.length;
+        if (!n) return;
+        hasBook = true;
+        line.appendChild(el("span", "lvcal-cc" + (n >= leaveLimit() ? " full" : ""), bb[1] + n));
+      });
+      if (hasBook) b.appendChild(line);
       if (k === today) b.classList.add("today");
       if (k < today) { b.classList.add("past"); b.disabled = true; }
-      if (calBusy[k]) { b.classList.add("busy"); b.title = calBusy[k]; b.disabled = true; }
+      if (calBusy[k]) { b.classList.add("busy"); b.title = calBusy[k]; }
       /* an X in the sheet is already a day off: it cannot be asked for */
-      if (calOff[k]) { b.classList.add("off"); b.title = "Already off that day"; b.disabled = true; }
+      if (calOff[k]) { b.classList.add("off"); b.title = "Already off that day"; }
+      /* three of this section are already off that day: the day is full for it */
+      var fullC = secC && cell[secC] && (cell[secC].ap.length + cell[secC].pd.length) >= leaveLimit();
+      if (fullC) {
+        calFull[k] = 1;
+        b.classList.add("full");
+        b.title = "This section is full that day";
+      }
       if (picked.indexOf(k) >= 0) b.classList.add("on");
-      if (!calOff[k]) b.addEventListener("click", function () { toggleDay(this.dataset.day); });
+      if (calOpen === k) b.classList.add("open");
+      /* a tap only opens and closes the names of that day; picking the day is
+         the button inside the opened panel */
+      b.addEventListener("click", function () {
+        var key = this.dataset.day;
+        if (key < todayKey()) return;
+        calOpen = (calOpen === key) ? "" : key;
+        paintCal();
+      });
       g.appendChild(b);
     }
     if (key) {
@@ -7483,11 +7642,18 @@ function afterImport_() {
         key.appendChild(el("span", "lvcal-kd off", ""));
         key.appendChild(el("span", "", "Already off (X)"));
       }
+      if (Object.keys(calFull).length) {
+        key.appendChild(el("span", "lvcal-kd full", ""));
+        key.appendChild(el("span", "", "Section full"));
+      }
+      key.appendChild(el("span", "lvcal-c lvcal-ckey", ""));
+      key.appendChild(el("span", "", "S = Supervisors, D = Dealers"));
     }
   }
 
   function toggleDay(k) {
     if (!k) return;
+    if (!canBook()) { msg("This month is view only", "err"); return; }
     if (k < todayKey()) { msg("That day has already passed.", "err"); return; }
     var at = picked.indexOf(k);
     if (at >= 0) {
@@ -7498,6 +7664,7 @@ function afterImport_() {
     }
     if (calOff[k]) { msg("That day is already off for this person.", "err"); return; }
     if (calBusy[k]) { msg("That day is already yours.", "err"); return; }
+    if (calFull[k]) { msg("This section is full that day", "err"); return; }
     if (picked.length >= MAX_DAYS) { msg("A request can hold up to " + MAX_DAYS + " days.", "err"); return; }
     picked.push(k);
     msg("");
@@ -7507,6 +7674,7 @@ function afterImport_() {
   function send() {
     var a = api();
     if (!a || busy) return;
+    if (!canBook()) { msg("This month is view only", "err"); return; }
     var who = chosenPerson();
     if (!picked.length) { msg("Add the day you want off first.", "err"); return; }
     busy = true;
