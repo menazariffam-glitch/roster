@@ -555,9 +555,12 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
 html[dir="rtl"] .lvnames{padding:1px 10px 6px 0;margin:0 2px 4px 0;border-left:0;border-right:2px solid rgba(0,0,0,.10)}
 .lvnames-r{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:12.5px;padding:1px 0}
 .lvnames-l{font-weight:800}
-.lvnames-a,.lvnames-p{display:inline-flex;gap:4px;align-items:baseline}
+.lvnames-a,.lvnames-p{display:inline;font-weight:700}
+.lvnames-e{display:inline-block;white-space:nowrap;margin:0 4px 0 4px}
 .lvnames-a{color:#8a4b00;font-weight:700}
 .lvnames-w{font-weight:700;opacity:.75}
+.lvnames-n{font-weight:700}
+.lvnames-t{font-size:11.5px;font-weight:600;opacity:.6;margin:0 1px 0 4px;white-space:nowrap}
 .lvcal-kd.off{background:var(--line)}
 .lvclr{margin-inline-start:auto;background:none;border:1px solid var(--line);border-radius:9px;
   padding:4px 9px;color:var(--muted);font:inherit;font-weight:700;font-size:12px;cursor:pointer}
@@ -5540,7 +5543,10 @@ function afterImport_() {
           try { if (window.__paintCal) window.__paintCal(); } catch (eC) {}
         },
         loadPending: function () {
-          if (!S.token || !S.edit) { pendingLeave = []; approvedLeave = []; return Promise.resolve(pendingLeave); }
+          /* every signed-in account reads the waiting list, not only the one
+             that answers requests: the leave calendar shows those days to
+             everyone in the section */
+          if (!S.token) { pendingLeave = []; approvedLeave = []; return Promise.resolve(pendingLeave); }
           return api({ action: "leave" }).then(function (o) {
             pendingLeave = (o && o.pending) || [];
             approvedLeave = (o && o.approved) || [];
@@ -5813,7 +5819,8 @@ function afterImport_() {
         /* a day of another month only waits for a tab when it is not written yet */
         if (lab !== label) { if (!(list[i].wrote && list[i].wrote[d] === "1")) away.push(d); continue; }
         out.byPerson[who.toLowerCase() + "|" + n] = {
-          name: who, wrote: !!(list[i].wrote && list[i].wrote[d] === "1")
+          name: who, wrote: !!(list[i].wrote && list[i].wrote[d] === "1"),
+          at: String(list[i].at || ""), ts: Number(list[i].ts) || 0
         };
       }
       if (away.length) out.other.push({ name: who, days: away });
@@ -5871,7 +5878,9 @@ function afterImport_() {
         d = String(d);
         var lab = MONTH_EN[parseInt(d.slice(5, 7), 10) - 1] + " " + d.slice(0, 4);
         if (lab !== label) return;
-        out[who.toLowerCase() + "|" + parseInt(d.slice(8, 10), 10)] = who;
+        out[who.toLowerCase() + "|" + parseInt(d.slice(8, 10), 10)] = {
+          name: who, at: String(r.at || ""), ts: Number(r.ts) || 0
+        };
       });
     });
     return out;
@@ -5887,11 +5896,23 @@ function afterImport_() {
         if (!nm) return;
         for (var dd = 1; dd <= m.days; dd++) {
           var key = nm.toLowerCase() + "|" + dd;
-          if (seen[key]) out[dd][b[0]].ap.push(nm);
-          else if (pend[key]) out[dd][b[0]].pd.push(nm);
+          if (seen[key]) out[dd][b[0]].ap.push({ n: nm, at: seen[key].at || "", ts: seen[key].ts || 0 });
+          else if (pend[key]) out[dd][b[0]].pd.push({ n: nm, at: pend[key].at || "", ts: pend[key].ts || 0 });
         }
       });
     });
+    /* who asked first comes first; an entry with no time goes last */
+    for (d = 1; d <= m.days; d++) {
+      ["sup", "deal"].forEach(function (k) {
+        ["ap", "pd"].forEach(function (t) {
+          out[d][k][t].sort(function (p, q) {
+            var a = p.ts || 9007199254740991, b = q.ts || 9007199254740991;
+            if (a !== b) return a - b;
+            return String(p.at).localeCompare(String(q.at));
+          });
+        });
+      });
+    }
     return out;
   }
   /* the leave calendar asks for the same numbers */
@@ -5902,21 +5923,37 @@ function afterImport_() {
   };
 
   /* the names behind a tapped day, one line for each section that has any */
+  /* the date and time a request was made, short: "15 Dec, 02:41" */
+  function askedAt(at) {
+    var v = String(at || "");
+    if (!v) return "";
+    var d = v.slice(0, 10), t = v.slice(11, 16);
+    var y = parseInt(d.slice(0, 4), 10), mo = parseInt(d.slice(5, 7), 10), n = parseInt(d.slice(8, 10), 10);
+    if (!y || !mo || !n) return v;
+    return n + " " + MONTH_EN[mo - 1] + (t ? ", " + t : "");
+  }
   function namesLine(label, cell) {
     var line = el("div", "lvnames-r");
     line.appendChild(el("span", "lvnames-l", label));
-    if (cell.ap.length) {
-      var ap = el("span", "lvnames-a");
-      ap.appendChild(el("span", "lvnames-w", "Approved"));
-      ap.appendChild(el("span", "", cell.ap.join(", ")));
-      line.appendChild(ap);
+    function names(kind, list, word) {
+      var box = el("span", kind);
+      box.appendChild(el("span", "lvnames-w", word));
+      list.forEach(function (p, i) {
+        var nm = (p && typeof p === "object") ? p.n : String(p);
+        var at = (p && typeof p === "object") ? p.at : "";
+        /* a name and its time stay on one line together */
+        var one = el("span", "lvnames-e");
+        one.appendChild(el("span", "lvnames-n", nm));
+        /* the same wording the manager card uses; an old entry with no time
+           keeps its name and gets no time */
+        if (at) one.appendChild(el("span", "lvnames-t", "Asked " + askedAt(at)));
+        if (i < list.length - 1) one.appendChild(document.createTextNode(","));
+        box.appendChild(one);
+      });
+      return box;
     }
-    if (cell.pd.length) {
-      var pd = el("span", "lvnames-p");
-      pd.appendChild(el("span", "lvnames-w", "Waiting"));
-      pd.appendChild(el("span", "", cell.pd.join(", ")));
-      line.appendChild(pd);
-    }
+    if (cell.ap.length) line.appendChild(names("lvnames-a", cell.ap, "Approved"));
+    if (cell.pd.length) line.appendChild(names("lvnames-p", cell.pd, "Waiting"));
     return line;
   }
 
@@ -7735,6 +7772,55 @@ function afterImport_() {
     return out.join(", ");
   }
 
+  /* Accept, reject and cancel change the list on the spot, and the server's
+     own copy is read again quietly behind them: no round trip stands between
+     the click and the card moving. */
+  function leaveRows(kind) {
+    try { return ((window.__app.leave[kind]() || [])).slice(); } catch (e) { return []; }
+  }
+  function cloneRow(r) {
+    var o = {}, k;
+    for (k in r) if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k];
+    return o;
+  }
+  function leavePaint(pend, appr) {
+    try { window.__app.leave.cache({ pending: pend || [], approved: appr || [] }); } catch (e) {}
+  }
+  function leaveApplyLocal(req, yes, days) {
+    var key = String(req.id || ""), take = days || [], who = String(req.person || req.name || "");
+    var pend = [], appr = leaveRows("approved");
+    leaveRows("pending").forEach(function (r) {
+      if (String(r.id || "") !== key) { pend.push(r); return; }
+      if (!yes) return;
+      var left = (r.days || []).filter(function (d) { return take.indexOf(d) < 0; });
+      if (left.length) { var c = cloneRow(r); c.days = left; pend.push(c); }
+    });
+    if (yes) {
+      var hit = null;
+      appr = appr.filter(function (r) { if (String(r.id || "") === key) { hit = cloneRow(r); return false; } return true; });
+      if (!hit) hit = { id: key, person: who, name: who, wrote: {}, at: req.at || "", ts: req.ts || 0 };
+      hit.days = (hit.days || []).concat(take.filter(function (d) { return (hit.days || []).indexOf(d) < 0; }));
+      appr.push(hit);
+    }
+    leavePaint(pend, appr);
+  }
+  function leaveDropLocal(req) {
+    var key = String(req.id || "");
+    leavePaint(
+      leaveRows("pending").filter(function (r) { return String(r.id || "") !== key; }),
+      leaveRows("approved").filter(function (r) { return String(r.id || "") !== key; })
+    );
+  }
+  function leaveCancelDayLocal(id, day) {
+    var key = String(id || ""), out = [];
+    leaveRows("approved").forEach(function (r) {
+      if (String(r.id || "") !== key) { out.push(r); return; }
+      var left = (r.days || []).filter(function (d) { return String(d) !== String(day); });
+      if (left.length) { var c = cloneRow(r); c.days = left; out.push(c); }
+    });
+    leavePaint(leaveRows("pending"), out);
+  }
+
   function decide(req, yes, force, days) {
     var a = api();
     if (!a || busy) return;
@@ -7771,9 +7857,11 @@ function afterImport_() {
       } else {
         msg("Accepted " + n + " of " + m + " days for " + req.name + ". Written as V in the month tab.", "");
       }
+      try { leaveApplyLocal(req, yes, take); } catch (eL1) {}
+      try { render(); } catch (eL2) {}
       if (balName && balName === (req.person || req.name)) loadBal(req.person || req.name, req.name);
-      refreshAcct();
-      return load();
+      setTimeout(function () { try { refreshAcct(); } catch (eL3) {} load(); }, 700);
+      return Promise.resolve();
     }).catch(function (e) {
       busy = false;
       pill("Live", "");
@@ -7799,8 +7887,9 @@ function afterImport_() {
       } else {
         msg("Request cancelled." + (cleared.length ? " The V was cleared from the month tab." : ""), "");
       }
-      refreshAcct();
-      return load();
+      try { leaveDropLocal(r); render(); } catch (eL5) {}
+      setTimeout(function () { try { refreshAcct(); } catch (eL6) {} load(); }, 700);
+      return Promise.resolve();
     }).catch(function (e) {
       busy = false;
       pill("Live", "");
@@ -8265,7 +8354,10 @@ function afterImport_() {
           var self = this, a2 = api();
           if (!a2 || !a2.cancelDay) return;
           self.disabled = true;
-          a2.cancelDay(r.id, d).then(function () { return load(); }).catch(function (e) {
+          a2.cancelDay(r.id, d).then(function () {
+            try { leaveCancelDayLocal(r.id, d); render(); } catch (eL4) {}
+            setTimeout(load, 700);
+          }).catch(function (e) {
             self.disabled = false;
             msg(String((e && e.message) || e), "err");
           });
