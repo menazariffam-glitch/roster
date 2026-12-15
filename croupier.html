@@ -1080,22 +1080,32 @@ if (typeof module !== 'undefined') module.exports = CT;
      under 1 - the six cells to their left then narrow to two thirds. */
   var BOT_ALIGN6 = true;
 
+  /* 37 pockets: 15 along the top, 3 round the right end (3, 26, 0), 15 along the
+     bottom, 4 round the left end (8, 23, 10 and 5). CT.RING still lists them in
+     wheel order, so index 0 is 5 in the left end and index 16 is 3 in the right end. */
+  var CAP_ANG = {
+    0: [225, 270], 16: [-90, -30], 17: [-30, 30], 18: [30, 90],
+    34: [90, 135], 35: [135, 180], 36: [180, 225]
+  };
+  function isLeftCap(i) { return i === 0 || i >= 34; }
+  function isCap(i) { return CAP_ANG[i] !== undefined; }
+
   function ringGeom(W, H, T) {
-    var R = H / 2, cy = H / 2, xs = R, xe = W - R, u = (xe - xs) / 17, i, x;
-    var top = [], bot = [];
-    for (i = 0; i < 17; i++) top.push([xs + i * u, xs + (i + 1) * u]);
-    if (BOT_ALIGN6) {
-      x = xs;
-      for (i = 0; i < 6; i++) { bot.push([x, x + u * 2 / 3]); x += u * 2 / 3; }
-      for (i = 0; i < 3; i++) { bot.push([x, x + u * 5 / 3]); x += u * 5 / 3; }
-      for (i = 0; i < 8; i++) { bot.push([x, x + u]); x += u; }
-    } else {
-      for (i = 0; i < 17; i++) bot.push([xs + i * u, xs + (i + 1) * u]);
-    }
+    var R = H / 2, cy = H / 2, xs = R, xe = W - R, u = (xe - xs) / 15, i, x;
+    var top = [], bot = [], bw = [];
+    for (i = 0; i < 15; i++) top.push([xs + i * u, xs + (i + 1) * u]);
+    /* bottom, left to right: 30 11 36 13 27 | 6 34 17 | 25 2 21 4 19 | 15 32
+       the five on the left are narrow, the three ORPHELINS wide, so 6 sits under 1
+       and every box edge is vertical */
+    for (i = 0; i < 5; i++) bw.push(u * 3 / 5);
+    for (i = 0; i < 3; i++) bw.push(u * 5 / 3);
+    for (i = 0; i < 7; i++) bw.push(u);
+    x = xs;
+    for (i = 0; i < 15; i++) { bot.push([x, x + bw[i]]); x += bw[i]; }
     return {
       W: W, H: H, T: T, R: R, ri: R - T, cy: cy, xs: xs, xe: xe, u: u, top: top, bot: bot,
-      boxTop: [T, xs + 4 * u, xs + 9 * u, xs + 14 * u, W - T],
-      boxBot: [T, bot[6][0], bot[9][0], bot[14][0], W - T]
+      boxTop: [T, xs + 3 * u, xs + 8 * u, xs + 13 * u, W - T],
+      boxBot: [T, bot[5][0], bot[8][0], bot[13][0], W - T]
     };
   }
 
@@ -1130,28 +1140,37 @@ if (typeof module !== 'undefined') module.exports = CT;
   }
 
   function ringCell(g, i) {
-    var t, b;
-    if (i < 17) {
-      t = g.top[i];
+    var t, b, a, cx;
+    if (i >= 1 && i <= 15) {
+      t = g.top[i - 1];
       return 'M' + f(t[0]) + ' 0L' + f(t[1]) + ' 0L' + f(t[1]) + ' ' + f(g.T) + 'L' + f(t[0]) + ' ' + f(g.T) + 'Z';
     }
-    if (i === 17) return annulus(g.xe, g.cy, g.R, g.ri, -90 * D, 90 * D);
-    if (i < 34) {
-      b = g.bot[34 - i];
+    if (i >= 19 && i <= 33) {
+      b = g.bot[33 - i];
       return 'M' + f(b[0]) + ' ' + f(g.H - g.T) + 'L' + f(b[1]) + ' ' + f(g.H - g.T) +
         'L' + f(b[1]) + ' ' + f(g.H) + 'L' + f(b[0]) + ' ' + f(g.H) + 'Z';
     }
-    if (i === 35) return annulus(g.xs, g.cy, g.R, g.ri, 90 * D, 180 * D);
-    return annulus(g.xs, g.cy, g.R, g.ri, 180 * D, 270 * D);
+    a = CAP_ANG[i];
+    cx = isLeftCap(i) ? g.xs : g.xe;
+    return annulus(cx, g.cy, g.R, g.ri, a[0] * D, a[1] * D);
   }
 
   function ringCenter(g, i) {
-    var t, b, r = (g.R + g.ri) / 2, a;
-    if (i < 17) { t = g.top[i]; return [(t[0] + t[1]) / 2, g.T / 2]; }
-    if (i === 17) return [g.xe + r, g.cy];
-    if (i <= 34) { b = g.bot[34 - i]; return [(b[0] + b[1]) / 2, g.H - g.T / 2]; }
-    a = (i === 35 ? 135 : 225) * D;
-    return [g.xs + r * Math.cos(a), g.cy + r * Math.sin(a)];
+    var t, b, a, cx, m, r = (g.R + g.ri) / 2;
+    if (i >= 1 && i <= 15) { t = g.top[i - 1]; return [(t[0] + t[1]) / 2, g.T / 2]; }
+    if (i >= 19 && i <= 33) { b = g.bot[33 - i]; return [(b[0] + b[1]) / 2, g.H - g.T / 2]; }
+    a = CAP_ANG[i];
+    cx = isLeftCap(i) ? g.xs : g.xe;
+    m = (a[0] + a[1]) / 2 * D;
+    return [cx + r * Math.cos(m), g.cy + r * Math.sin(m)];
+  }
+
+  function cellW(g, i) {
+    var b, a;
+    if (i >= 1 && i <= 15) return g.u;
+    if (i >= 19 && i <= 33) { b = g.bot[33 - i]; return b[1] - b[0]; }
+    a = CAP_ANG[i];
+    return Math.abs(a[1] - a[0]) * D * ((g.R + g.ri) / 2);
   }
 
   /* opts: {answer: ring index to paint green, tapped: index he hit, numbers: label all} */
@@ -1192,7 +1211,8 @@ if (typeof module !== 'undefined') module.exports = CT;
     }
     for (i = 0; i < labels.length; i++) {
       c = ringCenter(g, labels[i].i);
-      out.push('<text class="pnum ' + labels[i].cls + '" x="' + f(c[0]) + '" y="' + f(c[1]) + '" font-size="' + numfs + '">' + CT.RING[labels[i].i] + '</text>');
+      var lfs = f(Math.min(H * 0.30, g.T * 0.66, cellW(g, labels[i].i) * 0.80));
+      out.push('<text class="pnum ' + labels[i].cls + '" x="' + f(c[0]) + '" y="' + f(c[1]) + '" font-size="' + lfs + '">' + CT.RING[labels[i].i] + '</text>');
     }
     host.innerHTML = out.join('');
     host.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
