@@ -557,6 +557,9 @@ html[dir="rtl"] .lvnames{padding:1px 10px 6px 0;margin:0 2px 4px 0;border-left:0
 .lvnames-l{font-weight:800}
 .lvnames-a,.lvnames-p{display:inline;font-weight:700}
 .lvnames-e{display:inline-block;white-space:nowrap;margin:0 4px 0 4px}
+/* the Challenge tab holds the croupier trainer as it is, in its own frame */
+#challengeWrap{width:100%}
+#challengeFrame{display:block;width:100%;height:calc(100vh - 230px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .lvnames-a{color:#8a4b00;font-weight:700}
 .lvnames-w{font-weight:700;opacity:.75}
 .lvnames-n{font-weight:700}
@@ -612,6 +615,7 @@ html[dir="rtl"] .lvnames{padding:1px 10px 6px 0;margin:0 2px 4px 0;border-left:0
     "Alerts": "التنبيهات",
     "Leave": "الإجازات",
     "Vacation": "الإجازات",
+    "Challenge": "تحدي",
     "Team": "الفريق",
     "Toggle dark mode": "تبديل الوضع الليلي",
     "Language": "اللغة",
@@ -1282,6 +1286,7 @@ html[dir="rtl"] .lvnames{padding:1px 10px 6px 0;margin:0 2px 4px 0;border-left:0
     <button id="segGrid" type="button" role="tab" aria-pressed="false">Month</button>
     <button id="segAlerts" type="button" role="tab" aria-pressed="false">Alerts</button>
     <button id="segLeave" type="button" role="tab" aria-pressed="false">Vacation</button>
+    <button id="segChallenge" type="button" role="tab" aria-pressed="false">Challenge</button>
     <button id="segTeam" type="button" role="tab" aria-pressed="false" style="display:none">Team</button>
   </div>
   <div id="alertBar" class="alertbar" style="display:none">
@@ -1386,6 +1391,16 @@ html[dir="rtl"] .lvnames{padding:1px 10px 6px 0;margin:0 2px 4px 0;border-left:0
     <div class="hint" id="alertNote" style="display:none">Only the managers can post. You see the alerts sent to everyone.</div>
     <div class="gvmsg" id="alertMsg" style="display:none"></div>
     <div id="alertList"></div>
+  </section>
+
+  <section class="card" id="challengeView" style="display:none">
+    <div class="gvhead">
+      <h2>Challenge</h2>
+      <span class="pill" id="challengeState">Trainer</span>
+    </div>
+    <div id="challengeWrap">
+      <iframe id="challengeFrame" title="Croupier trainer" src="about:blank"></iframe>
+    </div>
   </section>
 
   <section class="card" id="leaveView" style="display:none">
@@ -6167,7 +6182,7 @@ function afterImport_() {
   }
 
   function show(which) {
-    var dv = $("dayView"), gv = $("gridView"), av = $("alertsView"), tv = $("teamView"), lv = $("leaveView");
+    var dv = $("dayView"), gv = $("gridView"), av = $("alertsView"), tv = $("teamView"), lv = $("leaveView"), cv = $("challengeView");
     if (!dv || !gv || !av) return;
     if (which === "team") {
       var T = window.__app && window.__app.team;
@@ -6180,10 +6195,19 @@ function afterImport_() {
     av.style.display = which === "alerts" ? "" : "none";
     if (tv) tv.style.display = which === "team" ? "" : "none";
     if (lv) lv.style.display = which === "leave" ? "" : "none";
+    if (cv) cv.style.display = which === "challenge" ? "" : "none";
+    if (which === "challenge") {
+      /* the trainer is only fetched when the tab is opened, and it keeps its
+         own state once it is there */
+      var fr = $("challengeFrame");
+      var src = fr ? String(fr.getAttribute("src") || "") : "";
+      if (fr && (!src || src === "about:blank")) fr.setAttribute("src", "croupier.html");
+    }
     $("segDay").setAttribute("aria-pressed", which === "day" ? "true" : "false");
     $("segGrid").setAttribute("aria-pressed", which === "grid" ? "true" : "false");
     if ($("segAlerts")) $("segAlerts").setAttribute("aria-pressed", which === "alerts" ? "true" : "false");
     if ($("segLeave")) $("segLeave").setAttribute("aria-pressed", which === "leave" ? "true" : "false");
+    if ($("segChallenge")) $("segChallenge").setAttribute("aria-pressed", which === "challenge" ? "true" : "false");
     if ($("segTeam")) $("segTeam").setAttribute("aria-pressed", which === "team" ? "true" : "false");
     if (which === "grid") {
       var ms = $("monthSel");
@@ -6237,6 +6261,7 @@ function afterImport_() {
     $("segGrid").addEventListener("click", function () { show("grid"); });
     if ($("segAlerts")) $("segAlerts").addEventListener("click", function () { show("alerts"); });
     if ($("segLeave")) $("segLeave").addEventListener("click", function () { show("leave"); });
+    if ($("segChallenge")) $("segChallenge").addEventListener("click", function () { show("challenge"); });
     if ($("segTeam")) $("segTeam").addEventListener("click", function () { show("team"); });
     $("gridMonth").addEventListener("change", function () {
       cur = parseInt(this.value, 10) || 0;
