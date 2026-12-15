@@ -27,9 +27,10 @@
   --k-21:#be185d;--k-21b:#ffdfec;
   --k-12P:#a16207;--k-12Pb:#fdf0c8;
   --k-H:#b91c1c;--k-Hb:#ffe1e1;
+  --cardline:#9aabc0;
 }
 html[data-theme="dark"]{
-  --bg:#0a1019; --card:#151d2b; --text:#f2f6fc; --muted:#a3b3c6; --line:#27323f;
+  --bg:#0a1019; --card:#151d2b; --text:#f2f6fc; --muted:#a3b3c6; --line:#27323f; --cardline:#465a75;
   --accent:#2dd4bf; --accent-ink:#04201c; --chipbg:#1b2432; --chipon:#2dd4bf; --chiponink:#04201c;
   --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.35);
   --k-22:#fdba74;--k-22b:#4a2208;
@@ -334,6 +335,15 @@ html[lang="ar"] .seg button{font-size:12.5px}
 #teamView .gvhead h2{margin:0;flex:1;font-size:18px}
 #teamView .gvhint{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 2px 10px}
 #teamList .trow{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+/* each account is its own box, so nothing runs into the next person */
+#teamList .usercard{background:var(--card);border:1.5px solid var(--cardline);border-radius:16px;
+  padding:12px 14px;margin:0 0 14px;box-shadow:0 2px 4px rgba(10,18,32,.10)}
+#teamList .usercard:last-child{margin-bottom:2px}
+#teamList .usercard .trow{padding:0;border-bottom:0}
+#teamList .usercard .thead{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:2px}
+#teamList .usercard .linkfield{margin-top:10px}
+#teamList .lvdelq{font-size:15px;font-weight:800;margin:0 0 4px}
+#teamList .usercard .lvset .mini.danger{margin-inline-start:auto}
 #teamList .thead{display:flex;align-items:center;gap:10px}
 #teamList .trow:last-child{border-bottom:0}
 #teamList .tname{font-size:15.5px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -6993,6 +7003,49 @@ function afterImport_() {
     });
   }
 
+  /* the names a linked sheet name can be: the people the month tabs carry, so
+     the shift codes and the section headings in column A stay out of the picker */
+  function peopleNames() {
+    var out = [], seen = {}, ms = [];
+    try { ms = (window.__app && window.__app.months) ? (window.__app.months() || []) : []; } catch (e0) { ms = []; }
+    function add(nm) {
+      var n = String(nm || "").replace(/\s+/g, " ").trim();
+      if (!n) return;
+      var k = n.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(n);
+    }
+    ms.forEach(function (m) {
+      ["sup", "deal"].forEach(function (g) {
+        (m && m[g] ? m[g] : []).forEach(function (r) { if (r) add(r[0]); });
+      });
+    });
+    if (!out.length) {
+      /* the month data has not arrived yet: the server list through the same rules */
+      (sheetNames || []).forEach(function (raw) {
+        var nm = String(raw || "").replace(/\s+/g, " ").trim();
+        if (!nm) return;
+        if (/^(supervisor|supervisors|dealer|dealers|day|name|total)$/i.test(nm)) return;
+        if (/^(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sunday|monday|tuesday|wednesday|thursday|friday|saturday)$/i.test(nm)) return;
+        if (/^\d+$/.test(nm)) return;
+        if (nm.length <= 3 && nm === nm.toUpperCase()) return;
+        add(nm);
+      });
+    }
+    out.sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+    return out;
+  }
+  /* the person's own link stays on the list even when it is not one of the names */
+  function linkOptions(p) {
+    var list = peopleNames(), cur = String((p && p.link) || "");
+    if (cur) {
+      var has = list.some(function (n) { return n.toLowerCase() === cur.toLowerCase(); });
+      if (!has) list.unshift(cur);
+    }
+    return list;
+  }
+
   function render() {
     var box = $("teamList");
     if (!box) return;
@@ -7009,13 +7062,34 @@ function afterImport_() {
     var list = shown();
     if (!list.length) { box.appendChild(el("div", "empty", "No account matches that.")); return; }
     list.forEach(function (p) {
+      var card = el("div", "usercard");
       var row = el("div", "trow");
+      card.appendChild(row);
       var head = el("div", "thead");
       var nmBox = el("span", "tname", p.name);
       if (p.emp) nmBox.appendChild(el("span", "temp", " · " + p.emp));
       head.appendChild(nmBox);
       head.appendChild(el("span", tagClass(p.role), label(p.role)));
       row.appendChild(head);
+      /* the linked sheet name sits directly under the name, above the role buttons */
+      var lf = el("label", "field linkfield");
+      lf.appendChild(el("span", "", "Linked sheet name"));
+      var sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Sheet name for " + p.name);
+      var o0 = document.createElement("option");
+      o0.value = "";
+      o0.textContent = "Match by name";
+      sel.appendChild(o0);
+      linkOptions(p).forEach(function (n) {
+        var op = document.createElement("option");
+        op.value = n;
+        op.textContent = n;
+        sel.appendChild(op);
+      });
+      if (p.link) sel.value = p.link;
+      sel.addEventListener("change", function () { setLink(p, sel); });
+      lf.appendChild(sel);
+      row.appendChild(lf);
       var group = el("div", "roles");
       group.setAttribute("role", "group");
       group.setAttribute("aria-label", "Role for " + p.name);
@@ -7055,24 +7129,6 @@ function afterImport_() {
         db.addEventListener("click", function () { delRow(row, p); });
         lv.appendChild(db);
       }
-      var lf = el("label", "field linkfield");
-      lf.appendChild(el("span", "", "Linked sheet name"));
-      var sel = document.createElement("select");
-      sel.setAttribute("aria-label", "Sheet name for " + p.name);
-      var o0 = document.createElement("option");
-      o0.value = "";
-      o0.textContent = "Match by name";
-      sel.appendChild(o0);
-      (sheetNames || []).forEach(function (n) {
-        var op = document.createElement("option");
-        op.value = n;
-        op.textContent = n;
-        sel.appendChild(op);
-      });
-      if (p.link) sel.value = p.link;
-      sel.addEventListener("change", function () { setLink(p, sel); });
-      lf.appendChild(sel);
-      lv.appendChild(lf);
       row.appendChild(lv);
       if (p.role === "manager") {
         var gl = el("div", "gridline");
@@ -7086,7 +7142,7 @@ function afterImport_() {
         }
         row.appendChild(gl);
       }
-      box.appendChild(row);
+      box.appendChild(card);
     });
   }
 
@@ -7096,9 +7152,10 @@ function afterImport_() {
     if ($("delBox_" + p.name.replace(/\s+/g, "_"))) return;
     var box = el("div", "acctedit acctdel");
     box.id = "delBox_" + p.name.replace(/\s+/g, "_");
-    box.appendChild(el("div", "hint", "Delete " + p.name + "? The account, its password and its leave days go. This cannot be undone."));
+    box.appendChild(el("div", "lvdelq", "Delete " + p.name + "?"));
+    box.appendChild(el("div", "hint", "The account, its password and its leave days go. This cannot be undone."));
     var btns = el("div", "rowbtns");
-    var yes = el("button", "btn danger", "Yes, delete " + p.name);
+    var yes = el("button", "btn danger", "Delete");
     yes.type = "button";
     yes.addEventListener("click", function () {
       yes.disabled = true;
