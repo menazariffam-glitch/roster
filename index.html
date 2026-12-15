@@ -7864,7 +7864,7 @@ function afterImport_() {
       if (balName && balName === (req.person || req.name)) loadBal(req.person || req.name, req.name);
       /* one read five seconds later: a run of clicks never stacks reads on the
          script's own lock */
-      setTimeout(function () { try { refreshAcct(); } catch (eL3) {} load(); }, 5000);
+      setTimeout(function () { try { refreshAcct(); } catch (eL3) {} load(); autoKick(); }, 5000);
       return Promise.resolve();
     }).catch(function (e) {
       busy = false;
@@ -7893,7 +7893,7 @@ function afterImport_() {
       } else {
         msg("Request cancelled." + (cleared.length ? " The V was cleared from the month tab." : ""), "");
       }
-      setTimeout(function () { try { refreshAcct(); } catch (eL6) {} load(); }, 5000);
+      setTimeout(function () { try { refreshAcct(); } catch (eL6) {} load(); autoKick(); }, 5000);
       return Promise.resolve();
     }).catch(function (e) {
       busy = false;
@@ -8362,7 +8362,7 @@ function afterImport_() {
           self.disabled = true;
           try { leaveCancelDayLocal(r.id, d); render(); } catch (eL4) {}
           a2.cancelDay(r.id, d).then(function () {
-            setTimeout(load, 5000);
+            setTimeout(function () { load(); autoKick(); }, 5000);
           }).catch(function (e) {
             self.disabled = false;
             try { load(); } catch (eLu3) {}
@@ -8376,6 +8376,62 @@ function afterImport_() {
       abox.appendChild(row);
     });
   }
+
+  /* ---------- the page keeps itself current, quietly ---------- */
+  /* every 20 seconds, while the tab is visible and the person is not busy: one
+     read, and the screen is only touched when the lists actually changed */
+  var AUTO_MS = 20000, autoTimer = null, autoBusy = false;
+  function leaveSig(o) {
+    var f = function (r) {
+      return [r && r.id, (r && r.days ? r.days.join("+") : ""), r && r.at,
+        (r && r.wrote) ? JSON.stringify(r.wrote) : ""].join(":");
+    };
+    return ((o && o.pending) || []).map(f).sort().join("|") + "##" +
+      ((o && o.approved) || []).map(f).sort().join("|") + "##" +
+      ((o && o.mine) || []).map(f).sort().join("|");
+  }
+  function autoHold() {
+    if (busy || autoBusy) return true;        /* an action is in flight */
+    if (confirmReq) return true;              /* a confirmation is on screen */
+    if (calOpen) return true;                 /* a day's names are open */
+    if (picked && picked.length) return true; /* days are being chosen */
+    var ids = ["leaveNote", "leaveDay"], i, n;
+    for (i = 0; i < ids.length; i++) {
+      n = $(ids[i]);
+      if (n && String(n.value || "").trim()) return true;
+    }
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+    return false;
+  }
+  function autoKick() {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = setInterval(autoTick, AUTO_MS);
+  }
+  function autoTick() {
+    if (document.hidden || !signed()) return;
+    var lf = $("leaveForm");
+    if (lf && lf.offsetParent === null) return;   /* not on the Vacation tab */
+    if (autoHold()) return;
+    var a = api();
+    if (!a || !a.list) return;
+    autoBusy = true;
+    a.list().then(function (o) {
+      autoBusy = false;
+      /* the same lists mean the same screen: do not touch the page at all */
+      if (leaveSig(o) === leaveSig(data)) { data = o || null; return; }
+      data = o || null;
+      hiddenKeys = (o && o.hidden) || [];
+      try { if (window.__app.leave && window.__app.leave.cache) window.__app.leave.cache(o || {}); } catch (e1) {}
+      try { render(); } catch (e2) {}
+    }).catch(function () { autoBusy = false; /* quiet: the next tick tries again */ });
+  }
+  autoKick();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    autoKick();
+    autoTick();
+  });
 
   function render() {
     var on = signed();
@@ -8451,7 +8507,7 @@ function afterImport_() {
     if (started) return;
     started = true;
     if (window.__app) {
-      window.__app.leaveShown = function () { reset(); fillWho(); render(); load(); };
+      window.__app.leaveShown = function () { reset(); fillWho(); render(); load(); autoKick(); };
       window.__app.leaveHidden = function () {};
       window.__app.leaveChanged = function () {
         var v = $("leaveView");
