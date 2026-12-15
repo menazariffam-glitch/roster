@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Croupier Trainer</title>
@@ -67,6 +67,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .dbody{flex:1 1 auto;overflow-y:auto;padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
 .dbody::-webkit-scrollbar{display:none}
 .dbar2{flex:0 0 auto;padding:8px 12px 12px;border-top:1px solid rgba(255,255,255,.05);background:linear-gradient(180deg,rgba(7,10,14,0),#070A0E 30%)}
+/* the felt of the picture drill zooms on its own; the page round it never moves */
+#scrDrill[data-drill="picture"] .felt{touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
+.feltreset{position:absolute;right:7px;top:7px;z-index:4;display:none;height:24px;padding:0 9px;border-radius:9999px;
+  border:1px solid rgba(240,228,196,.4);background:rgba(6,10,14,.78);color:#F4E9C8;font:700 11px/1 Inter,sans-serif;
+  letter-spacing:.02em;cursor:pointer}
+.feltreset.on{display:block}
+
 /* wheel + felt */
 .wheelwrap{display:flex;justify-content:center}
 .wheel{width:166px;height:166px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
@@ -292,6 +299,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sbtn b{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
 .sbtn small{margin-left:auto;font-size:8.5px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#7E8B99}
 .sbtn.on{border-color:#E3C572;background:rgba(227,197,114,.1);box-shadow:inset 0 0 0 1px rgba(227,197,114,.22)}
+.sbtn .tk{margin-right:10px;width:20px;height:20px;border-radius:6px;border:1.5px solid #33414F;
+  color:#12190F;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  background:transparent;transition:background .12s,border-color .12s,color .12s}
+.sbtn.on .tk{background:#E3C572;border-color:#E3C572;color:#1A1300}
 .sbtn.on b{color:#F3D585}
 .sbtn.on small{color:#B99E63}
 .nbrow{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -337,8 +348,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   #scrDrill[data-drill="picture"] #fb{display:flex;flex-direction:column;min-height:0}
   #scrDrill[data-drill="picture"].answered #fb{flex:1 1 auto;min-height:0}
   #scrDrill[data-drill="picture"].answered .bigok{flex:1 1 auto}
-  #scrDrill[data-drill="picture"] .felt{padding:8px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-  #scrDrill[data-drill="picture"] .felt svg{width:100%;height:auto;max-height:100%;overflow:hidden}
+  #scrDrill[data-drill="picture"] .felt{padding:3px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;position:relative}
+  #scrDrill[data-drill="picture"] .felt svg{width:100%;height:auto;max-height:100%;overflow:hidden;display:block}
   #scrDrill[data-drill="picture"] .dbar2{padding:2px 12px 14px;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
   #scrDrill[data-drill="picture"].answered .dbar2{display:none}
   #scrDrill[data-drill="picture"] .keys{gap:9px;flex:1 1 auto;grid-template-rows:repeat(4,1fr)}
@@ -378,18 +389,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   #scrDrill[data-drill="picture"] .qhead{display:none}
   /* picture: table fills the left, keypad on the right, then the result strip and the
      chip value row run the full width under both of them */
-  #scrDrill[data-drill="picture"].on{grid-template-rows:auto minmax(0,1fr) auto;
+  #scrDrill[data-drill="picture"].on{grid-template-columns:1fr 258px;grid-template-rows:auto minmax(0,1fr) auto;
     grid-template-areas:"bar bar" "felt pad" "res res"}
   #scrDrill[data-drill="picture"] .colA{display:none}
   #scrDrill[data-drill="picture"] .dbody,
   #scrDrill[data-drill="picture"] .colB,
   #scrDrill[data-drill="picture"] .dbar2{display:contents}
-  #scrDrill[data-drill="picture"] .felt{grid-area:felt;margin:7px 10px;padding:8px;min-height:0;
+  #scrDrill[data-drill="picture"] .felt{grid-area:felt;margin:4px 6px;padding:3px;min-height:0;position:relative;
     display:flex;align-items:center;justify-content:center}
-  #scrDrill[data-drill="picture"] .felt svg{width:auto;height:100%;max-width:100%;max-height:100%;overflow:hidden}
+  #scrDrill[data-drill="picture"] .felt svg{width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;display:block}
   #scrDrill[data-drill="picture"] .ansrow{grid-area:res;margin:0 10px 7px;padding:6px 16px}
   #scrDrill[data-drill="picture"] .ansrow b{font-size:22px;min-height:24px}
-  #scrDrill[data-drill="picture"] .keys{grid-area:pad;margin:7px 10px;gap:7px;grid-template-rows:repeat(4,1fr)}
+  #scrDrill[data-drill="picture"] .keys{grid-area:pad;margin:5px 8px;gap:6px;grid-template-rows:repeat(4,1fr)}
   #scrDrill[data-drill="picture"] .key{height:auto;min-height:30px;font-size:18px}
   #scrDrill[data-drill="picture"] #fb{grid-area:pad;margin:6px 10px;display:flex;flex-direction:column;min-height:0}
   #scrDrill[data-drill="picture"] #fb .panel{padding:6px 9px 5px;flex:1 1 auto;min-height:0}
@@ -777,9 +788,23 @@ var CT = (function () {
      clockwise from 0, which is also its cell index in the strip. */
   function makeNeighbourQ(rng, s) {
     s = s || {};
-    var sec = SECTORS[s.sector] ? s.sector : 'voisins';
-    var n = pick(rng, SECTORS[sec]);
-    return { drill: 'neighbour', sector: sec, number: n, answer: RING.indexOf(n) };
+    var want = (s.sectors && s.sectors.length) ? s.sectors : (s.sector ? [s.sector] : ['voisins']);
+    var list = [], nums = [], i, k, sec, n;
+    for (i = 0; i < want.length; i++) {
+      if (SECTORS[want[i]] && list.indexOf(want[i]) === -1) list.push(want[i]);
+    }
+    if (!list.length) list = ['voisins'];
+    for (i = 0; i < list.length; i++) {
+      for (k = 0; k < SECTORS[list[i]].length; k++) {
+        if (nums.indexOf(SECTORS[list[i]][k]) === -1) nums.push(SECTORS[list[i]][k]);
+      }
+    }
+    n = pick(rng, nums);
+    sec = list[0];
+    for (i = 0; i < list.length; i++) {
+      if (SECTORS[list[i]].indexOf(n) !== -1) { sec = list[i]; break; }
+    }
+    return { drill: 'neighbour', sector: sec, sectors: list, number: n, answer: RING.indexOf(n) };
   }
 
   var MAKERS = { color: makeColorQ, table: makeTableQ, winning: makeWinningQ, picture: makePictureQ, neighbour: makeNeighbourQ };
@@ -967,28 +992,33 @@ if (typeof module !== 'undefined') module.exports = CT;
     return { x: ZW + c * 2 * CW + 2 * CW - 12, y: 3 * RH + OH + OH / 2 };
   }
 
+  function numLabel(s, x, y, txt) {
+    s.push('<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="middle" dominant-baseline="central" ' +
+      'font-size="9" font-weight="700" fill="#F2F6F8" stroke="rgba(6,10,14,.82)" stroke-width="2.4" ' +
+      'paint-order="stroke" stroke-linejoin="round" font-family="Inter,sans-serif">' + txt + '</text>');
+  }
   function buildTable(host, items, win, opts) {
-    var s = [], n, i;
+    var s = [], lab = [], n, i;
     cellRect(s, 0, 0, ZW, 3 * RH, '#0E7B48', 0.24);
-    label(s, ZW / 2, 3 * RH / 2, '0', 9, '#F2F6F8', true);
+    label(lab, ZW / 2, 3 * RH / 2, '0', 9, '#F2F6F8', true);
     for (n = 1; n <= 36; n++) {
       cellRect(s, ZW + CT.colOf(n) * CW, CT.rowOf(n) * RH, CW, RH, CT.isRed(n) ? '#B7332D' : '#1A1F25', 0.2);
-      label(s, ZW + (CT.colOf(n) + 0.5) * CW, (CT.rowOf(n) + 0.5) * RH, n, 9);
+      numLabel(lab, ZW + (CT.colOf(n) + 0.5) * CW, (CT.rowOf(n) + 0.5) * RH, n);
     }
     var outside = !(opts && opts.noOutside);
     for (i = 1; outside && i <= 3; i++) {
       cellRect(s, ZW + GW, CT.rowOf(i) * RH, OW, RH, 'rgba(255,255,255,.06)', 0.18);
-      label(s, ZW + GW + OW / 2, CT.rowOf(i) * RH + 10, '2:1', 6.4, '#D9E5EE', true);
+      label(lab, ZW + GW + OW / 2, CT.rowOf(i) * RH + 10, '2:1', 6.4, '#D9E5EE', true);
     }
     var dz = ['1st 12', '2nd 12', '3rd 12'];
     for (i = 0; outside && i < 3; i++) {
       cellRect(s, ZW + i * 4 * CW, 3 * RH, 4 * CW, OH, 'rgba(255,255,255,.06)', 0.18);
-      label(s, ZW + i * 4 * CW + 7, 3 * RH + OH / 2, dz[i], 7.4, '#D9E5EE', false, true);
+      label(lab, ZW + i * 4 * CW + 7, 3 * RH + OH / 2, dz[i], 7.4, '#D9E5EE', false, true);
     }
     var em = ['1-18', 'EVEN', 'RED', 'BLACK', 'ODD', '19-36'];
     for (i = 0; outside && i < 6; i++) {
       cellRect(s, ZW + i * 2 * CW, 3 * RH + OH, 2 * CW, OH, 'rgba(255,255,255,.06)', 0.18);
-      label(s, ZW + i * 2 * CW + 5.5, 3 * RH + OH * 1.5, em[i], 7.1, '#D9E5EE', false, true);
+      label(lab, ZW + i * 2 * CW + 5.5, 3 * RH + OH * 1.5, em[i], 7.1, '#D9E5EE', false, true);
     }
     if (win !== null && win !== undefined) {
       var hx = win === 0 ? 0 : ZW + CT.colOf(win) * CW;
@@ -1025,7 +1055,21 @@ if (typeof module !== 'undefined') module.exports = CT;
         /* keep the spread inside the layout, so no chip drifts off the felt */
         for (i = 0; i < pos.length; i++) {
           pos[i].x = Math.max(ZW + rr * 0.85, Math.min(ZW + GW - rr * 0.85, pos[i].x));
-          pos[i].y = Math.max(rr * 0.25, Math.min(3 * RH + rr * 0.35, pos[i].y));
+          pos[i].y = Math.max(rr * 0.85, Math.min(3 * RH - rr * 0.9, pos[i].y));
+        }
+        /* a chip never sits on the number of the cell it is on: nudge it off the label */
+        for (i = 0; i < pos.length; i++) {
+          for (j = 1; j <= 36; j++) {
+            var lx = ZW + (CT.colOf(j) + 0.5) * CW, ly = (CT.rowOf(j) + 0.5) * RH;
+            dx = pos[i].x - lx; dy = pos[i].y - ly;
+            var limX = 0.30 * CW + rr * 0.92, limY = 0.26 * RH + rr * 0.92;
+            if (Math.abs(dx) < limX && Math.abs(dy) < limY) {
+              if (Math.abs(dx) / limX >= Math.abs(dy) / limY) pos[i].x = lx + (dx < 0 ? -limX : limX);
+              else pos[i].y = ly + (dy < 0 ? -limY : limY);
+            }
+          }
+          pos[i].x = Math.max(ZW + rr * 0.85, Math.min(ZW + GW - rr * 0.85, pos[i].x));
+          pos[i].y = Math.max(rr * 0.85, Math.min(3 * RH - rr * 0.9, pos[i].y));
         }
         if (!moved) break;
       }
@@ -1041,7 +1085,7 @@ if (typeof module !== 'undefined') module.exports = CT;
           g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y + 0.9) + '" r="' + rr + '" fill="' + fill + '" opacity=".8"/>');
         }
         g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y) + '" r="' + rr + '" fill="' + fill + '" stroke="#fff" stroke-opacity=".92" stroke-width="1" stroke-dasharray="2.1 1.7"/>' +
-          '<text x="' + f(a.x) + '" y="' + f(a.y) + '" text-anchor="middle" dominant-baseline="central" font-size="' + (String(txt).length >= 3 ? 4.6 : (String(txt).length === 2 ? 5.4 : 6.1)) + '" font-weight="750" fill="#fff" font-family="Inter,sans-serif">' + txt + '</text></g>');
+          '<text x="' + f(a.x) + '" y="' + f(a.y) + '" text-anchor="middle" dominant-baseline="central" font-size="' + (String(txt).length >= 3 ? f(rr * 0.72) : (String(txt).length === 2 ? f(rr * 0.85) : f(rr * 0.95))) + '" font-weight="750" fill="#fff" font-family="Inter,sans-serif">' + txt + '</text></g>');
         s.push(g.join(''));
       }
     }
@@ -1052,7 +1096,9 @@ if (typeof module !== 'undefined') module.exports = CT;
         'font-size="9.4" font-weight="800" fill="#FFF6D8" stroke="rgba(6,10,14,.86)" stroke-width="2.6" ' +
         'paint-order="stroke" stroke-linejoin="round" font-family="Inter,sans-serif">' + win + '</text>');
     }
-    host.innerHTML = s.join('');
+    host.__chips = (typeof pos !== 'undefined' && pos) ? pos : null;
+    host.__chipsR = rr;
+    host.innerHTML = s.concat(lab).join('');
     host.setAttribute('viewBox', (opts && opts.vb) || '0 0 358 154');
   }
 
@@ -1420,16 +1466,38 @@ if (typeof module !== 'undefined') module.exports = CT;
   /* ---------------------------------------------------------------- neighbour setup */
   var NB_ORDER = ['zeroplay', 'tiers', 'voisins', 'orphans'];
 
+  function nbUnion(secs) {
+    var out = [], i, k, arr;
+    for (i = 0; i < secs.length; i++) {
+      arr = CT.SECTORS[secs[i]] || [];
+      for (k = 0; k < arr.length; k++) if (out.indexOf(arr[k]) === -1) out.push(arr[k]);
+    }
+    return out;
+  }
+
+  function nbHint(secs) {
+    var n = nbUnion(secs).length;
+    if (secs.length === 1) {
+      return 'One sector is picked: ' + CT.SECTOR_LABEL[secs[0]] + '. Every question shows a number from it, and you tap its pocket on the wheel ring.';
+    }
+    return secs.length + ' sectors are picked, ' + n + ' numbers in all. Every question shows a number from one of them, and you tap its pocket on the wheel ring.';
+  }
+
   function renderSetupNb() {
     var st = S.settings.neighbour;
-    if (!CT.SECTORS[st.sector]) st.sector = 'voisins';
-    var h = ['<div class="card"><div class="sl" style="margin-bottom:9px">Sector</div><div class="sbtns" id="segSectors">'];
+    if (!Array.isArray(st.sectors) || !st.sectors.length) {
+      st.sectors = (st.sector && CT.SECTORS[st.sector]) ? [st.sector] : ['voisins'];
+    }
+    st.sectors = st.sectors.filter(function (k) { return !!CT.SECTORS[k]; });
+    if (!st.sectors.length) st.sectors = ['voisins'];
+    var h = ['<div class="card"><div class="sl" style="margin-bottom:9px">Sectors</div><div class="sbtns" id="segSectors">'];
     NB_ORDER.forEach(function (k) {
-      h.push('<button data-v="' + k + '" class="sbtn' + (st.sector === k ? ' on' : '') + '"><b>' + CT.SECTOR_LABEL[k] +
-        '</b><small>' + CT.SECTORS[k].length + ' numbers</small></button>');
+      var on = st.sectors.indexOf(k) !== -1;
+      h.push('<button data-v="' + k + '" class="sbtn' + (on ? ' on' : '') + '" aria-pressed="' + on + '">' +
+        '<i class="tk">✓</i><b>' + CT.SECTOR_LABEL[k] + '</b><small>' + CT.SECTORS[k].length + ' numbers</small></button>');
     });
-    h.push('</div></div>');
-    h.push('<div class="nbstart"><div class="qhint">One sector is picked. Every question shows a number from it, and you tap its pocket on the wheel ring.</div>' +
+    h.push('</div><div class="ssub" style="margin-top:8px">Pick one or more. The questions come from everything you pick.</div></div>');
+    h.push('<div class="nbstart"><div class="qhint" id="nbHint">' + nbHint(st.sectors) + '</div>' +
       '<button class="btn gold" id="startBtn">Start</button>' +
       '<div class="foot">10 questions · 100 points each plus up to 150 for speed.</div></div>');
     $('setupBody').innerHTML = h.join('');
@@ -1437,12 +1505,273 @@ if (typeof module !== 'undefined') module.exports = CT;
     $('setupSub').textContent = 'Find the pocket on the wheel';
     Array.prototype.forEach.call($('segSectors').querySelectorAll('.sbtn'), function (b) {
       b.onclick = function () {
-        st.sector = b.getAttribute('data-v');
+        var k = b.getAttribute('data-v'), i = st.sectors.indexOf(k);
+        if (i === -1) st.sectors.push(k);
+        else if (st.sectors.length > 1) st.sectors.splice(i, 1);
+        else return;
         U.saveSettings();
-        Array.prototype.forEach.call($('segSectors').children, function (x) { x.classList.toggle('on', x === b); });
+        Array.prototype.forEach.call($('segSectors').children, function (x) {
+          var on = st.sectors.indexOf(x.getAttribute('data-v')) !== -1;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+        $('nbHint').textContent = nbHint(st.sectors);
       };
     });
     $('startBtn').onclick = function () { startDrill('neighbour'); };
+  }
+
+  /* The picture drill's table fills the felt it is given. Portrait keeps a window of
+     five columns round the winning number; landscape takes the window's width from the
+     shape of the felt, so the whole table height is shown, the felt is filled edge to
+     edge and the chips round the winning number are never cut off. */
+  function paintPictureTable() {
+    var q = S.q;
+    if (!q || S.drill !== 'picture') return;
+    var tEl = $('table');
+    if (!tEl) return;
+    var col = CT.colOf(q.winning) + 1;
+    var wide = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
+    var top = -4, bot = 3 * U.RH + 2, h = bot - top;
+    var from = Math.min(Math.max(1, col - 2), 8), zb = U.zoomBox(from, Math.min(12, from + 4));
+    var w = zb.w, x = zb.x, y = top;
+    if (wide) {
+      /* take the window's width from the shape of the felt, so the table fills it without
+         cropping */
+      var cw = tEl.clientWidth, ch = tEl.clientHeight;
+      w = cw > 40 && ch > 40 ? h * cw / ch : 11 * U.CW;
+      w = Math.max(9 * U.CW, Math.min(U.ZW + U.GW, w));
+      x = U.ZW + (col - 0.5) * U.CW - w / 2;
+    }
+    /* the window is placed on the cell the stack sits on, and never leaves the table */
+    var SPT = picStackCentre(q, tEl);
+    x = w >= U.GW ? U.ZW : Math.max(U.ZW, Math.min(U.ZW + U.GW - w, SPT.x - w / 2));
+    y = -4;
+    picVB = { x: x, y: y, w: w, h: h };
+    picS = picStackCentre(q, tEl);
+    U.buildTable(tEl, q.stacks, q.winning,
+      { vb: [x, y, w, h].join(' '), chipR: 7.2, gap: 2.2, noOutside: true });
+    tEl.setAttribute('preserveAspectRatio', wide ? 'xMidYMid meet' : 'xMidYMid slice');
+    bindFeltZoom();
+    picZ.cx = picS.x;
+    picZ.cy = picS.y;
+    picApply();
+    if (wide && !paintPictureTable.__pass) {
+      paintPictureTable.__pass = 1;
+      requestAnimationFrame(function () {
+        paintPictureTable.__pass = 0;
+        var cw2 = tEl.clientWidth, ch2 = tEl.clientHeight;
+        if (cw2 > 40 && ch2 > 40 && Math.abs(h * cw2 / ch2 - w) > 12) paintPictureTable();
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------- felt-only zoom */
+  /* Pinch, drag and double-tap inside the felt of the picture drill zoom that panel only:
+     the keypad and the rest of the page never move. It cannot be zoomed out past the
+     fitted view, and the small 1x button (or a double-tap when zoomed) goes back. */
+  var picVB = null, picS = null, picZ = { z: 1, cx: 0, cy: 0 };
+
+  /* the middle of the chip stack: the winning cell when there are no chips */
+  /* the cell the stack sits on: the felt centres on it, and the zoom keeps it in view */
+  /* the middle of the chip stack itself (chips spread outwards, so the cell centre is not it) */
+  function picStackBox(tEl) {
+    var c = tEl && tEl.__chips;
+    if (!c || !c.length) return null;
+    var r = (tEl.__chipsR || 5) + 1.4, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (var i = 0; i < c.length; i++) {
+      if (c[i].x - r < x0) x0 = c[i].x - r;
+      if (c[i].x + r > x1) x1 = c[i].x + r;
+      if (c[i].y - r < y0) y0 = c[i].y - r;
+      if (c[i].y + r > y1) y1 = c[i].y + r;
+    }
+    return { x0: x0, x1: x1, y0: y0, y1: y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  }
+  function picStackCentre(q, tEl) {
+    if (q.winning === 0) return { x: U.ZW / 2, y: 1.5 * U.RH };
+    return { x: U.ZW + (CT.colOf(q.winning) + 0.5) * U.CW, y: (CT.rowOf(q.winning) + 0.5) * U.RH };
+  }
+  /* the winning cell itself: the window must always show it whole, number and all */
+  function picCellBox(q) {
+    if (q.winning === 0) return { x0: 0, x1: U.ZW, y0: 0.5 * U.RH, y1: 2.5 * U.RH };
+    var c = CT.colOf(q.winning), r = CT.rowOf(q.winning);
+    return { x0: U.ZW + c * U.CW, x1: U.ZW + (c + 1) * U.CW, y0: r * U.RH, y1: (r + 1) * U.RH };
+  }
+
+  /* keep the stack inside the visible window, with a margin */
+  function picKeepStack() {
+    var b = picVB, s = picS;
+    if (!b || !s) return;
+    var w = b.w / picZ.z, h = b.h / picZ.z, mx = w * 0.20, my = h * 0.20;
+    var x0 = picZ.cx - w / 2, y0 = picZ.cy - h / 2;
+    if (s.x < x0 + mx) picZ.cx -= (x0 + mx) - s.x;
+    else if (s.x > x0 + w - mx) picZ.cx += s.x - (x0 + w - mx);
+    if (s.y < y0 + my) picZ.cy -= (y0 + my) - s.y;
+    else if (s.y > y0 + h - my) picZ.cy += s.y - (y0 + h - my);
+  }
+
+  function picApply() {
+    var tEl = $('table'), b = picVB;
+    if (!tEl || !b) return;
+    picZ.z = Math.max(1, Math.min(4, picZ.z));
+    var w = b.w / picZ.z, h = b.h / picZ.z;
+    if (!picZ.cx) { picZ.cx = picS ? picS.x : b.x + b.w / 2; picZ.cy = picS ? picS.y : b.y + b.h / 2; }
+    /* pan bounds are the table itself: every cell is reachable, and the felt never shows
+       empty space past the edge of the layout */
+    if (w <= U.GW) picZ.cx = Math.max(U.ZW + w / 2, Math.min(U.ZW + U.GW - w / 2, picZ.cx));
+    else picZ.cx = b.x + b.w / 2;
+    if (h <= 3 * U.RH) picZ.cy = Math.max(h / 2, Math.min(3 * U.RH - h / 2, picZ.cy));
+    else picZ.cy = b.y + b.h / 2;
+    /* the winning cell is always shown whole, with a margin, even where it sits at a corner */
+    if (S.q) {
+      var cb = picCellBox(S.q), mg = Math.min(w, h) * 0.06, ov = 5;
+      if (cb.x1 - cb.x0 + 2 * mg <= w) {
+        if (picZ.cx - w / 2 > cb.x0 - mg) picZ.cx = cb.x0 - mg + w / 2;
+        if (picZ.cx + w / 2 < cb.x1 + mg) picZ.cx = cb.x1 + mg - w / 2;
+        picZ.cx = Math.max(U.ZW - ov + w / 2, Math.min(U.ZW + U.GW + ov - w / 2, picZ.cx));
+      }
+      if (cb.y1 - cb.y0 + 2 * mg <= h) {
+        if (picZ.cy - h / 2 > cb.y0 - mg) picZ.cy = cb.y0 - mg + h / 2;
+        if (picZ.cy + h / 2 < cb.y1 + mg) picZ.cy = cb.y1 + mg - h / 2;
+        picZ.cy = Math.max(-ov + h / 2, Math.min(3 * U.RH + ov - h / 2, picZ.cy));
+      }
+    }
+    var vx = picZ.cx - w / 2, vy = picZ.cy - h / 2;
+    /* never leave the stack under the 1x button */
+    var btn = $('feltReset');
+    if (btn && picZ.z > 1.02 && picS) {
+      var r = tEl.getBoundingClientRect();
+      var k = Math.min(r.width / w, r.height / h) || 1;
+      var px = r.left + (r.width - w * k) / 2 + (picS.x - vx) * k;
+      var py = r.top + (r.height - h * k) / 2 + (picS.y - vy) * k;
+      var br = btn.getBoundingClientRect();
+      if (px > br.left - 30 && py < br.bottom + 30) {
+        picZ.cx = Math.max(picZ.cx, picS.x + w * 0.20);
+        picZ.cy = Math.min(picZ.cy, picS.y - h * 0.10);
+        if (w <= U.GW) picZ.cx = Math.max(U.ZW + w / 2, Math.min(U.ZW + U.GW - w / 2, picZ.cx));
+        if (h <= 3 * U.RH) picZ.cy = Math.max(h / 2, Math.min(3 * U.RH - h / 2, picZ.cy));
+        vx = picZ.cx - w / 2;
+        vy = picZ.cy - h / 2;
+      }
+    }
+    tEl.setAttribute('viewBox', [vx, vy, w, h].join(' '));
+    if (btn) btn.classList.toggle('on', picZ.z > 1.02);
+  }
+
+  function picPoint(tEl, clientX, clientY) {
+    var r = tEl.getBoundingClientRect();
+    var v = (tEl.getAttribute('viewBox') || '0 0 1 1').split(/[ ,]+/).map(Number);
+    var k = Math.min(r.width / v[2], r.height / v[3]) || 1;
+    return { x: v[0] + (clientX - r.left - (r.width - v[2] * k) / 2) / k,
+             y: v[1] + (clientY - r.top - (r.height - v[3] * k) / 2) / k, k: k };
+  }
+
+  function picZoomAt(z, px, py) {
+    if (!picVB) return;
+    var z0 = picZ.z || 1;
+    picZ.z = Math.max(1, Math.min(4, z));
+    var cx = picZ.cx || (picS ? picS.x : picVB.x + picVB.w / 2);
+    var cy = picZ.cy || (picS ? picS.y : picVB.y + picVB.h / 2);
+    if (px == null) { picZ.cx = picS ? picS.x : cx; picZ.cy = picS ? picS.y : cy; }
+    else {
+      picZ.cx = px + (cx - px) * (z0 / picZ.z);
+      picZ.cy = py + (cy - py) * (z0 / picZ.z);
+    }
+    picKeepStack();
+    picApply();
+  }
+
+  function bindFeltZoom() {
+    var felt = document.querySelector('#scrDrill[data-drill="picture"] .felt');
+    var tEl = $('table');
+    if (!felt || !tEl) return;
+    if (!felt.__pz) {
+      felt.__pz = 1;
+      var btn = document.createElement('button');
+      btn.id = 'feltReset';
+      btn.type = 'button';
+      btn.className = 'feltreset';
+      btn.textContent = '1x';
+      btn.setAttribute('aria-label', 'Reset zoom');
+      btn.addEventListener('click', function () {
+        picZ.z = 1;
+        picZ.cx = picS ? picS.x : 0;
+        picZ.cy = picS ? picS.y : 0;
+        picApply();
+      });
+      felt.appendChild(btn);
+      var pinch = null, drag = null, lastTap = 0, tapPt = null;
+      felt.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) {
+          var a = e.touches[0], b2 = e.touches[1];
+          pinch = { d: Math.sqrt(Math.pow(a.clientX - b2.clientX, 2) + Math.pow(a.clientY - b2.clientY, 2)), z: picZ.z,
+                    m: picPoint(tEl, (a.clientX + b2.clientX) / 2, (a.clientY + b2.clientY) / 2) };
+          drag = null;
+        } else if (e.touches.length === 1) {
+          var p = picPoint(tEl, e.touches[0].clientX, e.touches[0].clientY);
+          drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, cx: picZ.cx, cy: picZ.cy,
+                   t: Date.now(), moved: false, k: p.k };
+          tapPt = p;
+        }
+      }, { passive: true });
+      felt.addEventListener('touchmove', function (e) {
+        if (pinch && e.touches.length === 2) {
+          var a = e.touches[0], b2 = e.touches[1];
+          var d = Math.sqrt(Math.pow(a.clientX - b2.clientX, 2) + Math.pow(a.clientY - b2.clientY, 2));
+          if (pinch.d > 4) picZoomAt(pinch.z * d / pinch.d, pinch.m.x, pinch.m.y);
+          e.preventDefault();
+          return;
+        }
+        if (drag && e.touches.length === 1 && picZ.z > 1.02) {
+          var dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+          if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+          picZ.cx = drag.cx - dx / (drag.k || 1);
+          picZ.cy = drag.cy - dy / (drag.k || 1);
+          picApply();
+          e.preventDefault();
+        }
+      }, { passive: false });
+      felt.addEventListener('touchend', function () {
+        if (pinch) { pinch = null; drag = null; return; }
+        if (drag && !drag.moved && Date.now() - drag.t < 260 && tapPt) {
+          var now = Date.now();
+          if (now - lastTap < 340) {
+            if (picZ.z > 1.02) { picZ.z = 1; picZ.cx = picS ? picS.x : 0; picZ.cy = picS ? picS.y : 0; picApply(); }
+            else picZoomAt(2.4, tapPt.x, tapPt.y);
+            lastTap = 0;
+          } else lastTap = now;
+        }
+        drag = null;
+      });
+      felt.addEventListener('dblclick', function (e) {
+        var p = picPoint(tEl, e.clientX, e.clientY);
+        if (picZ.z > 1.02) { picZ.z = 1; picZ.cx = picS ? picS.x : 0; picZ.cy = picS ? picS.y : 0; picApply(); }
+        else picZoomAt(2.4, p.x, p.y);
+      });
+      felt.addEventListener('wheel', function (e) {
+        var p = picPoint(tEl, e.clientX, e.clientY);
+        picZoomAt(picZ.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12), p.x, p.y);
+        e.preventDefault();
+      }, { passive: false });
+    }
+  }
+
+  /* the table is drawn in its own units; stretch the viewBox to the shape of the
+     felt it sits in, so the felt is filled instead of leaving green round a small table */
+  function fitTable(svg, vb) {
+    if (!svg) return;
+    var cw = svg.clientWidth, ch = svg.clientHeight;
+    if (!cw || !ch) return;
+    var A = cw / ch, x = vb.x, y = vb.y, w = vb.w, h = vb.h, tw = U.ZW + 12 * U.CW, nw, nh;
+    if (w / h < A) { nw = h * A; x -= (nw - w) / 2; w = nw; }
+    else { nh = w / A; y -= (nh - h) / 2; h = nh; }
+    if (w <= tw) { if (x < 0) x = 0; if (x + w > tw) x = tw - w; } else { x = (tw - w) / 2; }
+    svg.setAttribute('viewBox', [x, y, w, h].map(function (v) { return Math.round(v * 100) / 100; }).join(' '));
+  }
+
+  function fitPicture() {
+    var svg = $('table');
+    if (svg && svg.ctzb) fitTable(svg, svg.ctzb);
   }
 
   /* ---------------------------------------------------------------- drill shell */
@@ -1562,14 +1891,8 @@ if (typeof module !== 'undefined') module.exports = CT;
       if (S.drill === 'picture') wp.querySelector('b').textContent = q.winning;
     }
     if (S.drill === 'picture') {
-      /* zoom the layout onto the winning number so the chips stay big and readable */
-      var col = CT.colOf(q.winning) + 1;
-      var wide = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
-      var span = wide ? 4 : 2;
-      /* keep the window the same width at the table edges by sliding it inward */
-      var from = Math.min(Math.max(1, col - span), Math.max(1, 12 - 2 * span));
-      var zb = U.zoomBox(from, Math.min(12, from + 2 * span));
-      U.buildTable($('table'), q.stacks, q.winning, { vb: zb.str, chipR: 6.2, gap: 2.4, noOutside: true });
+      paintPictureTable();
+      requestAnimationFrame(paintPictureTable);
       return;
     }
     if (S.drill === 'color') {
@@ -1581,7 +1904,11 @@ if (typeof module !== 'undefined') module.exports = CT;
     }
     if (S.drill === 'neighbour') {
       $('nbNum').textContent = q.number;
-      $('nbSec').textContent = CT.SECTOR_LABEL[q.sector] + ' · ' + CT.SECTORS[q.sector].length + ' numbers';
+      var nbPicked = (q.sectors && q.sectors.length) ? q.sectors : [q.sector];
+      var nbLbl = nbPicked.length === 1 ? CT.SECTOR_LABEL[nbPicked[0]]
+        : nbPicked.length === 2 ? CT.SECTOR_SHORT[nbPicked[0]] + ' + ' + CT.SECTOR_SHORT[nbPicked[1]]
+        : nbPicked.length + ' sectors';
+      $('nbSec').textContent = nbLbl + ' · ' + nbUnion(nbPicked).length + ' numbers';
       paintNb('', '');
       U.buildStrip($('strip'), {});
       bindStrip();
@@ -2048,6 +2375,9 @@ if (typeof module !== 'undefined') module.exports = CT;
 
   renderMenu();
   show('scrMenu');
+  /* a rotation or a resize changes the felt's shape, so the table is re-fitted */
+  window.addEventListener('resize', function () { setTimeout(paintPictureTable, 90); });
+  window.addEventListener('orientationchange', function () { setTimeout(paintPictureTable, 300); });
 })();
 </script>
 </body>

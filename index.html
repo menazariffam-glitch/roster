@@ -6196,6 +6196,17 @@ function afterImport_() {
 
   /* the trainer fills the screen, and the phone is turned on its side so the
      number pad fits. Where the browser refuses either, it stays usable. */
+  var challengeWantsLandscape = false;
+  function lockLandscape() {
+    if (!challengeWantsLandscape) return;
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var q = screen.orientation.lock("landscape");
+        if (q && q.catch) q.catch(function () {});
+      }
+    } catch (e0) {}
+  }
+
   function openChallenge() {
     var v = $("challengeView"), fr = $("challengeFrame"), t = $("challengeTitle");
     if (!v) return;
@@ -6206,20 +6217,21 @@ function afterImport_() {
     }
     v.style.display = "";
     document.body.classList.add("challenge-open");
+    challengeWantsLandscape = true;
+    /* full screen has to go on the page itself, from inside this tap, and the
+       rotation lock only works once the page IS in full screen: it is asked for
+       after the browser confirms, never in the same tick */
     try {
-      var p = (v.requestFullscreen ? v.requestFullscreen() : null);
-      if (p && p.catch) p.catch(function () {});
-      else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
-    } catch (e1) {}
-    try {
-      if (screen.orientation && screen.orientation.lock) {
-        var q = screen.orientation.lock("landscape");
-        if (q && q.catch) q.catch(function () {});
-      }
-    } catch (e2) {}
+      var root = document.documentElement || v;
+      var p = root.requestFullscreen ? root.requestFullscreen() : null;
+      if (p && p.then) p.then(lockLandscape, function () { lockLandscape(); });
+      else if (root.webkitRequestFullscreen) { root.webkitRequestFullscreen(); setTimeout(lockLandscape, 80); }
+      else lockLandscape();
+    } catch (e1) { lockLandscape(); }
   }
   function closeChallenge() {
     var v = $("challengeView");
+    challengeWantsLandscape = false;
     if (v) v.style.display = "none";
     document.body.classList.remove("challenge-open");
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e3) {}
@@ -6309,10 +6321,14 @@ function afterImport_() {
     if ($("challengeBtn")) $("challengeBtn").addEventListener("click", openChallenge);
     if ($("challengeClose")) $("challengeClose").addEventListener("click", closeChallenge);
     document.addEventListener("fullscreenchange", function () {
-      if (!document.fullscreenElement && $("challengeView") && $("challengeView").style.display !== "none") {
-        /* the phone dropped full screen: leave the trainer too */
-        closeChallenge();
+      var open = $("challengeView") && $("challengeView").style.display !== "none";
+      if (document.fullscreenElement) {
+        /* the page is in full screen now: this is the moment the rotation lock
+           is allowed */
+        if (open) lockLandscape();
+        return;
       }
+      if (open) closeChallenge();   /* the phone dropped full screen: leave the trainer too */
     });
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && $("challengeView") && $("challengeView").style.display !== "none") closeChallenge();
