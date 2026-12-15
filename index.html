@@ -543,6 +543,8 @@ background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:
 .lvcal-n{font-size:15px;font-weight:800}
 .lvcal-c{display:flex;gap:3px;font-size:9.5px;font-weight:800;line-height:1;opacity:.85}
 .lvcal-cc.full{color:#a3281c;opacity:1}
+/* the cell is a flex box, so the strike has to sit on its text, not the box */
+.lvcal-d.off .lvcal-n,.lvcal-d.off .lvcal-c{text-decoration:line-through}
 .lvcal.ro .lvcal-d{opacity:.5;cursor:default}
 .lvcal-kd.full{background:#fde8e6;border:1px dashed #c98a84}
 /* a day of the leave notice: the counts, and the names behind a tap */
@@ -1959,11 +1961,27 @@ function probeTab(c){
     return null;
   });
 }
+/* Google answers a month tab with whatever version of it it last prepared, and
+   that version can be older than the sheet: the X marks (weekly days off) come
+   back blank while the sheet itself has them. Asking for the tab by its full
+   row count is what returns the current version, so read the row count first,
+   then read the tab again one row short of its end and use that copy. */
+function parseMonthGrid(grid,c){
+  var parsed=parseGrid(grid,c.y,c.m);
+  if(!parsed) return null;
+  return {y:c.y,m:c.m,label:c.label,days:parsed.days,sup:parsed.sup,deal:parsed.deal};
+}
 function fetchTab(c){
   return jsonp(gviz(c.label,'A1:AF' + MONTH_ROWS),20000).then(function(obj){
-    var parsed=parseGrid(tableToGrid(obj.table),c.y,c.m);
-    if(!parsed) return null;
-    return {y:c.y,m:c.m,label:c.label,days:parsed.days,sup:parsed.sup,deal:parsed.deal};
+    var g0=tableToGrid(obj.table);
+    var n=g0?g0.length:0;
+    if(n<4) return parseMonthGrid(g0,c);
+    return jsonp(gviz(c.label,'A1:AF'+(n-1)),20000).then(function(o2){
+      var g1=tableToGrid(o2.table);
+      /* the shorter read is the current one; keep the tail it dropped */
+      if(g1&&g1.length) g0=g1.concat(g0.slice(g1.length));
+      return parseMonthGrid(g0,c);
+    }).catch(function(){ return parseMonthGrid(g0,c); });
   });
 }
 
