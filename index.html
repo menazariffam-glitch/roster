@@ -7831,9 +7831,13 @@ function afterImport_() {
     }
     busy = true;
     pill("Saving", "");
+    /* the card moves now, the answer only confirms it; a confirmation or a
+       failure reads the list again and the card comes back */
+    try { leaveApplyLocal(req, yes, take); render(); } catch (eL0) {}
     a.decide(req.id, yes, force, take.join(",")).then(function (o) {
       busy = false;
       if (o && o.confirm) {
+        try { load(); } catch (eLc) {}
         confirmReq = {
           id: req.id, days: take, conflicts: o.conflicts || [], trouble: o.trouble || [],
           over: o.over || [], alsoWaiting: o.alsoWaiting || []
@@ -7857,14 +7861,15 @@ function afterImport_() {
       } else {
         msg("Accepted " + n + " of " + m + " days for " + req.name + ". Written as V in the month tab.", "");
       }
-      try { leaveApplyLocal(req, yes, take); } catch (eL1) {}
-      try { render(); } catch (eL2) {}
       if (balName && balName === (req.person || req.name)) loadBal(req.person || req.name, req.name);
-      setTimeout(function () { try { refreshAcct(); } catch (eL3) {} load(); }, 700);
+      /* one read five seconds later: a run of clicks never stacks reads on the
+         script's own lock */
+      setTimeout(function () { try { refreshAcct(); } catch (eL3) {} load(); }, 5000);
       return Promise.resolve();
     }).catch(function (e) {
       busy = false;
       pill("Live", "");
+      try { load(); } catch (eLu) {}
       var t = String((e && e.message) || e);
       if (t === "load failed" || t === "timeout") t = "could not reach the app, try again";
       msg(t.charAt(0).toUpperCase() + t.slice(1), "err");
@@ -7878,6 +7883,7 @@ function afterImport_() {
     var many = (r.days || []).length;
     busy = true;
     pill("Saving", "");
+    try { leaveDropLocal(r); render(); } catch (eL5) {}
     a.cancel(r.id).then(function (o) {
       busy = false;
       var cleared = (o && o.cleared) || [];
@@ -7887,12 +7893,12 @@ function afterImport_() {
       } else {
         msg("Request cancelled." + (cleared.length ? " The V was cleared from the month tab." : ""), "");
       }
-      try { leaveDropLocal(r); render(); } catch (eL5) {}
-      setTimeout(function () { try { refreshAcct(); } catch (eL6) {} load(); }, 700);
+      setTimeout(function () { try { refreshAcct(); } catch (eL6) {} load(); }, 5000);
       return Promise.resolve();
     }).catch(function (e) {
       busy = false;
       pill("Live", "");
+      try { load(); } catch (eLu2) {}
       var t = String((e && e.message) || e);
       if (t === "load failed" || t === "timeout") t = "could not reach the app, try again";
       msg(t.charAt(0).toUpperCase() + t.slice(1), "err");
@@ -8354,11 +8360,12 @@ function afterImport_() {
           var self = this, a2 = api();
           if (!a2 || !a2.cancelDay) return;
           self.disabled = true;
+          try { leaveCancelDayLocal(r.id, d); render(); } catch (eL4) {}
           a2.cancelDay(r.id, d).then(function () {
-            try { leaveCancelDayLocal(r.id, d); render(); } catch (eL4) {}
-            setTimeout(load, 700);
+            setTimeout(load, 5000);
           }).catch(function (e) {
             self.disabled = false;
+            try { load(); } catch (eLu3) {}
             msg(String((e && e.message) || e), "err");
           });
         });
