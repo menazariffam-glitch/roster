@@ -900,6 +900,28 @@ html.rot .app,html.rot.shortscreen .app{position:fixed;top:0;left:0;width:100vh;
     100%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 rgba(243,213,133,0)}
   }
   #scrDrill[data-drill="color"] .numbadge.pop{animation:numPop .48s cubic-bezier(.2,.9,.2,1) both}
+  /* The colour drill in a short landscape window (a browser or the installed web app held
+     sideways): far less height than the turned screen in the app has, so the wheel and the
+     number box take one row and the answer strip runs the full width along the bottom, where
+     the strip's own shape makes it as large as it can be. */
+  html.shortland #scrDrill[data-drill="color"] .dbody{grid-template-columns:1fr;padding:6px 10px 4px}
+  html.shortland #scrDrill[data-drill="color"] .dbar2{padding:6px 12px}
+  html.shortland #scrDrill[data-drill="color"] .ccol{display:grid;width:100%;height:100%;
+    gap:6px 10px;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+    grid-template-areas:"wheel num fb" "strip strip strip"}
+  html.shortland #scrDrill[data-drill="color"] .crow{display:contents}
+  html.shortland #scrDrill[data-drill="color"] .crow .wheelwrap{grid-area:wheel;align-self:center;
+    justify-self:center;height:100%;display:flex;align-items:center;justify-content:center}
+  html.shortland #scrDrill[data-drill="color"] .wheel{height:100%;width:auto;max-height:170px;max-width:170px}
+  html.shortland #scrDrill[data-drill="color"] .crow .qcard{grid-area:num;align-self:center;
+    justify-self:start;margin:0;padding:7px 8px}
+  html.shortland #scrDrill[data-drill="color"] .qcard .numbadge{width:78px;height:78px;font-size:30px}
+  html.shortland #scrDrill[data-drill="color"] .csfelt{grid-area:strip;align-self:end;
+    justify-self:stretch;width:100%;max-width:100%}
+  html.shortland #scrDrill[data-drill="color"] #fb{grid-area:fb;align-self:center;
+    max-height:100%;overflow-y:auto}
+  html.shortland #scrDrill[data-drill="color"] #fb:empty{display:none}
+
   /* the colour drill on the turned screen: the pad column goes, so the drill area is the whole
      screen. The wheel sits on the left, the number box up top in the middle to its right, and
      the strip at the bottom on the right, at its own size. */
@@ -1418,7 +1440,7 @@ if (typeof module !== 'undefined') module.exports = CT;
     { key: 'winning', name: 'Winning', sub: 'Read the bets on the felt, spin, and pay the player', icon: 'chip' },
     { key: 'color', name: 'Color', sub: 'Name the colour of the number: red, black or green', icon: 'dots' },
     { key: 'table', name: 'Table', sub: 'Find the number on an empty layout', icon: 'grid' },
-    { key: 'picture', name: 'Picture', sub: 'Add up the chips on the felt', icon: 'stack' },
+    { key: 'picture', name: 'Calculate', sub: 'Add up the chips on the felt', icon: 'stack' },
     { key: 'call', name: 'Neighbour call bets', sub: 'Hear the numbers called and tap where each one sits', icon: 'dots' },
     { key: 'neighbour', name: 'Neighbour', sub: 'Find a number on the wheel ring unrolled into a strip', icon: 'wheel' },
     { key: 'sectors', name: 'Sectors', sub: 'Place the sector bets: Tiers, Voisins, Orphelins, Zero Spiel', icon: 'stack' }
@@ -1577,6 +1599,9 @@ if (typeof module !== 'undefined') module.exports = CT;
       }
       /* chips that share a line or a corner are pushed apart, so every count stays readable */
       var MIN = rr * 2 + ((opts && opts.gap) || 1.0);
+      /* onBet: every stack stays exactly on the middle of its own bet (the cell, the
+         split line, the corner point, the street or six line) and is never spread off it */
+      var onBet = !!(opts && opts.onBet);
       /* the line a chip belongs to: it may slide along that line, never off it */
       function freeAxis(it2, an) {
         if (it2.kind === 'street') return 'x';
@@ -1598,7 +1623,7 @@ if (typeof module !== 'undefined') module.exports = CT;
       }
       /* the centred chip never leaves the middle of its square: a chip that would sit on it
          slides along its own line instead */
-      for (i = 0; i < items.length; i++) {
+      for (i = 0; !onBet && i < items.length; i++) {
         if (!centred[i]) continue;
         for (j = 0; j < items.length; j++) {
           if (j === i) continue;
@@ -1660,18 +1685,21 @@ if (typeof module !== 'undefined') module.exports = CT;
         }
         if (!moved) break;
       }
+      var sd = (opts && opts.stackDy) || 0.9;
+      var sw = (opts && opts.chipStroke) || 1;
+      var dash = (opts && opts.chipDash) || '2.1 1.7';
       for (i = 0; i < items.length; i++) {
         it = items[i]; a = pos[i];
         var stack = it.count != null && it.fill;
         var val = it.stake != null ? it.stake : it.value;
         var fill = stack ? it.fill : (CHIP[val] || '#3C4A58');
         var txt = stack ? it.count : val;
-        var g = ['<g><circle cx="' + f(a.x) + '" cy="' + f(a.y + 0.9) + '" r="' + f(rr + 0.5) + '" fill="rgba(0,0,0,.5)"/>'];
+        var g = ['<g><circle cx="' + f(a.x) + '" cy="' + f(a.y + sd) + '" r="' + f(rr + 0.5) + '" fill="rgba(0,0,0,.5)"/>'];
         if (stack) {
-          g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y + 1.8) + '" r="' + rr + '" fill="' + fill + '" opacity=".55"/>');
-          g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y + 0.9) + '" r="' + rr + '" fill="' + fill + '" opacity=".8"/>');
+          g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y + 2 * sd) + '" r="' + rr + '" fill="' + fill + '" opacity=".55"/>');
+          g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y + sd) + '" r="' + rr + '" fill="' + fill + '" opacity=".8"/>');
         }
-        g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y) + '" r="' + rr + '" fill="' + fill + '" stroke="#fff" stroke-opacity=".92" stroke-width="1" stroke-dasharray="2.1 1.7"/>' +
+        g.push('<circle cx="' + f(a.x) + '" cy="' + f(a.y) + '" r="' + rr + '" fill="' + fill + '" stroke="#fff" stroke-opacity=".92" stroke-width="' + sw + '" stroke-dasharray="' + dash + '"/>' +
           '<text x="' + f(a.x) + '" y="' + f(a.y) + '" text-anchor="middle" dominant-baseline="central" font-size="' + (String(txt).length >= 3 ? f(rr * 0.72) : (String(txt).length === 2 ? f(rr * 0.85) : f(rr * 0.95))) + '" font-weight="750" fill="#fff" font-family="Inter,sans-serif">' + txt + '</text></g>');
         s.push(g.join(''));
       }
@@ -2356,7 +2384,8 @@ if (typeof module !== 'undefined') module.exports = CT;
     var fx0 = 0, fy0 = 0, fw = U.ZW + U.GW, fh = 3 * U.RH;
     picVB = { x: fx0, y: fy0, w: fw, h: fh };
     U.buildTable(tEl, q.stacks, q.winning,
-      { vb: [fx0, fy0, fw, fh].join(' '), chipR: 7, gap: 2.2, noOutside: true });
+      { vb: [fx0, fy0, fw, fh].join(' '), chipR: 5.4, gap: 2.2, noOutside: true,
+        onBet: true, stackDy: 0.7, chipStroke: 0.85, chipDash: '1.8 1.4' });
     tEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     picS = picStackCentre(q, tEl);
     bindFeltZoom();
@@ -3575,12 +3604,31 @@ if (typeof module !== 'undefined') module.exports = CT;
     if (!felt || !box || !svg) return;
     /* the strip is sized from the width only, so it keeps the same size whether or not the
        result and the explanation are showing underneath it */
-    var fw = felt.clientWidth, fh = felt.clientHeight;
+    var fw = felt.clientWidth, fh = felt.clientHeight, fitted = false;
+    /* On the turned screen the strip is a grid item, so the height the layout gives it is the
+       height it has and the felt can report it. In the ordinary column it is not: the felt is
+       as tall as the picture inside it, so it can never report a limit, and the strip grows
+       past the bottom of the drill until the words are cut off by the bar below. There the
+       limit has to be measured from the column: what the wheel row above it leaves. */
+    var col = felt.parentNode, cs = col ? getComputedStyle(col) : null;
+    if (cs && cs.display === 'grid' && col.parentNode &&
+        document.documentElement.classList.contains('shortland')) {
+      /* short landscape: the strip takes a little under half the drill and the wheel row keeps
+         the rest, so neither of them swallows the other */
+      var hostS = col.parentNode, hostSR = hostS.getBoundingClientRect();
+      if (hostSR.height > 60) { fh = Math.max(60, hostSR.height * 0.40); fitted = true; }
+    } else if (cs && cs.display !== 'grid' && col.parentNode) {
+      /* the box that clips the drill, and the room left under the wheel row inside it */
+      var host = col.parentNode, hostR = host.getBoundingClientRect(), feltR = felt.getBoundingClientRect();
+      var room = hostR.bottom - (parseFloat(getComputedStyle(host).paddingBottom) || 0) - feltR.top;
+      if (room > 0) { fh = Math.max(40, room); fitted = true; }
+    }
     if (fw > 40) {
-      /* the strip keeps its own shape and is also capped by the height of the felt, so it can
-         never grow past the space it has and slide under the hint line below it */
+      /* the strip keeps its own shape, capped by the room it really has, so it can never grow
+         past the space it has and slide under the bar below it */
       var ar = STRIP_W / STRIP_H, w = fw;
-      if (fh > 40) w = Math.min(w, fh * ar);
+      if (fitted) w = Math.min(w, Math.max(fh, 40) * ar);
+      else if (fh > 40) w = Math.min(w, fh * ar);
       box.style.width = Math.round(w) + 'px';
       box.style.height = Math.round(w / ar) + 'px';
     } else {
@@ -3595,6 +3643,11 @@ if (typeof module !== 'undefined') module.exports = CT;
         if (S.drill === 'color' && S.q && S.q.drill === 'color') colorDraw();
       });
       felt.__csRO.observe(felt);
+      /* the room the strip has also changes when the wheel row or the hint changes size */
+      var watch = [felt.parentNode, $('fb')];
+      for (var wi = 0; wi < watch.length; wi++) {
+        if (watch[wi]) felt.__csRO.observe(watch[wi]);
+      }
     }
     svg.setAttribute('preserveAspectRatio', 'none');
     var out = [], i, z, cls;
@@ -5010,6 +5063,8 @@ if (typeof module !== 'undefined') module.exports = CT;
     var want = portrait && !ctMenuish();
     de.classList.toggle('rot', want);
     de.classList.toggle('shortscreen', want && window.innerWidth <= 560);
+    /* a browser window held landscape is short: the colour drill lays itself out for that */
+    de.classList.toggle('shortland', !want && window.innerHeight <= 460);
     setTimeout(function () { try { paintPictureTable(); } catch (e) {} try { fitBetPic(); } catch (e) {} try { betZoomApply(); } catch (e) {} }, 60);
   }
   function rotTryLock() {
