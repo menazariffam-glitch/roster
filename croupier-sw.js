@@ -1,5 +1,5 @@
 /* Croupier Trainer offline cache */
-var CACHE = 'croupier-443-1';
+var CACHE = 'croupier-445-1';
 var ASSETS = ['./croupier.html', './croupier.webmanifest', './croupier-icon-192.png', './croupier-icon-512.png', './croupier-icon-maskable-512.png', './croupier-apple-touch-180.png'];
 
 self.addEventListener('install', function (e) {
