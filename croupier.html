@@ -961,13 +961,13 @@ html.rot .app,html.rot.shortscreen .app{position:fixed;top:0;left:0;width:100vh;
 #drillCards.wheel .dcard.on .dt2 i{position:absolute;left:12px;right:12px;bottom:7px;margin:0}
 #drillCards.wheel .dcard.on .dt2 i{color:rgba(246,236,216,.82)}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="croupier.webmanifest">
 <meta name="theme-color" content="#0a0418">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Croupier">
-<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="apple-touch-icon" href="croupier-apple-touch-180.png">
 </head>
 <body>
 <div class="ctflash" id="ctFlash"></div>
@@ -5056,6 +5056,6 @@ if (typeof module !== 'undefined') module.exports = CT;
   if(b){ new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['aria-pressed']}); }
 })();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('croupier-sw.js',{scope:'./'}).catch(function(){});});}</script>
 </body>
 </html>
