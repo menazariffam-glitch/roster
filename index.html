@@ -3661,6 +3661,11 @@ function decorate(){
   var mo=months[parseInt(sel.value,10)];
   if(!mo||!CUT[mo.m])return;
   var rule=CUT[mo.m];
+  /* the whole year up to the deadline has to be in the app, or a month that is
+     missing would read as "no leave taken" and warn for nothing */
+  var have={},q;
+  for(q=0;q<months.length;q++)if(months[q]&&months[q].y===mo.y)have[months[q].m]=1;
+  for(q=1;q<=rule.m;q++)if(!have[q])return;
   var cut=new Date(mo.y,rule.m-1,rule.d), today=new Date();
   today.setHours(0,0,0,0);
   if(today<cut)return;
