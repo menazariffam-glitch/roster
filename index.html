@@ -3582,10 +3582,10 @@ function A(){
 
 <script>!function(){"use strict";
 /* June and December warning: a name turns red in the month grid when the person
-   has not used half of the year's leave by 25 May (June tab) or nine tenths of
-   it by 25 November (December tab). The balance is the one set in Team; anyone
+   has not used half of the year's leave by 20 May (June tab) or nine tenths of
+   it by 20 November (December tab). The balance is the one set in Team; anyone
    with no balance set is left alone. Only months 6 and 12, nothing else. */
-var CUT={6:{m:5,d:25,share:0.5,label:"25 May"},12:{m:11,d:25,share:0.9,label:"25 Nov"}};
+var CUT={6:{m:5,d:20,share:0.5,label:"20 May"},12:{m:11,d:20,share:0.9,label:"20 Nov"}};
 var seq=0,ents=null,entsAt=0,entsToken="",entsReq=null;
 function app(){return window.__app||{}}
 function txt(v){return String(null==v?"":v).replace(/\s+/g," ").replace(/^ | $/g,"")}
