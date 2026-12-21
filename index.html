@@ -740,7 +740,7 @@ select:focus{box-shadow:0 0 0 3px rgba(43,27,18,.18)!important}
 </div>
 
 <header class="app-bar">
-  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="sub" id="monthLabel">v1.11.22</div><button class="guidebtn" id="guideBtn" type="button">User guide</button></div></div>
+  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="sub" id="monthLabel">v1.11.23</div><button class="guidebtn" id="guideBtn" type="button">User guide</button></div></div>
   <button class="icon-btn" id="langBtn" type="button" aria-label="العربية" title="العربية">&#1593;</button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
@@ -3771,7 +3771,9 @@ function W(){
       var nr="";try{nr=String(NB.recStart()||"")}catch(e9){nr="error:"+String(e9&&e9.message||e9)}
       if(nr==="ok"){startNative();return}
       if(nr==="busy"){return}
-      T("Mic blocked. "+diagBox("-",String(nr||"empty")),"err");
+      var low=String(nr||"");
+      var hint=/SecurityException/.test(low)?"Android refused the microphone at the system level. Open Settings > Apps > Schedule & Training > Permissions > Microphone, switch it off, then on again, then try once more.":/^denied/.test(low)?"The app's own microphone check said no. Open Settings > Apps > Schedule & Training > Permissions > Microphone, switch it off, then on again, then try once more.":"Mic blocked.";
+      T(hint+" "+diagBox("-",low||"empty"),"err");
       return;
     }
     if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){T("This browser cannot record here. Post it as text instead.","err");return}
