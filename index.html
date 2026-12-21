@@ -3734,8 +3734,8 @@ function W(){
     }).catch(function(e){
       settled=true;clearTimeout(wd);J();H();
       var n=String(e&&e.name||"");
-      T("NotAllowedError"===n?"Microphone is blocked for this app. Allow it in Settings > Apps > Schedule & Training > Permissions > Microphone, then try again.":"No microphone. Allow the microphone in the browser, or post it as text."+(n?" ("+n+")":""),"err");
-      try{T((y("alertMsg")||{}).textContent+micInfo(),"err")}catch(e3){}
+      var base="NotAllowedError"===n?"Microphone is blocked for this app. Allow it in Settings > Apps > Schedule & Training > Permissions > Microphone, then try again.":"No microphone. Allow the microphone in the browser, or post it as text.";
+      T(base+" ("+(n||"error")+")"+micInfo(),"err");
     });
   }catch(err){
     try{J()}catch(e2){}
