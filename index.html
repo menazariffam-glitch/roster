@@ -740,7 +740,7 @@ select:focus{box-shadow:0 0 0 3px rgba(43,27,18,.18)!important}
 </div>
 
 <header class="app-bar">
-  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="sub" id="monthLabel">v1.11.21</div><button class="guidebtn" id="guideBtn" type="button">User guide</button></div></div>
+  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="sub" id="monthLabel">v1.11.22</div><button class="guidebtn" id="guideBtn" type="button">User guide</button></div></div>
   <button class="icon-btn" id="langBtn" type="button" aria-label="العربية" title="العربية">&#1593;</button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
@@ -3752,6 +3752,15 @@ function stopNative(){
   T("Voice note ready \u00b7 "+M(secs),"");
 }
 function micInfo(){try{var s=window.AndroidShell&&window.AndroidShell.micState?String(window.AndroidShell.micState()):"";return s?" (app permission: "+s+")":""}catch(e){return ""}}
+/* v1.11.22: one short line that says exactly where the microphone stops */
+function diagBox(gumName,startRes){
+  var NB=window.AndroidShell,has=!!NB,meth=0,raw="-",req="-",errn="";
+  if(NB){try{["recStart","recStop","recData","micState","micRaw","permCount"].forEach(function(k){if(typeof NB[k]==="function")meth++})}catch(e0){}}
+  try{raw=NB&&typeof NB.micRaw==="function"?String(NB.micRaw()):"-"}catch(e1){raw="E:"+String(e1&&e1.message||e1)}
+  try{req=NB&&typeof NB.permCount==="function"?String(NB.permCount()):"-"}catch(e2){req="-"}
+  try{errn=String(window.__gumErr||"")}catch(e3){}
+  return "br="+(has?("y"+meth):"n")+" raw="+raw+" req="+req+" start="+String(startRes||"-")+" gum="+String(gumName||errn||"-");
+}
 function W(){
   try{
     if(c&&c.state&&c.state!=="inactive"){V();return}
@@ -3762,8 +3771,7 @@ function W(){
       var nr="";try{nr=String(NB.recStart()||"")}catch(e9){nr="error:"+String(e9&&e9.message||e9)}
       if(nr==="ok"){startNative();return}
       if(nr==="busy"){return}
-      if(nr==="denied"){T("Microphone is blocked for this app. Allow it in Settings > Apps > Schedule & Training > Permissions > Microphone, then try again. (app permission: denied)","err");return}
-      T("Could not start the recording: "+String(nr).replace(/^error:/,""),"err");
+      T("Mic blocked. "+diagBox("-",String(nr||"empty")),"err");
       return;
     }
     if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){T("This browser cannot record here. Post it as text instead.","err");return}
@@ -3796,17 +3804,9 @@ function W(){
       var st="";try{st=window.AndroidShell&&window.AndroidShell.micState?String(window.AndroidShell.micState()):""}catch(e4){}
       /* Android says the microphone is allowed but the page still lost it: one clean
          reload of the page resets the origin's decision inside the app. Once only. */
-      if("NotAllowedError"===n&&st==="granted"){
-        var last=0;try{last=Number(sessionStorage.getItem("mic.reload.v1")||0)}catch(e5){}
-        if(!last||Date.now()-last>600000){
-          try{sessionStorage.setItem("mic.reload.v1",String(Date.now()))}catch(e6){}
-          T("The microphone is allowed for the app but the page lost it. Reloading once to pick it up...","");
-          setTimeout(function(){try{location.reload()}catch(e7){}},900);
-          return;
-        }
-      }
       var base="NotAllowedError"===n?"Microphone is blocked for this app. Allow it in Settings > Apps > Schedule & Training > Permissions > Microphone, then try again.":"No microphone. Allow the microphone in the browser, or post it as text.";
-      T(base+" ("+(n||"error")+")"+micInfo(),"err");
+      try{window.__gumErr=n||"error"}catch(e8){}
+      T(base+" · "+diagBox(n,"not tried"),"err");
     });
   }catch(err){
     try{J()}catch(e2){}
