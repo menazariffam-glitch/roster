@@ -740,7 +740,7 @@ select:focus{box-shadow:0 0 0 3px rgba(43,27,18,.18)!important}
 </div>
 
 <header class="app-bar">
-  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="sub" id="monthLabel">v1.11.26</div><button class="guidebtn" id="guideBtn" type="button">User guide</button></div></div>
+  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="sub" id="monthLabel">v1.11.28</div><button class="guidebtn" id="guideBtn" type="button">User guide</button></div></div>
   <button class="icon-btn" id="langBtn" type="button" aria-label="العربية" title="العربية">&#1593;</button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
@@ -3736,24 +3736,28 @@ function stopNative(){
   c=null;
   if(p){clearInterval(p);p=null}
   J();
-  var path="",perr="";try{path=String(window.AndroidShell.recStop()||"")}catch(e){path="";perr=String(e&&e.message||e)}
-  if(!path){say("Stop gave no file"+(perr?" ("+perr+")":"")+" \u00b7 "+diagBox("-","stopped"),"err");return}
-  var b64="",berr="";try{b64=String(window.AndroidShell.recData()||"")}catch(e){b64="";berr=String(e&&e.message||e)}
-  if(!b64){say("Could not read the recording"+(berr?" ("+berr+")":"")+". Try again.","err");return}
-  var blob=null,blobErr="";
+  /* one call brings the audio back: nothing depends on a path surviving */
+  var NB=window.AndroidShell||{},raw="",err="";
+  try{
+    if(NB.recFinish)raw=String(NB.recFinish()||"");
+    else if(NB.recStop){var legacy=String(NB.recStop()||"");if(legacy&&legacy.indexOf("ok|")!==0&&legacy.indexOf("nopath")!==0&&legacy.indexOf("empty")!==0)raw="ok|0|legacy|"+legacy+"|"+String(NB.recData?NB.recData():"")}
+  }catch(e){err=String(e&&e.message||e)}
+  var kind="",bytes=0,status="",path="",b64="";
+  if(raw){var pp=raw.split("|");kind=pp[0]||"";bytes=Number(pp[1]||0);status=pp[2]||"";path=pp[3]||"";b64=pp.slice(4).join("|")}
+  if(kind!=="ok"||!b64){say(kind==="empty"?"Nothing was recorded. Try again.":"Could not read the recording. Try again.","err");return}
+  var blob=null;
   try{
     var bin=atob(b64),n=bin.length,u=new Uint8Array(n);
     for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);
     blob=new Blob([u],{type:"audio/mp4"});
-  }catch(e){blob=null;blobErr=String(e&&e.name||"")+": "+String(e&&e.message||e)}
-  if(!blob||!blob.size){say("Could not build the voice note"+(blobErr?" ("+blobErr+")":" (empty)")+". b64="+b64.length+" chars, path="+path,"err");return}
+  }catch(e){blob=null}
+  if(!blob||!blob.size){say("The recording came out empty. Try again.","err");return}
   K(!0);
   v={blob:blob,mime:"audio/mp4",secs:secs,url:URL.createObjectURL(blob)};
   var cl=y("alertClip"),au=y("alertClipAudio");
   if(au)au.src=v.url;
   if(cl)cl.style.display="";
   say("Voice note ready \u00b7 "+M(secs),"");
-  T("Voice note ready \u00b7 len="+b64.length+" \u00b7 type="+blob.type+" \u00b7 path="+path.split("/").pop(),"");
 }
 function micInfo(){try{var s=window.AndroidShell&&window.AndroidShell.micState?String(window.AndroidShell.micState()):"";return s?" (app permission: "+s+")":""}catch(e){return ""}}
 /* v1.11.22: one short line that says exactly where the microphone stops */
