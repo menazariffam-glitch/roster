@@ -741,7 +741,7 @@ select:focus{box-shadow:0 0 0 3px rgba(43,27,18,.18)!important}
 </div>
 
 <header class="app-bar">
-  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="venuename" id="venueName"></div><div class="subend"><button class="guidebtn" id="guideBtn" type="button">User guide</button><div class="sub" id="monthLabel">v1.11.61</div></div></div></div>
+  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="venuename" id="venueName"></div><div class="subend"><button class="guidebtn" id="guideBtn" type="button">User guide</button><div class="sub" id="monthLabel">v1.11.62</div></div></div></div>
   <button class="icon-btn" id="langBtn" type="button" aria-label="العربية" title="العربية">&#1593;</button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
@@ -4278,6 +4278,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   window.addEventListener('resize', fit);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) fit(); });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit).catch(function(){});
+})();
+</script>
+<script>
+/* keep the edit right the login granted: a reload restores the session but the
+   server's "me" refresh has no edit field, which used to drop it to false. */
+(function () {
+  function apply() {
+    try {
+      var g = window.__app && window.__app.grid;
+      if (!g || g.__rwEditKeep) return;
+      var orig = g.canEdit;
+      g.canEdit = function () {
+        try { if (orig.call(g)) return true; } catch (e0) {}
+        try {
+          var s = JSON.parse(localStorage.getItem("roster.assign.session.v1") || "{}");
+          return !!(s && s.token && s.edit);
+        } catch (e1) { return false; }
+      };
+      g.__rwEditKeep = 1;
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply); else apply();
+  setTimeout(apply, 1500);
+  setTimeout(apply, 4000);
 })();
 </script>
 <script>
