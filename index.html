@@ -4590,12 +4590,24 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     window.__deptVis = function () { return window.__deptKeys.slice(); };
     window.__deptLabelOf = function (k) { for (var i = 0; i < shape.app.length; i++) if (shape.app[i][0] === k) return shape.app[i][1]; return k; };
     buildCards(sections);
+    /* a refresh re-applies the months; keep the period the reader picked */
+    var _msEl = document.getElementById('monthSel');
+    var _keepLabel = (_msEl && _msEl.options[_msEl.value]) ? _msEl.options[_msEl.value].textContent : '';
     window.__periodAll = true;
     everyoneSees();
     if (window.__app && window.__app.setMonths) window.__app.setMonths(months);
     window.__rwCodes = codesOf(months);
     hookSave();
     syncSelects(months);
+    if (_keepLabel) {
+      for (var _qi = 0; _qi < months.length; _qi++) {
+        if (months[_qi].label === _keepLabel) {
+          if (_msEl) { _msEl.value = String(_qi); }
+          try { _msEl.dispatchEvent(new Event('change', { bubbles: true })); } catch (_qe) {}
+          break;
+        }
+      }
+    }
     [0, 200, 600, 1500, 3000].forEach(function (ms) { setTimeout(function () { syncSelects(months); }, ms); });
     var st = document.getElementById('importStatus');
     if (st) st.textContent = 'Live from this venue\'s own workbook: ' + months.length + (months.length === 1 ? ' period sheet' : ' period sheets') + '.';
