@@ -4359,6 +4359,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
   var WD = /^(SUN|MON|TUE|WED|THU|FRI|SAT)$/i;
   var state = {loading:false, loaded:false, err:''};
+  var lastMonths = null;
   window.__rwState = state;
 
   function isPeriodVenue() { try { return !!(window.__wb && window.__wb.isV1 && !window.__wb.isV1()); } catch (e) { return false; } }
@@ -4599,6 +4600,16 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     window.__rwCodes = codesOf(months);
     hookSave();
     syncSelects(months);
+    lastMonths = months;
+    /* the app's own month listener is not firing for these injected months, so the
+       module redraws the grid itself when the reader picks another period */
+    if (_msEl && !_msEl.__rwPick) {
+      _msEl.__rwPick = 1;
+      _msEl.addEventListener('change', function () {
+        try { if (lastMonths) syncSelects(lastMonths); } catch (_pe) {}
+        try { window.__app.dayRefresh && window.__app.dayRefresh(); } catch (_pe2) {}
+      });
+    }
     if (_keepLabel) {
       for (var _qi = 0; _qi < months.length; _qi++) {
         if (months[_qi].label === _keepLabel) {
