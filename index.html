@@ -4360,6 +4360,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var WD = /^(SUN|MON|TUE|WED|THU|FRI|SAT)$/i;
   var state = {loading:false, loaded:false, err:''};
   var lastMonths = null;
+  var pickedLabel = '';
   window.__rwState = state;
 
   function isPeriodVenue() { try { return !!(window.__wb && window.__wb.isV1 && !window.__wb.isV1()); } catch (e) { return false; } }
@@ -4606,6 +4607,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (_msEl && !_msEl.__rwPick) {
       _msEl.__rwPick = 1;
       _msEl.addEventListener('change', function () {
+        pickedLabel = _msEl.options[_msEl.value] ? _msEl.options[_msEl.value].textContent : '';
         try { if (lastMonths) syncSelects(lastMonths); } catch (_pe) {}
         try { window.__app.dayRefresh && window.__app.dayRefresh(); } catch (_pe2) {}
       });
@@ -4678,7 +4680,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function syncSelects(months) {
     var ms = document.getElementById('monthSel'), ds = document.getElementById('daySel');
     if (!ms || !ds || !months || !months.length) return;
-    var mi = parseInt(ms.value, 10);
+    /* the reader's own pick wins over whatever the app last reset the dropdown to */
+    var mi = -1;
+    if (pickedLabel) {
+      for (var q = 0; q < months.length; q++) if (months[q].label === pickedLabel) { mi = q; break; }
+    }
+    if (mi < 0) mi = parseInt(ms.value, 10);
     if (isNaN(mi) || mi < 0 || mi >= months.length) mi = 0;
     ms.innerHTML = '';
     for (var i = 0; i < months.length; i++) {
