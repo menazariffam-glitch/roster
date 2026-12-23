@@ -4435,7 +4435,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
           var nm = txt(r2[0]);
           if (!nm) break;
           if (/^\d{1,2}\s*-\s*[A-Za-z]{3}$/.test(nm)) break;
-          if (/^(name|no\.?|total)$/i.test(nm)) { i++; continue; }
+          if (/^(name|no\.?|total|shift|day|month|year)$/i.test(nm)) { i++; continue; }
+          /* the count table under each block starts with the shift codes: 22, N, 1A, ... */
+          if (/^(\d{1,2}|22|n|1a|a|m|v|x|s|17|21|12p|h)$/i.test(nm)) break;
           var vals = r2.slice(1, 1 + (dayNums.length || 31)).map(function (v) { return v === 0 ? '0' : txt(v); });
           sec.rows.push({name: nm, vals: vals});
           i++;
