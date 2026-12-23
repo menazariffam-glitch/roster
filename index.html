@@ -4847,6 +4847,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
   var tries = 0;
   function boot() {
+    /* the venue resolver may not be on the page yet: wait for it before deciding */
+    if (!window.__wb) { if (tries++ < 90) setTimeout(boot, 300); return; }
     if (!isPeriodVenue()) return;
     hookRefresh();
     if (token() && !state.loaded) { load(); return; }
