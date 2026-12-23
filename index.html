@@ -4610,8 +4610,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         pickedLabel = _msEl.options[_msEl.value] ? _msEl.options[_msEl.value].textContent : '';
         try { if (lastMonths) syncSelects(lastMonths); } catch (_pe) {}
         try { window.__app.dayRefresh && window.__app.dayRefresh(); } catch (_pe2) {}
-        try { window.__rwL && window.__rwL(); } catch (_pe3) {}
-        [300, 1200].forEach(function (ms) { setTimeout(function () { try { window.__rwL && window.__rwL(); } catch (_pe4) {} }, ms); });
+        try { window.__app && window.__app.show && window.__app.show('grid'); } catch (_pe3) {}
+        [400, 1400].forEach(function (ms) { setTimeout(function () { try { window.__app && window.__app.show && window.__app.show('grid'); } catch (_pe4) {} }, ms); });
       });
     }
     if (_keepLabel) {
