@@ -3083,7 +3083,7 @@ function me_(who) {
   var i;
   for (i = shs.length - 1; i >= 0 && !out.section; i--) {
     var nm = String(shs[i].getName());
-    if (!/(\d{4})\s*$/.test(nm)) continue;
+    if (!isRosterTab_(nm)) continue;
     var grid = shs[i].getDataRange().getValues();
     var hits = nameRows_(grid, meP, '');
     if (hits.length !== 1) continue;
@@ -3092,23 +3092,11 @@ function me_(who) {
   }
   var years = leaveYears_(out.person, who), j;
   for (j = 0; j < years.length; j++) out.years.push(leaveBalance_(out.person, years[j], who));
-  /* a manager may file a request for anyone in the month sheets */
+  /* a manager may file a request for anyone in the roster. The picker is the
+     same list the send checks against, read fresh, so it can never offer a name
+     that would then be refused. */
   if (isGridEditor_(who)) {
-    var names = [], seen = {};
-    for (i = 0; i < shs.length; i++) {
-      if (!/(\d{4})\s*$/.test(String(shs[i].getName()))) continue;
-      var g2 = shs[i].getDataRange().getValues();
-      for (var r2 = 0; r2 < g2.length; r2++) {
-        var nm2 = clean_(g2[r2] && g2[r2][0]);
-        if (!nm2 || nm2.toLowerCase() === 'name') continue;
-        if (blockAt_(g2, r2) === '' && !nameRows_(g2, nm2, '').length) continue;
-        if (seen[nm2.toLowerCase()]) continue;
-        seen[nm2.toLowerCase()] = 1;
-        names.push(nm2);
-      }
-    }
-    names.sort(function (a, b) { return a.localeCompare(b, 'en'); });
-    out.people = names;
+    out.people = sheetNames_(true);
   }
   /* their own requests, and the days off still ahead of them */
   var rows = readLeave_(), low = String(who).toLowerCase(), plow = String(out.person || who).toLowerCase();
@@ -3172,7 +3160,7 @@ function personOfWalk_(who) {
   }
   for (var i = shs.length - 1; i >= 0; i--) {
     var nm = String(shs[i].getName());
-    if (!/(\d{4})\s*$/.test(nm)) continue;
+    if (!isRosterTab_(nm)) continue;
     var grid = shs[i].getDataRange().getValues();
     var hits = nameRows_(grid, who, '');
     if (hits.length === 1) return clean_(grid[hits[0]][0]) || who;
@@ -3201,7 +3189,7 @@ function realPersonWalk_(name) {
     shs = [];
   }
   for (var i = shs.length - 1; i >= 0; i--) {
-    if (!/(\d{4})\s*$/.test(String(shs[i].getName()))) continue;
+    if (!isRosterTab_(String(shs[i].getName()))) continue;
     var grid = shs[i].getDataRange().getValues();
     for (var r = 0; r < grid.length; r++) {
       var n = clean_(grid[r] && grid[r][0]);
@@ -3441,12 +3429,47 @@ var SHEET_NAMES_KEY = 'sheet_names_v1';
 var SHEET_NAMES_TTL = 6 * 60 * 60 * 1000;
 var __sheetNames = null;
 
+/* A tab that holds a roster. A month tab carries its year in its name (Dec 2026,
+   Jan 2027). A roster that was pasted or imported keeps the name it came with
+   (18 Dec - 31 Dec), and the names in it are just as real: if those tabs are
+   skipped, a real employee cannot be found and their leave is refused. */
+var MONTH_WORD_ = /(^|[^a-z])(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*([^a-z]|$)/i;
+var ROSTER_CODES_ = { '22': 1, 'n': 1, '1a': 1, 'a': 1, 'm': 1, 'v': 1, 'x': 1, 's': 1,
+  '17': 1, '21': 1, '12p': 1, 'h': 1, 'total': 1 };
+
+function isRosterTab_(nm) {
+  var s = clean_(nm);
+  if (!s) return false;
+  if (/(\d{4})\s*$/.test(s)) return true;
+  return MONTH_WORD_.test(s);
+}
+
+/* inside a roster tab: headings, day numbers, date lines and shift codes are
+   not people. Anything else in column A is a name. */
+function isRosterHeading_(v) {
+  var s = clean_(v).toLowerCase().replace(/[.\u00b7]/g, '').replace(/\s+/g, ' ');
+  if (!s) return true;
+  if (/^\d{1,2}$/.test(s)) return true;
+  if (/^\d{1,2}\s*[-\u2013]\s*[a-z]{3,}$/.test(s)) return true;
+  if (/^[a-z]{3,}\s*[-\u2013]\s*\d{1,2}$/.test(s)) return true;
+  if (ROSTER_CODES_[s]) return true;
+  /* a section label: Inspector, Deal Inspector, Dealer A ... Dealer Girls, Bar & Service, Cage */
+  if (s.split(' ').length <= 3 &&
+      /^(dealer|deal|inspector|supervisor|bar|slot|rec|reception|guest|g\.?\s*attend)/.test(s)) return true;
+  var heads = ['name', 'day', 'no', 'total', 'cage', 'employees of the day',
+    'date', 'shift', 'month', 'year', 'supervisor', 'supervisors', 'inspector', 'inspectors',
+    'dealer', 'dealers', 'bar', 'bars', 'slot', 'slots', 'rec', 'reception', 'rec & sec',
+    'rec&sec', 'recsec', 'security', 'g attend', 'gattend', 'guest attend', 'guest attendant'];
+  for (var i = 0; i < heads.length; i++) if (s === heads[i]) return true;
+  return false;
+}
+
 function monthTabs_() {
   var shs = [], out = [], i;
   try { shs = SpreadsheetApp.getActiveSpreadsheet().getSheets(); } catch (err) { shs = []; }
   for (i = 0; i < shs.length; i++) {
     var nm = String(shs[i].getName());
-    if (/(\d{4})\s*$/.test(nm)) out.push(nm);
+    if (isRosterTab_(nm)) out.push(nm);
   }
   return out;
 }
@@ -3455,7 +3478,7 @@ function sheetNamesNow_() {
   var shs = [], out = [], seen = {}, i, r;
   try { shs = SpreadsheetApp.getActiveSpreadsheet().getSheets(); } catch (err) { shs = []; }
   for (i = 0; i < shs.length; i++) {
-    if (!/(\d{4})\s*$/.test(String(shs[i].getName()))) continue;
+    if (!isRosterTab_(String(shs[i].getName()))) continue;
     var last = 0;
     try { last = shs[i].getLastRow(); } catch (err) { last = 0; }
     if (!last) continue;
@@ -3464,7 +3487,7 @@ function sheetNamesNow_() {
     var col = shs[i].getRange(1, 1, last, 1).getValues();
     for (r = 0; r < col.length; r++) {
       var n = clean_(col[r] && col[r][0]);
-      if (!n || n.toLowerCase() === 'name' || seen[n.toLowerCase()]) continue;
+      if (!n || isRosterHeading_(n) || seen[n.toLowerCase()]) continue;
       seen[n.toLowerCase()] = 1;
       out.push(n);
     }
@@ -3900,7 +3923,7 @@ function A(){
   i.account().then(function(r){
     var nm=r&&(r.person||r.name)||f(),pl=r&&r.people||[];
     L=nm;e&&(e.textContent=L);
-    if(pl.length){k=pl;pkSave(L,pl);pkFill(L,pl)}
+    if(pl.length){k=pl;pkSave(L,pl);pkFill(L,pl)}else{k=[];pkSave("",[]);pkFill(L,[L||nm])}
     pkNote("");
     try{S()}catch(e){}
   }).catch(function(){
