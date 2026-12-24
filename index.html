@@ -5331,5 +5331,22 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+<script>
+/* Build check: a phone can keep an old copy of this page alive (a restored tab, an
+   edge cache). Ask for the build number with the cache bypassed; if the file on the
+   server is newer than this page, reload once so the reader is never left on an old
+   build without knowing it. */
+(function () {
+  var V = '1.11.64';
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.v || d.v === V) return;
+      var k = 'buildCheck.' + d.v;
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+      location.reload();
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
