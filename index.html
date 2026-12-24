@@ -5221,6 +5221,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     function pick(i) {
       sel.selectedIndex = i;
       sel.dispatchEvent(new Event('change', { bubbles: true }));
+      /* the Month grid redraws from the Day screen's month select, so carry the
+         pick over to it as well; that is the path that redraws the bands */
+      try {
+        var ms = document.getElementById('monthSel');
+        if (ms && ms.options.length > i) {
+          ms.selectedIndex = i;
+          ms.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } catch (_e) {}
       sync(); close();
     }
     function row(text, i, extra) {
