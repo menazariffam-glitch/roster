@@ -4632,7 +4632,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (note) note.style.display = 'none';
   }
 
-  function byStart(a, b) { return (a.y * 12 + a.m) - (b.y * 12 + b.m); }
+  function byStart(a, b) {
+    var d = (a.y * 12 + a.m) - (b.y * 12 + b.m);
+    if (d) return d;
+    /* two periods can start in the same month: order them by their first day */
+    return (a.startDay || 1) - (b.startDay || 1);
+  }
 
   /* the tabs answer is per venue and per account, never shared between them */
   function tabsKey() {
@@ -4663,17 +4668,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if (!isPeriodVenue() || !token()) return Promise.resolve(false);
     if (state.loading) return state.promise;
     state.loading = true;
-    state.promise = (function () {
-      /* the answer belongs to one venue and one account: the key carries both, and
-         a stored answer that does not match the current pair is ignored */
-      var c = null, key = tabsKey();
-      try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_te) { c = null; }
-      if (c && c.at && (Date.now() - c.at) < 600000 && c.v && c.v.ok) return Promise.resolve(c.v);
-      return api('tabs').then(function (r) {
-        try { if (r && r.ok) localStorage.setItem(key, JSON.stringify({ at: Date.now(), v: r })); } catch (_ts) {}
-        return r;
-      });
-    })().then(function (r) {
+    /* always ask: a period created a minute ago must appear at once, and a stale
+       list would show an existing period as one that still has to be created */
+    state.promise = api('tabs').then(function (r) { return r; }).then(function (r) {
       if (!r || !r.ok) throw new Error((r && r.error) || 'tabs');
       var names = (r.tabs || []).filter(function (n) { return PERIOD.test(n); });
       if (!names.length) throw new Error('none');
