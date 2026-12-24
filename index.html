@@ -742,7 +742,7 @@ select:focus{box-shadow:0 0 0 3px rgba(43,27,18,.18)!important}
 </div>
 
 <header class="app-bar">
-  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="venuename" id="venueName"></div><div class="subend"><button class="guidebtn" id="guideBtn" type="button">User guide</button><div class="sub" id="monthLabel">v1.11.64</div></div></div></div>
+  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><div class="venuename" id="venueName"></div><div class="subend"><button class="guidebtn" id="guideBtn" type="button">User guide</button><div class="sub" id="monthLabel">v1.11.65</div></div></div></div>
   <button class="icon-btn" id="langBtn" type="button" aria-label="العربية" title="العربية">&#1593;</button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
@@ -4674,12 +4674,25 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       if (!r || !r.ok) throw new Error((r && r.error) || 'tabs');
       var names = (r.tabs || []).filter(function (n) { return PERIOD.test(n); });
       if (!names.length) throw new Error('none');
-      return Promise.all(names.map(function (n) {
+      /* one slow or failed tab must not empty the whole month list: each tab is
+         read on its own, and the ones that failed are tried once more */
+      function readTab(n) {
         return api('sheet', {sheet: n, range: 'A1:AZ400'}).then(function (x) {
           var rows = (x && x.table && x.table.rows) || [];
           return parsePeriod(n, rows);
         });
-      }));
+      }
+      return Promise.all(names.map(function (n) {
+        return readTab(n).catch(function () { return null; });
+      })).then(function (first) {
+        var missing = [], again = [];
+        for (var q = 0; q < names.length; q++) if (!first[q]) { missing.push(q); again.push(readTab(names[q]).catch(function () { return null; })); }
+        if (!again.length) return first;
+        return Promise.all(again).then(function (second) {
+          for (var w = 0; w < missing.length; w++) if (second[w]) first[missing[w]] = second[w];
+          return first;
+        });
+      });
     }).then(function (months) {
       months = months.filter(Boolean).sort(byStart);
       if (!months.length) throw new Error('none');
@@ -5337,7 +5350,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    server is newer than this page, reload once so the reader is never left on an old
    build without knowing it. */
 (function () {
-  var V = '1.11.64';
+  var V = '1.11.65';
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.v || d.v === V) return;
