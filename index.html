@@ -5243,6 +5243,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }
     function missing() {
       if (!P) return [];
+      /* only a period venue lists 14-day periods: the module loads its period tabs
+         there and nowhere else, so Sheraton keeps exactly the months it had */
+      try {
+        var st = window.__period && window.__period.state ? window.__period.state() : null;
+        if (!st || !st.loaded) return [];
+      } catch (_e) { return []; }
       var rows = P.merge(currentLabels(), Date.now());
       var out = [];
       for (var k = 0; k < rows.length; k++) if (!rows[k].isTab) out.push(rows[k]);
