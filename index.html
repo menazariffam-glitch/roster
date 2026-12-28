@@ -4303,7 +4303,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   function setUser(name){
     var u = userBox(); if(!u) return;
     var t = clean(name);
-    if(u.textContent !== t) u.textContent = t;
+    if(u.textContent === t) return;
+    u.textContent = t;
     fit();
   }
   function setVenue(name){
@@ -4378,25 +4379,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   });
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 120); });
   (function(){
-    if(!window.ResizeObserver) return;
-    var last = '';
-    function again(){
-      var c = card(), v = venueBox();
-      if(!c) return;
-      var now = (c.clientWidth || 0) + 'x' + ((v && v.offsetWidth) || 0);
-      if(now === last) return;
-      last = now;
-      fit();
-    }
-    try{
-      var ro = new ResizeObserver(again);
-      var c = card(), v = venueBox(), sub = document.querySelector('.app-bar .subend');
-      if(c) ro.observe(c);
-      if(v) ro.observe(v);
-      if(sub) ro.observe(sub);
-    }catch(e){}
+    var lb = el('langBtn');
+    if(!lb) return;
+    lb.addEventListener('click', function(){ setTimeout(fit, 90); setTimeout(fit, 420); });
   })();
+
   document.addEventListener('visibilitychange', function(){ if(!document.hidden){ fit(); refreshUser(); } });
   window.addEventListener('storage', function(e){ if(!e || !e.key || e.key === 'roster.assign.session.v1') refreshUser(); });
   setInterval(refreshUser, 2500);
