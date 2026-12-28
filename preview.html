@@ -18,6 +18,11 @@
     .then(function(t){
       (P.pairs||[]).forEach(function(p){ if(p[0] && t.indexOf(p[0]) >= 0) t = t.replace(p[0], p[1]); });
       if(P.block && t.indexOf('</body>') >= 0) t = t.replace('</body>', P.block + '\n</body>');
+      /* the app loads its guide script by a relative path; inside srcdoc that
+         resolves to nothing, so point the document at the live folder */
+      if(t.indexOf('<head>') >= 0 && t.indexOf('<base ') < 0){
+        t = t.replace('<head>', '<head><base href="https://menazariffam-glitch.github.io/roster/">');
+      }
       f.srcdoc = t;
     })
     .catch(function(e){ document.body.textContent = 'Preview failed: ' + e.message; });
