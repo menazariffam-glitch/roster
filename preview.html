@@ -20,12 +20,17 @@
       if(P.block && t.indexOf('</body>') >= 0) t = t.replace('</body>', P.block + '\n</body>');
       var hm = /[?&]hdr=(one|two)/.exec(location.search);
       if(hm && t.indexOf('<html ') >= 0) t = t.replace('<html ', '<html data-hdrq="' + hm[1] + '" ');
-      /* the app loads its guide script by a relative path; inside srcdoc that
-         resolves to nothing, so point the document at the live folder */
+      /* the app loads its guide script by a relative path; give the document
+         a base so that path resolves to the live folder */
       if(t.indexOf('<head>') >= 0 && t.indexOf('<base ') < 0){
         t = t.replace('<head>', '<head><base href="https://menazariffam-glitch.github.io/roster/">');
       }
-      f.srcdoc = t;
+      /* write the page into the frame instead of using srcdoc: srcdoc gets an
+         opaque origin, so the app inside it cannot see this device's saved
+         session and only shows the sign-in screen. Writing into the blank
+         frame keeps it same-origin, so the preview signs in like the live app. */
+      var d = f.contentDocument || (f.contentWindow && f.contentWindow.document);
+      d.open(); d.write(t); d.close();
     })
     .catch(function(e){ document.body.textContent = 'Preview failed: ' + e.message; });
 })();
