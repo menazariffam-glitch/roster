@@ -19,7 +19,8 @@
       (P.pairs||[]).forEach(function(p){ if(p[0] && t.indexOf(p[0]) >= 0) t = t.replace(p[0], p[1]); });
       if(P.block && t.indexOf('</body>') >= 0) t = t.replace('</body>', P.block + '\n</body>');
       var hm = /[?&]hdr=(one|two)/.exec(location.search);
-      if(hm && t.indexOf('<html ') >= 0) t = t.replace('<html ', '<html data-hdrq="' + hm[1] + '" ');
+      var hdrMode = hm ? hm[1] : 'one';
+      if(t.indexOf('<html ') >= 0) t = t.replace('<html ', '<html data-hdrq="' + hdrMode + '" ');
       /* the app loads its guide script by a relative path; give the document
          a base so that path resolves to the live folder */
       if(t.indexOf('<head>') >= 0 && t.indexOf('<base ') < 0){
