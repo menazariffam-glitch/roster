@@ -742,7 +742,7 @@ select:focus{box-shadow:0 0 0 3px rgba(43,27,18,.18)!important}
 </div>
 
 <header class="app-bar">
-  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><button class="venuename vncard" id="venueName" type="button" aria-haspopup="dialog" aria-label="Your account" title="Your account"><span class="vnuser" id="vnUser"></span><span class="vnvenue" id="vnVenue"></span></button><div class="subend"><button class="guidebtn" id="guideBtn" type="button">User guide</button><div class="sub" id="monthLabel">v1.11.66</div></div></div></div>
+  <div class="grow"><h1>Schedule &amp; Training</h1><div class="subrow"><button class="venuename vncard" id="venueName" type="button" aria-haspopup="dialog" aria-label="Your account" title="Your account"><span class="vnuser" id="vnUser" dir="ltr"></span><span class="vnvenue" id="vnVenue" dir="ltr"></span></button><div class="subend"><button class="guidebtn" id="guideBtn" type="button">User guide</button><div class="sub" id="monthLabel">v1.11.66</div></div></div></div>
   <button class="icon-btn" id="langBtn" type="button" aria-label="العربية" title="العربية">&#1593;</button>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">&#9790;</button>
 </header>
@@ -4344,6 +4344,25 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   });
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  (function(){
+    if(!window.ResizeObserver) return;
+    var last = '';
+    function again(){
+      var c = card(), v = venueBox();
+      if(!c) return;
+      var now = (c.clientWidth || 0) + 'x' + ((v && v.offsetWidth) || 0);
+      if(now === last) return;
+      last = now;
+      fit();
+    }
+    try{
+      var ro = new ResizeObserver(again);
+      var c = card(), v = venueBox(), sub = document.querySelector('.app-bar .subend');
+      if(c) ro.observe(c);
+      if(v) ro.observe(v);
+      if(sub) ro.observe(sub);
+    }catch(e){}
+  })();
   document.addEventListener('visibilitychange', function(){ if(!document.hidden){ fit(); refreshUser(); } });
   window.addEventListener('storage', function(e){ if(!e || !e.key || e.key === 'roster.assign.session.v1') refreshUser(); });
   setInterval(refreshUser, 2500);
