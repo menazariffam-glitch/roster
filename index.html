@@ -690,6 +690,31 @@ select{border-color:#2B1B12!important}
 select:focus{box-shadow:0 0 0 3px rgba(43,27,18,.18)!important}
 </style>
 <style id="mgsecstyle">#gridBody .mgdate{color:#e8c76a;font:inherit;font-size:1em;font-weight:inherit;letter-spacing:normal;direction:ltr;unicode-bidi:isolate;text-align:center;white-space:nowrap;margin-inline-start:10px;margin-inline-end:10px;flex:1 1 auto}#gridBody .mgblock{margin-top:20px}#gridBody .mgblock:first-child{margin-top:0}#gridBody .mgbh{background:#1F3864;color:#fff;font-weight:800;letter-spacing:.2px;padding:9px 12px;border-radius:10px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between}#gridBody .mgbh span,#gridBody .mgbh .count{color:#fff}#gridBody .mgbh .count{background:rgba(255,255,255,.18);border-radius:999px;padding:1px 9px;font-weight:700}</style>
+<style id="pvhdrfix">
+@media (max-width:430px){
+  .app-bar .subend{gap:6px}
+  .app-bar .guidebtn{width:auto;min-width:0;height:24px;padding:0 8px;border-radius:12px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .app-bar .guidebtn::before{content:none}
+  .app-bar .sub{font-size:8.5px}
+}
+  /* the name never gets cut: it keeps its whole width, and the guide with the
+     version drop to a second line only when they would squeeze it */
+  .app-bar .subrow{flex-wrap:wrap;row-gap:3px}
+  .app-bar .vncard{flex:0 1 auto;min-width:-webkit-max-content;min-width:max-content}
+  .app-bar .subend{margin-inline-start:auto}
+}
+@media (max-width:370px){
+  .app-bar .guidebtn{padding:0 6px;font-size:10.5px}
+}
+/* one-line option: tighten everything else so the whole name fits beside them */
+html[data-hdr="one"] .app-bar{padding-left:10px;padding-right:10px;gap:8px}
+html[data-hdr="one"] .app-bar .icon-btn{min-width:40px;min-height:40px}
+html[data-hdr="one"] .app-bar .subrow{flex-wrap:nowrap}
+html[data-hdr="one"] .app-bar .vncard{flex:1 1 auto;min-width:0;min-width:0}
+html[data-hdr="one"] .app-bar .subend{margin-inline-start:auto;gap:4px}
+html[data-hdr="one"] .app-bar .guidebtn{font-size:10px;padding:0 6px;height:22px;line-height:20px}
+html[data-hdr="one"] .app-bar .sub{font-size:8px}
+</style>
 </head>
 <body class="locked">
 <script>/* The venue this app was signed in with is kept under the app's own key. The
@@ -5506,6 +5531,28 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     app.__deptHooked=1;
   }
   apply(); setTimeout(apply,1500);
+})();
+</script>
+<script id="pvhdrfit">
+(function(){
+  var mode = 'one';
+  try{ document.documentElement.setAttribute('data-hdr', mode); }catch(e){}
+  function layout(){
+    var c=document.getElementById('venueName'), u=document.getElementById('vnUser');
+    if(!c||!u||!u.textContent) return;
+    var h1=document.querySelector('.app-bar h1');
+    var base=h1?(parseFloat(getComputedStyle(h1).fontSize)||19)*1.15:21.8;
+    base=Math.round(base*10)/10;
+    u.style.fontSize=base+'px';
+    if(mode!=='one'){ c.style.minWidth=''; c.style.flex=''; return; }
+    var avail=c.clientWidth-2, s=base, guard=0;
+    while(u.scrollWidth>avail+1 && s>17 && guard++<30){ s=Math.round((s-0.4)*10)/10; u.style.fontSize=s+'px'; avail=c.clientWidth-2; }
+  }
+  window.addEventListener('resize',layout);
+  window.addEventListener('orientationchange',layout);
+  window.addEventListener('load',function(){ setTimeout(layout,60); setTimeout(layout,400); setTimeout(layout,1200); });
+  var n=0,t=setInterval(function(){ layout(); if(++n>8) clearInterval(t); },700);
+  try{ window.addEventListener('storage',function(){ setTimeout(layout,80); }); }catch(e){}
 })();
 </script>
 </body>
