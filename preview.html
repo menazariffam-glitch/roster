@@ -5454,10 +5454,16 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   var RW=(window.__depts||[]).slice();
   var RWKEYS=["insp","dinsp","da","db","dc","dd","de","dgirls","barsvc","cage","recep","slotm","sec","drv","grd"];
   function count(m,keys){var n=0,i;for(i=0;i<keys.length;i++){n+=(m[keys[i]]||[]).length}return n}
-  function pick(m){return (count(m,["sup","deal"])||!count(m,RWKEYS))?ROSTER:RW}
+  function pick(m){
+    if(m){
+      if(count(m,["sup","deal"])) return ROSTER;
+      if(count(m,RWKEYS)) return RW;
+    }
+    var v=''; try{ v=String(window.__wb&&window.__wb.venue?window.__wb.venue():'') }catch(e){}
+    return (v && v.toLowerCase()!=='v1') ? RW : ROSTER;
+  }
   function apply(){
     var m=null; try{m=window.__app&&window.__app.monthNow?window.__app.monthNow():null}catch(e){}
-    if(!m) return;
     var want=pick(m), key=want.map(function(d){return d[0]}).join(",");
     if(window.__deptPick===key) return;
     window.__deptPick=key;
