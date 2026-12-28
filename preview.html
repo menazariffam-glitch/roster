@@ -5462,6 +5462,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var v=''; try{ v=String(window.__wb&&window.__wb.venue?window.__wb.venue():'') }catch(e){}
     return (v && v.toLowerCase()!=='v1') ? RW : ROSTER;
   }
+  function cards(want){
+    var host=document.getElementById('listsArea');
+    if(!host) return;
+    var key=want.map(function(d){return d[0]}).join(',');
+    if(host.getAttribute('data-depts')===key) return;
+    host.setAttribute('data-depts',key);
+    host.innerHTML='';
+    want.forEach(function(d){
+      var sec=document.createElement('section'); sec.className='card';
+      var h=document.createElement('h2'); h.appendChild(document.createTextNode(d[1]+' '));
+      var c=document.createElement('span'); c.className='count'; c.id=d[0]+'Count'; c.textContent='0'; h.appendChild(c);
+      var ul=document.createElement('ul'); ul.className='list'; ul.id=d[0]+'List';
+      sec.appendChild(h); sec.appendChild(ul); host.appendChild(sec);
+    });
+  }
   function apply(){
     var m=null; try{m=window.__app&&window.__app.monthNow?window.__app.monthNow():null}catch(e){}
     var want=pick(m), key=want.map(function(d){return d[0]}).join(",");
@@ -5469,6 +5484,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     window.__deptPick=key;
     window.__depts=want.slice();
     window.__deptKeys=want.map(function(d){return d[0]});
+    cards(want);
+    try{ window.__app && window.__app.dayRefresh && window.__app.dayRefresh(); }catch(e){}
   }
   window.__applyVenueDepts=apply;
   var app=window.__app;
