@@ -5445,14 +5445,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <script>
-/* Departments belong to the venue's own workbook. The Sheraton roster has six
-   sections (Supervisors, Dealers, Rec. & Sec., Bar, Slot, G. Attend); the Red
-   wood workbook has its own list. The app kept Red wood's list for every venue,
-   which is why Red wood's sections showed inside Main. */
+/* Departments belong to the venue's own workbook. The static list carries both
+   sets, and the Day screen grouped by role, so every Supervisor also showed up
+   under Inspector and Deal Inspector (Red wood's sections) inside Main. Keep
+   only the set the active venue's workbook uses. */
 (function(){
   var ROSTER=[["sup","Supervisors","Supervisor"],["deal","Dealers","Dealer"],["rec","Rec. & Sec.","Rec. & Sec."],["bar","Bar","Bar"],["slot","Slot","Slot"],["gatt","G. Attend","G. Attend"]];
-  var RW=(window.__depts||[]).slice();
-  var RWKEYS=["insp","dinsp","da","db","dc","dd","de","dgirls","barsvc","cage","recep","slotm","sec","drv","grd"];
+  var RW=[["insp","Inspector","Supervisor"],["dinsp","Deal Inspector","Supervisor"],["da","Dealer A","Dealer"],["db","Dealer B","Dealer"],["dc","Dealer C","Dealer"],["dd","Dealer D","Dealer"],["de","Dealer E","Dealer"],["dgirls","Dealer Girls","Dealer"],["barsvc","Bar & Service","Bar"],["cage","Cage","Rec. & Sec."],["recep","Reception","Rec. & Sec."],["slotm","Slot M","Slot"],["sec","Security","Rec. & Sec."],["drv","Drivers","G. Attend"],["grd","GUARDS","G. Attend"]];
+  var RWKEYS=RW.map(function(d){return d[0]});
   function count(m,keys){var n=0,i;for(i=0;i<keys.length;i++){n+=(m[keys[i]]||[]).length}return n}
   function pick(m){
     if(m){
@@ -5467,9 +5467,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var want=pick(m), key=want.map(function(d){return d[0]}).join(",");
     if(window.__deptPick===key) return;
     window.__deptPick=key;
-    window.__depts.length=0; want.forEach(function(d){window.__depts.push(d)});
-    var keys=want.map(function(d){return d[0]});
-    if(window.__deptKeys){window.__deptKeys.length=0;keys.forEach(function(k){window.__deptKeys.push(k)})}else{window.__deptKeys=keys}
+    window.__depts=want.slice();
+    window.__deptKeys=want.map(function(d){return d[0]});
   }
   window.__applyVenueDepts=apply;
   var app=window.__app;
