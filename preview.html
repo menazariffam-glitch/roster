@@ -17,7 +17,7 @@
     .then(function(r){ return r.text(); })
     .then(function(t){
       (P.pairs||[]).forEach(function(p){ if(p[0] && t.indexOf(p[0]) >= 0) t = t.replace(p[0], p[1]); });
-      if(P.block && t.indexOf('</body>') >= 0) t = t.replace('</body>', P.block + '\n</body>');
+            var _bi = t.lastIndexOf('</body>');\n      if(P.block && _bi >= 0) t = t.slice(0, _bi) + P.block + '\n' + t.slice(_bi);
       var hm = /[?&]hdr=(one|two)/.exec(location.search);
       var hdrMode = hm ? hm[1] : 'one';
       if(t.indexOf('<html ') >= 0) t = t.replace('<html ', '<html data-hdrq="' + hdrMode + '" ');
